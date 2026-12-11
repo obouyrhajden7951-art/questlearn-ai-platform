@@ -82,10 +82,26 @@ export const studentGameService = {
   },
 
   async getRoomById(roomId: number): Promise<GameRoomDetails | null> {
+    const room = await mockGameService.getRoomById(roomId)
+    if (!room) return null
     try {
-      return await mockGameService.getRoomById(roomId)
+      const response = await apiClient.get('/etudiant/defis')
+      const payload = response.data?.data
+      const challenges = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []
+      const roomChallenges = challenges.filter((challenge: any) => Number(challenge.idSalle ?? challenge.salle?.idSalle) === roomId)
+      const challengeMissions = roomChallenges.map((challenge: any) => ({
+        idMission: Number(challenge.idDefi),
+        titreMission: challenge.titreDefi,
+        descriptionMission: challenge.consigne || '',
+        objectifPedagogique: 'Réaliser le défi pédagogique associé à cette salle.',
+        difficulte: 'MOYEN' as const,
+        statut: 'AVAILABLE' as const,
+        progression: 0,
+        idDefiAssocie: Number(challenge.idDefi),
+      }))
+      return { ...room, missions: [...challengeMissions, ...room.missions] }
     } catch {
-      return await mockGameService.getRoomById(roomId)
+      return room
     }
   },
 

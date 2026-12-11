@@ -15,6 +15,7 @@ class UpdateDefiRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'idSalle' => 'sometimes|required|integer|exists:salle_jeu,idSalle',
             'titreDefi' => 'sometimes|required|string|max:200',
             'consigne' => 'sometimes|required|string',
             'typeDefi' => 'sometimes|required|in:' . implode(',', Defi::TYPES),

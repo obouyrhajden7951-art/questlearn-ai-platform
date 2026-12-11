@@ -1,0 +1,126 @@
+<?php
+
+namespace Tests\Feature\Auth;
+
+use App\Models\Utilisateur;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class RegisterTest extends TestCase
+{
+    public function test_student_can_register_successfully(): void
+    {
+        $payload = [
+            'nomUtilisateur' => 'Test',
+            'prenomUtilisateur' => 'Student',
+            'email' => 'student@example.com',
+            'motDePasse' => 'StrongPassword123',
+        ];
+
+        $response = $this->postJson('/api/auth/register', $payload);
+
+        $response->assertStatus(201)
+            ->assertJson([
+                'message' => 'Inscription réussie',
+                'user' => [
+                    'nomUtilisateur' => 'Test',
+                    'prenomUtilisateur' => 'Student',
+                    'email' => 'student@example.com',
+                    'role' => 'ETUDIANT',
+                ],
+            ])
+            ->assertJsonMissingPath('user.motDePasse')
+            ->assertDontSee('StrongPassword123');
+
+        $this->assertDatabaseHas('utilisateur', [
+            'email' => 'student@example.com',
+            'nomUtilisateur' => 'Test',
+            'prenomUtilisateur' => 'Student',
+            'role' => 'ETUDIANT',
+            'statutUtilisateur' => 1,
+        ]);
+
+        $createdUser = Utilisateur::where('email', 'student@example.com')->first();
+        $this->assertNotNull($createdUser);
+        $this->assertTrue(Hash::check('StrongPassword123', $createdUser->motDePasse));
+    }
+
+    public function test_registration_ignores_attempts_to_register_as_admin(): void
+    {
+        $payload = [
+            'nomUtilisateur' => 'Hacker',
+            'prenomUtilisateur' => 'Evil',
+            'email' => 'evil@example.com',
+            'motDePasse' => 'StrongPassword123',
+            'role' => 'ADMIN',
+            'statutUtilisateur' => 0,
+        ];
+
+        $response = $this->postJson('/api/auth/register', $payload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('user.role', 'ETUDIANT');
+
+        $this->assertDatabaseHas('utilisateur', [
+            'email' => 'evil@example.com',
+            'role' => 'ETUDIANT',
+            'statutUtilisateur' => 1,
+        ]);
+    }
+
+    public function test_registration_fails_when_fields_are_missing(): void
+    {
+        $response = $this->postJson('/api/auth/register', []);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['nomUtilisateur', 'prenomUtilisateur', 'email', 'motDePasse']);
+    }
+
+    public function test_registration_fails_with_invalid_email(): void
+    {
+        $response = $this->postJson('/api/auth/register', [
+            'nomUtilisateur' => 'Test',
+            'prenomUtilisateur' => 'Student',
+            'email' => 'not-an-email',
+            'motDePasse' => 'StrongPassword123',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_registration_enforces_unique_email(): void
+    {
+        Utilisateur::create([
+            'nomUtilisateur' => 'Existing',
+            'prenomUtilisateur' => 'User',
+            'email' => 'existing@example.com',
+            'motDePasse' => 'ExistingPassword123',
+            'role' => Utilisateur::ROLE_ETUDIANT,
+            'statutUtilisateur' => 1,
+        ]);
+
+        $response = $this->postJson('/api/auth/register', [
+            'nomUtilisateur' => 'Another',
+            'prenomUtilisateur' => 'Student',
+            'email' => 'existing@example.com',
+            'motDePasse' => 'StrongPassword123',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_registration_fails_when_password_too_short(): void
+    {
+        $response = $this->postJson('/api/auth/register', [
+            'nomUtilisateur' => 'Test',
+            'prenomUtilisateur' => 'Student',
+            'email' => 'student@example.com',
+            'motDePasse' => 'short',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['motDePasse']);
+    }
+}

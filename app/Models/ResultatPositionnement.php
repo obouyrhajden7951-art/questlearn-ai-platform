@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ResultatPositionnement extends Model
+{
+    use HasFactory;
+
+    public const NIVEAU_DEBUTANT = 'DEBUTANT';
+    public const NIVEAU_INTERMEDIAIRE = 'INTERMEDIAIRE';
+    public const NIVEAU_AVANCE = 'AVANCE';
+
+    protected $table = 'resultat_positionnement';
+    protected $primaryKey = 'idResultat';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'idUtilisateur',
+        'idTest',
+        'scoreResultatPositionnement',
+        'niveauEstime',
+        'datePassage',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'scoreResultatPositionnement' => 'float',
+            'datePassage' => 'datetime',
+        ];
+    }
+
+    public function utilisateur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'idUtilisateur', 'idUtilisateur');
+    }
+
+    public function test(): BelongsTo
+    {
+        return $this->belongsTo(TestPositionnement::class, 'idTest', 'idTest');
+    }
+
+    public function reponses(): HasMany
+    {
+        return $this->hasMany(ReponseTest::class, 'idResultat', 'idResultat');
+    }
+}

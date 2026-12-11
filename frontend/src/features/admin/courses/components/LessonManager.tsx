@@ -1,0 +1,117 @@
+import React, { useState } from 'react'
+import { Edit, FileText, Plus, Trash2, Upload } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Textarea } from '@/components/ui/Textarea'
+import { Modal } from '@/components/ui/Modal'
+import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
+import { courseApi, courseApiErrorMessage } from '../services/courseApi'
+import type { LessonExtended, ResourceExtended } from '../types/courses.types'
+
+export interface LessonManagerProps { chapterId: number; lessons: LessonExtended[]; onUpdate: () => void }
+
+export const LessonManager: React.FC<LessonManagerProps> = ({ chapterId, lessons, onUpdate }) => {
+  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState<LessonExtended | null>(null)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [title, setTitle] = useState('')
+  const [content, setContent] = useState('')
+  const [resourceLesson, setResourceLesson] = useState<number | null>(null)
+  const [resourceTitle, setResourceTitle] = useState('')
+  const [resourceType, setResourceType] = useState('PDF')
+  const [resourceDescription, setResourceDescription] = useState('')
+  const [resourceFile, setResourceFile] = useState<File | null>(null)
+
+  const MAX_FILE_SIZE = 20 * 1024 * 1024
+  const ACCEPT_BY_TYPE: Record<string, string> = {
+    PDF: '.pdf',
+    VIDEO: '.mp4,.mov,.avi,.webm,.mkv',
+    IMAGE: '.jpg,.jpeg,.png,.webp,.gif,.svg',
+    SCHEMA: '.png,.jpg,.jpeg,.svg,.drawio,.json,.xml,.pdf',
+    AUTRE: '.txt,.zip,.docx,.xlsx,.pptx,.csv,.md,.tar,.gz',
+  }
+  const detectType = (file: File): string => {
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+    if (ext === 'pdf') return 'PDF'
+    if (['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(ext)) return 'VIDEO'
+    if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext)) return 'IMAGE'
+    return 'AUTRE'
+  }
+  const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} o` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`
+  const openResourceForm = (lessonId: number) => {
+    setResourceLesson(lessonId); setResourceTitle(''); setResourceType('PDF'); setResourceDescription(''); setResourceFile(null); setError('')
+  }
+  const onPickFile = (file: File | null) => {
+    setResourceFile(file)
+    if (!file) return
+    if (!resourceTitle.trim()) setResourceTitle(file.name.replace(/\.[^.]+$/, ''))
+    setResourceType(detectType(file))
+  }
+  const resourceFileTooLarge = resourceFile !== null && resourceFile.size > MAX_FILE_SIZE
+
+  const openForm = (lesson?: LessonExtended) => {
+    setEditing(lesson ?? null); setTitle(lesson?.titreLecon ?? ''); setContent(lesson?.contenuLecon ?? '')
+    setError(''); setOpen(true)
+  }
+  const save = async () => {
+    if (!title.trim() || saving) return
+    setSaving(true); setError('')
+    try {
+      const data = { titreLecon: title.trim(), contenuLecon: content.trim() || null }
+      if (editing) await courseApi.updateLesson(editing.idLecon, data)
+      else await courseApi.createLesson(chapterId, data)
+      setOpen(false); onUpdate()
+    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible d’enregistrer la leçon.')) }
+    finally { setSaving(false) }
+  }
+  const remove = async () => {
+    if (deletingId === null || saving) return
+    setSaving(true); setError('')
+    try { await courseApi.deleteLesson(deletingId); setDeletingId(null); onUpdate() }
+    catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de supprimer la leçon.')); setDeletingId(null) }
+    finally { setSaving(false) }
+  }
+  const upload = async () => {
+    if (!resourceLesson || !resourceTitle.trim() || !resourceFile || resourceFileTooLarge || saving) return
+    setSaving(true); setError('')
+    try {
+      await courseApi.uploadResource(resourceLesson, { titreRessource: resourceTitle.trim(), typeRessource: resourceType, descriptionRessource: resourceDescription.trim() || undefined, fichier: resourceFile })
+      setResourceLesson(null); setResourceTitle(''); setResourceDescription(''); setResourceFile(null); onUpdate()
+    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de téléverser la ressource.')) }
+    finally { setSaving(false) }
+  }
+  const download = async (resource: ResourceExtended) => {
+    try {
+      const blob = await courseApi.downloadResource(resource.idRessource)
+      const url = URL.createObjectURL(blob); const anchor = document.createElement('a')
+      anchor.href = url; anchor.download = resource.titreRessource; anchor.click(); URL.revokeObjectURL(url)
+    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de télécharger la ressource.')) }
+  }
+
+  return <div className="space-y-3 pt-2">
+    <ConfirmationDialog isOpen={deletingId !== null} onClose={() => setDeletingId(null)} onConfirm={remove} title="Supprimer cette leçon ?" message="La suppression suit les règles du serveur et peut également retirer les ressources associées." confirmText="Supprimer" cancelText="Annuler" variant="danger" isLoading={saving} />
+    <Modal isOpen={open} onClose={() => !saving && setOpen(false)} title={editing ? 'Modifier la leçon' : 'Ajouter une leçon'} description="Les champs enregistrés sont ceux pris en charge par le service." size="lg" footer={<><Button variant="ghost" onClick={() => setOpen(false)} disabled={saving}>Annuler</Button><Button variant="primary" onClick={() => void save()} isLoading={saving} disabled={!title.trim()}>Enregistrer</Button></>}>
+      <div className="space-y-4">{error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<Input label="Titre de la leçon" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /><Textarea label="Contenu pédagogique" rows={10} value={content} onChange={(e) => setContent(e.target.value)} /></div>
+    </Modal>
+    {error && !open && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    {lessons.length === 0 && <p className="rounded-xl border border-dashed p-4 text-center text-xs text-gray-500">Ce chapitre ne comporte aucune leçon.</p>}
+    {lessons.map((lesson) => <article key={lesson.idLecon} className="flex flex-col gap-3 rounded-xl border border-[#E2E6F0] bg-white p-3 dark:border-[#252D4A] dark:bg-[#191F35] sm:flex-row sm:items-start sm:justify-between">
+      <div><h4 className="text-sm font-semibold">{lesson.ordreLecon}. {lesson.titreLecon}</h4>{lesson.contenuLecon && <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-xs text-gray-500">{lesson.contenuLecon}</p>}
+        <div className="mt-2 flex flex-wrap gap-2">{lesson.ressources?.map((resource) => <span key={resource.idRessource} className="inline-flex items-center gap-1 text-xs text-[#6C63FF]"><FileText className="h-3 w-3" />{resource.titreRessource}<button type="button" onClick={() => void download(resource)} className="underline">Télécharger</button><button type="button" onClick={async () => { setSaving(true); try { await courseApi.deleteResource(resource.idRessource); onUpdate() } catch (cause) { setError(courseApiErrorMessage(cause)) } finally { setSaving(false) } }} className="text-red-500">Supprimer</button></span>)}</div>
+        {resourceLesson === lesson.idLecon && <div className="mt-3 grid gap-2 rounded-xl border border-[#6C63FF]/30 bg-[#6C63FF]/5 p-3 sm:grid-cols-2">
+          <Input label="Titre de la ressource" value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)} />
+          <label className="text-xs">Type<select className="mt-1 block w-full rounded-lg border p-2" value={resourceType} onChange={(e) => setResourceType(e.target.value)}>{['PDF','VIDEO','IMAGE','SCHEMA','AUTRE'].map((type) => <option key={type}>{type}</option>)}</select></label>
+          <Input label="Description (optionnel)" value={resourceDescription} onChange={(e) => setResourceDescription(e.target.value)} />
+          <label className="text-xs">Fichier depuis votre ordinateur<input type="file" accept={ACCEPT_BY_TYPE[resourceType]} className="mt-1 block w-full" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} /></label>
+          {resourceFile && <p className="text-xs text-gray-600 sm:col-span-2">{resourceFile.name} · {formatSize(resourceFile.size)}{resourceFileTooLarge ? ' · Fichier trop volumineux (20 Mo maximum)' : ''}</p>}
+          {resourceFileTooLarge && <p role="alert" className="text-xs font-bold text-red-600 sm:col-span-2">Ce fichier dépasse la limite de 20 Mo autorisée par le serveur.</p>}
+          <div className="flex items-end gap-2 sm:col-span-2"><Button size="sm" onClick={() => void upload()} isLoading={saving} disabled={!resourceTitle.trim() || !resourceFile || resourceFileTooLarge}>Téléverser le fichier</Button><Button variant="ghost" size="sm" onClick={() => setResourceLesson(null)} disabled={saving}>Annuler</Button></div>
+        </div>}
+      </div><div className="flex flex-wrap gap-1"><Button variant="ghost" size="sm" isIconOnly title="Modifier la leçon" onClick={() => openForm(lesson)}><Edit className="h-4 w-4" /></Button><Button variant="outline" size="sm" title="Importer un fichier dans cette leçon" onClick={() => resourceLesson === lesson.idLecon ? setResourceLesson(null) : openResourceForm(lesson.idLecon)} leftIcon={<Upload className="w-3.5 h-3.5" />}>Importer</Button><Button variant="ghost" size="sm" isIconOnly title="Supprimer la leçon" onClick={() => setDeletingId(lesson.idLecon)}><Trash2 className="h-4 w-4 text-red-500" /></Button></div>
+    </article>)}
+    <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => openForm()} leftIcon={<Plus className="h-4 w-4" />}>Ajouter une leçon</Button></div>
+{''}
+  </div>
+}

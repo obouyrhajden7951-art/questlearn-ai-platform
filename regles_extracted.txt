@@ -1,0 +1,405 @@
+﻿QuestLearn AI — Règles de gestion
+
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:spacing w:before="0"/><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Comptes, groupes et appartenances
+
+N°
+Règle
+RG-01
+Un UTILISATEUR a exactement 1 rôle : ADMIN ou ETUDIANT.
+RG-02
+Un UTILISATEUR a exactement 1 adresse e-mail.
+RG-03
+Une adresse e-mail est utilisée par au plus 1 UTILISATEUR.
+RG-04
+Le mot de passe d'un UTILISATEUR est toujours enregistré haché, jamais en clair.
+RG-05
+Un compte UTILISATEUR est soit actif, soit désactivé.
+RG-06
+Un compte désactivé ne peut pas se connecter.
+RG-07
+Un GROUPE a exactement 1 statut : ACTIF ou INACTIF.
+RG-08
+Un GROUPE est lié à exactement 1 COURS. 
+RG-09
+Un GROUPE suit exactement 1 PARCOURS.
+RG-10
+Le PARCOURS d'un GROUPE appartient au COURS de ce même GROUPE.
+RG-11
+Un COURS peut être lié à 0 à n GROUPES.
+RG-12
+Un PARCOURS peut être suivi par 0 à n GROUPES.
+RG-13
+Seul un UTILISATEUR de rôle ETUDIANT peut avoir une APPARTENANCE_GROUPE.
+RG-14
+Une APPARTENANCE_GROUPE relie exactement 1 ETUDIANT à exactement 1 GROUPE.
+RG-15
+Un GROUPE contient 0 à n ETUDIANTS.
+RG-16
+Un ETUDIANT a au plus 1 APPARTENANCE_GROUPE de statut ACTIF à la fois.
+RG-17
+Une APPARTENANCE_GROUPE a une date de début obligatoire.
+RG-18
+Une APPARTENANCE_GROUPE a une date de fin facultative, toujours postérieure à la date de début.
+RG-19
+Une APPARTENANCE_GROUPE est ACTIF tant que sa date de fin est vide, et TERMINE dès que la date de fin est renseignée.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Contenus pédagogiques
+
+N°
+Règle
+RG-20
+Un COURS est créé par exactement 1 ADMIN.
+RG-21
+Un ADMIN peut créer 0 à n COURS.
+RG-22
+Un COURS a exactement 1 statut : BROUILLON, PUBLIE ou ARCHIVE.
+RG-23
+Seul un COURS PUBLIE est visible par les ETUDIANTS.
+RG-24
+Un COURS PUBLIE contient au moins 1 CHAPITRE.
+RG-25
+Un CHAPITRE appartient à exactement 1 COURS.
+RG-26
+Un COURS contient 0 à n CHAPITRES.
+RG-27
+Un CHAPITRE a un ordre entier supérieur ou égal à 1.
+RG-28
+Deux CHAPITRES du même COURS n'ont jamais le même ordre.
+RG-29
+Une LECON appartient à exactement 1 CHAPITRE.
+RG-30
+Un CHAPITRE contient 0 à n LECONS.
+RG-31
+Deux LECONS du même CHAPITRE n'ont jamais le même ordre.
+RG-32
+Une RESSOURCE appartient à exactement 1 LECON.
+RG-33
+Une LECON contient 0 à n RESSOURCES.
+
+
+N°
+Règle
+RG-34
+Une RESSOURCE a exactement 1 type : PDF, VIDEO, IMAGE, SCHEMA ou AUTRE.
+RG-35
+Une RESSOURCE a exactement 1 chemin de fichier.
+RG-36
+Un OBJECTIF_PEDAGOGIQUE appartient à exactement 1 CHAPITRE.
+RG-37
+Un CHAPITRE a 0 à n OBJECTIFS_PEDAGOGIQUES.
+RG-38
+Une TRANSCRIPTION concerne exactement 1 RESSOURCE de type VIDEO.
+RG-39
+Une RESSOURCE de type VIDEO a 0 ou 1 TRANSCRIPTION. 
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Parcours et salles
+
+N°
+Règle
+RG-40
+Un PARCOURS concerne exactement 1 COURS.
+RG-41
+Un COURS peut avoir 0 à n PARCOURS.
+RG-42
+Un PARCOURS a exactement 1 statut : BROUILLON, ACTIF ou TERMINE.
+RG-43
+Une ETAPE_PARCOURS relie exactement 1 PARCOURS à exactement 1 SALLE_JEU.
+RG-44
+Une SALLE_JEU apparaît au plus 1 fois dans un même PARCOURS.
+RG-45
+Une ETAPE_PARCOURS a un ordre de passage entier supérieur ou égal à 1.
+RG-46
+Deux ETAPES du même PARCOURS n'ont jamais le même ordre.
+RG-47
+Un PARCOURS du cours pilote contient exactement 6 ETAPES : 5 salles NIVEAU puis 1 salle TEST_FINAL.
+RG-48
+La salle TEST_FINAL a toujours l'ordre le plus élevé du PARCOURS .
+RG-49
+Une SALLE_JEU a exactement 1 type : NIVEAU ou TEST_FINAL. La valeur par défaut est NIVEAU.
+RG-50
+Une SALLE_JEU de type NIVEAU représente exactement 1 CHAPITRE.
+RG-51
+Une SALLE_JEU de type TEST_FINAL ne représente aucun CHAPITRE.
+RG-52
+Un CHAPITRE est représenté par au plus 1 SALLE_JEU.
+RG-53
+Une scène 3D est utilisée par au plus 1 SALLE_JEU.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Personnages et compagnon
+
+N°
+Règle
+RG-54
+Un PERSONNAGE_IA a exactement 1 genre : MASCULIN ou FEMININ.
+RG-55
+Le catalogue contient au moins 1 PERSONNAGE MASCULIN et au moins 1 PERSONNAGE FEMININ.
+RG-56
+Un ETUDIANT choisit exactement 1 PERSONNAGE_IA.
+RG-57
+Un PERSONNAGE_IA peut être choisi par 0 à n ETUDIANTS.
+RG-58
+Un CHOIX_PERSONNAGE a exactement 1 date.
+RG-59
+Le choix d'un ETUDIANT ne peut pas être modifié après son enregistrement.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:spacing w:before="250"/><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Défis, questions, options et indices
+
+N°
+Règle
+RG-60
+Un DEFI appartient à exactement 1 SALLE_JEU.
+RG-61
+Une SALLE_JEU contient exactement 1 DEFI.
+RG-62
+Un DEFI a exactement 1 type parmi : QCM, ASSOCIATION, VIDEO_INTERACTIVE, GLISSER_DEPOSER, DEBUG, ENIGME, AUTRE.
+RG-63
+Un DEFI a un score minimum compris entre 0 et 10. La valeur par défaut est 5.
+RG-64
+Un DEFI a exactement 1 statut de validation : A_VALIDER, VALIDE ou REFUSE.
+
+
+N°
+Règle
+RG-65
+Un DEFI proposé par l'IA est créé avec le statut A_VALIDER.
+RG-66
+Seul un DEFI de statut VALIDE est jouable par un ETUDIANT.
+RG-67
+Un DEFI VALIDE ou REFUSE est traité par exactement 1 ADMIN.
+RG-68
+La date de validation d'un DEFI est renseignée au moment de sa validation ou de son refus.
+RG-69
+Un DEFI est issu de 0 ou 1 ANALYSE_IA.
+RG-70
+Une ANALYSE_IA peut être à l'origine de 0 à n DEFIS.
+RG-71
+Une QUESTION_DEFI appartient à exactement 1 DEFI.
+RG-72
+Un DEFI contient au moins 1 QUESTION_DEFI.
+RG-73
+Deux QUESTIONS du même DEFI n'ont jamais le même ordre.
+RG-74
+Une QUESTION_DEFI a un barème strictement supérieur à 0.
+RG-75
+Une OPTION_REPONSE appartient à exactement 1 QUESTION_DEFI.
+RG-76
+Une QUESTION_DEFI de type QCM a au moins 2 OPTIONS_REPONSE. 
+RG-77
+Une QUESTION_DEFI de type QCM a exactement 1 OPTION_REPONSE correcte.
+RG-78
+Un INDICE appartient à exactement 1 DEFI.
+RG-79
+Un DEFI a de 0 à 3 INDICES.
+RG-80
+Les INDICES d'un DEFI ont les ordres 1, 2 et 3, sans doublon.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Tentatives, réponses et score
+
+N°
+Règle
+RG-81
+Une TENTATIVE concerne exactement 1 ETUDIANT et exactement 1 DEFI.
+RG-82
+Un ETUDIANT peut faire 0 à n TENTATIVES sur un même DEFI, dans la limite fixée par RG-100.
+RG-83
+Un ETUDIANT ne peut jouer un DEFI que si la salle correspondante est DEBLOQUEE ou EN_COURS pour lui.
+RG-84
+Un ETUDIANT a au plus 1 TENTATIVE de statut EN_COURS par DEFI.
+RG-85
+Une TENTATIVE a un statut : EN_COURS, REUSSIE ou ECHOUEE.
+RG-86
+Un ETUDIANT ne peut plus jouer un DEFI après une TENTATIVE REUSSIE sur ce DEFI.
+RG-87
+Une REPONSE_ETUDIANT appartient à exactement 1 TENTATIVE et répond à exactement 1 QUESTION_DEFI.
+RG-88
+Une TENTATIVE contient au moins 1 REPONSE_ETUDIANT dès qu'elle est terminée.
+RG-89
+Une REPONSE_ETUDIANT choisit 0 ou 1 OPTION_REPONSE (1 seule si la question est un QCM).
+RG-90
+Le numéro d'essai d'une REPONSE est le rang de cette réponse pour cette question dans cette tentative (1, 2, 3…).
+RG-91
+Une réponse fausse rapporte 0 point.
+RG-92
+Une réponse juste rapporte 10 points au 1er essai, 5 points au 2e essai et 2 points à partir du 3e essai.
+RG-93
+Le total de points d'une TENTATIVE est la somme des points de ses réponses.
+RG-94
+Le nombre d'essais d'une TENTATIVE est le nombre total de ses réponses, justes ou fausses.
+RG-95
+Le score d'une TENTATIVE est le total de points divisé par le nombre d'essais. Il est compris entre 0 et 10.
+RG-96
+Une TENTATIVE est REUSSIE si son score est supérieur ou égal au score minimum du DEFI.
+RG-97
+Une TENTATIVE terminée dont le score est inférieur au score minimum est ECHOUEE.
+RG-98
+Une TENTATIVE a une date de fin vide tant qu'elle est EN_COURS.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Indices, étoiles et échecs
+
+
+N°
+Règle
+RG-99
+Un ETUDIANT utilise au plus 3 INDICES par DEFI.
+RG-100
+Un ETUDIANT a au plus 3 TENTATIVES ECHOUEES par DEFI, sauf décision de l'ADMIN (RG-113).
+RG-101
+Une UTILISATION_INDICE relie exactement 1 ETUDIANT, 1 INDICE et 1 TENTATIVE.
+RG-102
+L'INDICE utilisé appartient au DEFI de la TENTATIVE.
+RG-103
+Un même INDICE est utilisé au plus 1 fois par ETUDIANT et par TENTATIVE.
+RG-104
+Un ETUDIANT demande les INDICES dans l'ordre 1, 2 puis 3.
+RG-105
+Après 3 TENTATIVES ECHOUEES sur un DEFI, l'ETUDIANT ne peut plus demander d'INDICE sur ce DEFI.
+RG-106
+Un ETUDIANT reçoit 5 étoiles à la création de son compte, enregistrées comme 1 TRANSACTION_ETOILE de type GAIN.
+RG-107
+Une TRANSACTION_ETOILE concerne exactement 1 ETUDIANT et 0 ou 1 TENTATIVE.
+RG-108
+Une TRANSACTION_ETOILE a un nombre d'étoiles supérieur ou égal à 1, un type GAIN ou PERTE, un motif et une date.
+RG-109
+Un ETUDIANT perd 1 étoile par INDICE utilisé. [C]
+RG-110
+Un ETUDIANT perd 1 étoile par TENTATIVE ECHOUEE. [C]
+RG-111
+Le solde d'étoiles est égal aux gains moins les pertes. Il n'est pas stocké.
+RG-112
+Le solde d'étoiles d'un ETUDIANT ne descend jamais en dessous de 0.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Blocage, notification et décision
+
+N°
+Règle
+RG-113
+Après 3 TENTATIVES ECHOUEES sur un DEFI, l'ETUDIANT ne peut plus le jouer tant qu'un ADMIN n'a pas pris de DECISION_ADMIN.
+RG-114
+Le 3e échec sur un DEFI crée exactement 1 NOTIFICATION_ADMIN.
+RG-115
+Une NOTIFICATION_ADMIN concerne exactement 1 ETUDIANT et exactement 1 DEFI.
+RG-116
+Une NOTIFICATION_ADMIN a 0 ou 1 ADMIN destinataire.
+RG-117
+Une NOTIFICATION_ADMIN a un statut : NON_LUE, LUE ou TRAITEE.
+RG-118
+Une DECISION_ADMIN traite exactement 1 NOTIFICATION_ADMIN.
+RG-119
+Une NOTIFICATION_ADMIN reçoit au plus 1 DECISION_ADMIN.
+RG-120
+Une DECISION_ADMIN est prise par exactement 1 ADMIN.
+RG-121
+Une DECISION_ADMIN concerne exactement 1 ETUDIANT et exactement 1 SALLE_JEU.
+RG-122
+Une DECISION_ADMIN a un type : NOUVELLE_TENTATIVE ou DEBLOCAGE.
+RG-123
+Une DECISION_ADMIN a une justification obligatoire.
+RG-124
+Une DECISION de type NOUVELLE_TENTATIVE accorde 3 TENTATIVES supplémentaires sur le DEFI.
+RG-125
+Une DECISION de type DEBLOCAGE débloque la salle suivante avec la source ADMINISTRATEUR.
+RG-126
+Une NOTIFICATION passe au statut TRAITEE dès que sa DECISION est enregistrée.
+<w:tab w:val="left" w:pos="414"/></w:tabs><w:spacing w:before="250"/><w:ind w:left="414" w:hanging="266"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Progression et déblocage
+
+N°
+Règle
+RG-127
+Une PROGRESSION_ETUDIANT relie exactement 1 ETUDIANT à exactement 1 SALLE_JEU.
+RG-128
+Un ETUDIANT a au plus 1 PROGRESSION par SALLE_JEU.
+RG-129
+Une PROGRESSION a un statut : VERROUILLEE, DEBLOQUEE, EN_COURS ou TERMINEE.
+RG-130
+La salle d'ordre 1 est DEBLOQUEE dès l'entrée de l'ETUDIANT dans le parcours.
+RG-131
+La salle d'ordre n+1 est DEBLOQUEE dès que la salle d'ordre n est TERMINEE.
+
+
+N°
+Règle
+RG-132
+Une salle est TERMINEE dès qu'une TENTATIVE REUSSIE existe sur son DEFI.
+RG-133
+La salle TEST_FINAL est DEBLOQUEE quand les 5 salles NIVEAU sont TERMINEES.
+RG-134
+Une PROGRESSION a une source de déblocage : AUTOMATIQUE ou ADMINISTRATEUR.
+RG-135
+La date de complétion d'une PROGRESSION est vide tant que la salle n'est pas TERMINEE. [C]
+<w:tab w:val="left" w:pos="548"/></w:tabs><w:ind w:left="548" w:hanging="400"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Intelligence artificielle
+
+N°
+Règle
+RG-136
+Une ANALYSE_IA est déclenchée manuellement par exactement 1 ADMIN.
+RG-137
+Une ANALYSE_IA porte sur exactement 1 RESSOURCE.
+RG-138
+Une RESSOURCE peut avoir 0 à n ANALYSES_IA.
+RG-139
+Une ANALYSE_IA a un statut : EN_COURS, TERMINEE ou ECHEC.
+RG-140
+Une NOTION_PEDAGOGIQUE est extraite par exactement 1 ANALYSE_IA.
+RG-141
+Une ANALYSE_IA produit 0 à n NOTIONS_PEDAGOGIQUES.
+RG-142
+Une DIFFICULTE_ETUDIANT concerne exactement 1 ETUDIANT et exactement 1 NOTION_PEDAGOGIQUE.
+RG-143
+Un ETUDIANT a au plus 1 DIFFICULTE par NOTION.
+RG-144
+Le nombre d'occurrences d'une DIFFICULTE est supérieur ou égal à 1.
+RG-145
+La date de dernière détection est postérieure ou égale à la date de première détection.
+RG-146
+Une DIFFICULTE a un niveau FAIBLE, MOYEN ou ELEVE et un statut A_TRAITER, EN_COURS ou SURMONTEE.
+RG-147
+Une MAITRISE_NOTION concerne exactement 1 ETUDIANT et exactement 1 NOTION.
+RG-148
+Un ETUDIANT a au plus 1 MAITRISE par NOTION.
+RG-149
+Le score moyen d'une MAITRISE est compris entre 0 et 10.
+RG-150
+Le niveau de maîtrise est NON_ACQUISE si le score moyen est inférieur à 5, EN_COURS entre 5 et moins de 8, ACQUISE à partir de 8. 
+RG-151
+Une CONVERSATION_IA concerne exactement 1 ETUDIANT.
+RG-152
+Une CONVERSATION_IA a un type : CHATBOT_COURS ou COMPAGNON_JEU.
+RG-153
+Une CONVERSATION de type CHATBOT_COURS concerne exactement 1 CHAPITRE et aucun PERSONNAGE.
+RG-154
+Une CONVERSATION de type COMPAGNON_JEU utilise exactement 1 PERSONNAGE : celui choisi par l'ETUDIANT.
+RG-155
+Un MESSAGE_IA appartient à exactement 1 CONVERSATION_IA.
+RG-156
+Une CONVERSATION contient au moins 1 MESSAGE_IA.
+RG-157
+Un MESSAGE_IA a un auteur : ETUDIANT ou IA.
+RG-158
+La date de fin d'une CONVERSATION est postérieure ou égale à sa date de début.
+<w:tab w:val="left" w:pos="548"/></w:tabs><w:spacing w:before="250"/><w:ind w:left="548" w:hanging="400"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1F3A5E"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">Test de positionnement
+
+N°
+Règle
+RG-159
+Un TEST_POSITIONNEMENT est destiné à exactement 1 GROUPE et porte sur exactement 1 COURS.
+RG-160
+Un GROUPE peut avoir 0 à n TESTS_POSITIONNEMENT.
+RG-161
+Un TEST_POSITIONNEMENT a une durée strictement supérieure à 0 minute.
+RG-162
+Une QUESTION_TEST appartient à exactement 1 TEST_POSITIONNEMENT.
+
+
+N°
+Règle
+RG-163
+Un TEST_POSITIONNEMENT contient au moins 1 QUESTION_TEST.
+RG-164
+Une OPTION_TEST appartient à exactement 1 QUESTION_TEST.
+RG-165
+Une QUESTION_TEST de type QCM a au moins 2 OPTIONS_TEST et exactement 1 option correcte.
+RG-166
+Un RESULTAT_POSITIONNEMENT concerne exactement 1 ETUDIANT et exactement 1 TEST_POSITIONNEMENT.
+RG-167
+Un ETUDIANT a au plus 1 RESULTAT par TEST_POSITIONNEMENT. 
+RG-168
+Une REPONSE_TEST appartient à exactement 1 RESULTAT et répond à exactement 1 QUESTION_TEST.
+RG-169
+Une REPONSE_TEST choisit 0 ou 1 OPTION_TEST (1 seule si la question est un QCM).
+RG-170
+Le score d'un RESULTAT est la somme des barèmes des questions réussies.
+RG-171
+Le niveau estimé est DEBUTANT si le score est inférieur à 40 % du total des barèmes, INTERMEDIAIRE de 40 % à moins de 70 %, AVANCE à partir de 70 %.

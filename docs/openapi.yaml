@@ -1,0 +1,2140 @@
+openapi: 3.0.3
+info:
+  title: QuestLearn AI — Backend API (Phases 1 à 7)
+  description: |
+    API REST complète pour la plateforme éducative et gamifiée **QuestLearn AI**.
+    
+    ### Phase 1 : Authentification & Sécurité
+    - Inscription publique des étudiants avec rôle `ETUDIANT` garanti.
+    - Connexion sécurisée et émission de jetons personnels **Laravel Sanctum**.
+    - Révocation de jetons (Logout) et consultation du profil connecté (`/auth/me`).
+    - Blocage strict des comptes inactifs (`statutUtilisateur = 0`).
+    
+    ### Phase 2 : Gestion des Étudiants et des Groupes
+    - Espace Administrateur (`role: ADMIN`) : Gestion des étudiants et des groupes, affectations atomiques, conservation d'historique.
+    - Espace Étudiant (`role: ETUDIANT`) : Consultation de son groupe actif et profil sans divulgation des données privées de tiers.
+    
+    ### Phase 3 : Gestion Pédagogique
+    - Gestion des cours, chapitres ordonnés, leçons ordonnées, ressources téléversables et objectifs pédagogiques.
+    
+    ### Phase 4 : Gestion des Parcours et de l'Univers du Jeu
+    - Gestion des parcours, salles 3D, étapes ordonnées, personnages IA et progression du joueur.
+    
+    ### Phase 5 : Création et Gestion des Défis
+    - Création des défis par type (QCM, ASSOCIATION, DEBUG, etc.), configuration JSON, questions ordonnées, options et indices.
+    
+    ### Phase 6 : Gestion des Tentatives, Réponses et Correction Automatique
+    - Démarrage, reprise, correction automatique et soumission transactionnelle des tentatives.
+    
+    ### Phase 7 : Gamification et Progression Individuelle
+    - **Gestion des indices (`HintService`)** : Consultation progressive (ordres 1, 2, 3), limite stricte de 3 indices par défi, désactivation suite à 3 échecs consécutifs.
+    - **Gestion des étoiles (`StarService`)** : Dotation initiale de 5 étoiles (`GAIN`), calcul sécurisé du solde (gains - pertes >= 0), historique des transactions.
+    - **Progression individuelle (`ProgressionService`)** : Progression propre à chaque joueur, déblocage séquentiel automatique de la salle suivante lors de la réussite, intégrité transactionnelle.
+    - **Alertes et décisions administratives (`NotificationService`)** : Alerte après 3 échecs (`notification_admin`), décisions administratives (`NOUVELLE_TENTATIVE` ou `DEBLOCAGE` dans `decision_admin`).
+  version: 7.0.0
+servers:
+  - url: http://localhost:8000/api
+    description: Serveur de développement local Laravel
+  - url: http://localhost/projet_document/public/api
+    description: Serveur local MAMP Apache
+
+tags:
+  - name: Authentification
+    description: Inscription, connexion et gestion de session
+  - name: Admin - Étudiants
+    description: Gestion des étudiants
+  - name: Admin - Groupes
+    description: Gestion des groupes et affectations
+  - name: Admin - Pédagogie (Cours)
+    description: Création, publication et gestion des cours
+  - name: Admin - Pédagogie (Chapitres)
+    description: Gestion des chapitres et découpage pédagogique
+  - name: Admin - Pédagogie (Leçons)
+    description: Gestion des leçons
+  - name: Admin - Pédagogie (Ressources)
+    description: Gestion des fichiers et documents multimédia
+  - name: Admin - Pédagogie (Objectifs)
+    description: Objectifs pédagogiques par chapitre
+  - name: Admin - Parcours
+    description: Gestion des parcours pédagogiques
+  - name: Admin - Salles de Jeu
+    description: Gestion des salles 3D et niveaux du jeu
+  - name: Admin - Personnages IA
+    description: Gestion des compagnons IA et assets 3D
+  - name: Admin - Défis
+    description: Création, configuration JSON et validation des défis pédagogiques
+  - name: Espace Étudiant
+    description: Consultation du groupe, profil, cours, progression et défis validés
+
+paths:
+  # =========================================================================
+  # AUTHENTIFICATION
+  # =========================================================================
+  /auth/register:
+    post:
+      tags: [Authentification]
+      summary: Inscription d'un nouvel étudiant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Inscription réussie
+
+  /auth/login:
+    post:
+      tags: [Authentification]
+      summary: Connexion utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion réussie
+
+  /auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Déconnexion utilisateur
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Déconnexion réussie
+
+  # =========================================================================
+  # ADMIN - COURS
+  # =========================================================================
+  /admin/cours:
+    post:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Créer un cours (initialisé en BROUILLON avec créateur connecté)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCoursRequest'
+      responses:
+        '201':
+          description: Cours créé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  cours:
+                    $ref: '#/components/schemas/CoursResource'
+        '403':
+          description: Réservé aux administrateurs
+        '422':
+          description: Erreur de validation
+
+    get:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Liste paginée des cours avec filtres
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: statut
+          in: query
+          schema:
+            type: string
+            enum: [BROUILLON, PUBLIE, ARCHIVE]
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 15
+      responses:
+        '200':
+          description: Liste des cours
+
+  /admin/cours/{id}:
+    get:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Détails d'un cours avec chapitres, leçons et compteurs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails du cours
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cours:
+                    $ref: '#/components/schemas/CoursDetailResource'
+        '404':
+          description: Cours introuvable
+
+    put:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Modifier le titre et la description d'un cours
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCoursRequest'
+      responses:
+        '200':
+          description: Cours mis à jour
+
+  /admin/cours/{id}/publier:
+    patch:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Publier un cours (devient visible aux étudiants éligibles)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cours publié
+
+  /admin/cours/{id}/archiver:
+    patch:
+      tags: [Admin - Pédagogie (Cours)]
+      summary: Archiver un cours (retire l'accès aux étudiants)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cours archivé
+
+  # =========================================================================
+  # ADMIN - CHAPITRES
+  # =========================================================================
+  /admin/cours/{idCours}/chapitres:
+    post:
+      tags: [Admin - Pédagogie (Chapitres)]
+      summary: Créer un chapitre dans un cours
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idCours
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreChapitreRequest'
+      responses:
+        '201':
+          description: Chapitre créé
+        '422':
+          description: Ordre déjà utilisé dans ce cours ou données invalides
+
+    get:
+      tags: [Admin - Pédagogie (Chapitres)]
+      summary: Lister les chapitres d'un cours ordonnés par ordreChapitre
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idCours
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Liste des chapitres
+
+  /admin/chapitres/{id}:
+    get:
+      tags: [Admin - Pédagogie (Chapitres)]
+      summary: Détails d'un chapitre (leçons et objectifs associés)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails du chapitre
+
+    put:
+      tags: [Admin - Pédagogie (Chapitres)]
+      summary: Modifier un chapitre
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChapitreRequest'
+      responses:
+        '200':
+          description: Chapitre mis à jour
+
+    delete:
+      tags: [Admin - Pédagogie (Chapitres)]
+      summary: Supprimer un chapitre et nettoyer ses ressources associées sur disque
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Chapitre supprimé
+
+  # =========================================================================
+  # ADMIN - LEÇONS
+  # =========================================================================
+  /admin/chapitres/{idChapitre}/lecons:
+    post:
+      tags: [Admin - Pédagogie (Leçons)]
+      summary: Créer une leçon dans un chapitre
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idChapitre
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreLeconRequest'
+      responses:
+        '201':
+          description: Leçon créée
+        '422':
+          description: Ordre déjà utilisé dans ce chapitre
+
+    get:
+      tags: [Admin - Pédagogie (Leçons)]
+      summary: Lister les leçons d'un chapitre ordonnées par ordreLecon
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idChapitre
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Liste des leçons
+
+  /admin/lecons/{id}:
+    get:
+      tags: [Admin - Pédagogie (Leçons)]
+      summary: Détails d'une leçon (contenu et ressources)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails de la leçon
+
+    put:
+      tags: [Admin - Pédagogie (Leçons)]
+      summary: Modifier une leçon
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLeconRequest'
+      responses:
+        '200':
+          description: Leçon mise à jour
+
+    delete:
+      tags: [Admin - Pédagogie (Leçons)]
+      summary: Supprimer une leçon et ses fichiers sur disque
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Leçon supprimée
+
+  # =========================================================================
+  # ADMIN - RESSOURCES (FICHIERS MULTIPART)
+  # =========================================================================
+  /admin/lecons/{idLecon}/ressources:
+    post:
+      tags: [Admin - Pédagogie (Ressources)]
+      summary: Téléverser une ressource pédagogique (PDF, VIDEO, IMAGE, SCHEMA, AUTRE)
+      description: Nécessite un formulaire `multipart/form-data`. Le fichier est stocké sur disque local Laravel.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idLecon
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [titreRessource, typeRessource, fichier]
+              properties:
+                titreRessource:
+                  type: string
+                  example: "Support de cours PDF"
+                typeRessource:
+                  type: string
+                  enum: [PDF, VIDEO, IMAGE, SCHEMA, AUTRE]
+                  example: "PDF"
+                descriptionRessource:
+                  type: string
+                fichier:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Ressource créée avec succès
+        '422':
+          description: Format de fichier non autorisé ou taille excessive
+
+    get:
+      tags: [Admin - Pédagogie (Ressources)]
+      summary: Lister les ressources d'une leçon
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idLecon
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Liste des ressources
+
+  /admin/ressources/{id}/fichier:
+    get:
+      tags: [Admin - Pédagogie (Ressources)]
+      summary: Télécharger ou visionner le fichier d'une ressource (Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Fichier binaire streamé
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /admin/ressources/{id}:
+    put:
+      tags: [Admin - Pédagogie (Ressources)]
+      summary: Modifier une ressource (métadonnées et remplacement optionnel de fichier)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                titreRessource:
+                  type: string
+                typeRessource:
+                  type: string
+                  enum: [PDF, VIDEO, IMAGE, SCHEMA, AUTRE]
+                descriptionRessource:
+                  type: string
+                fichier:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Ressource mise à jour
+
+    delete:
+      tags: [Admin - Pédagogie (Ressources)]
+      summary: Supprimer une ressource et son fichier physique sur le disque
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ressource supprimée
+
+  # =========================================================================
+  # ADMIN - OBJECTIFS PÉDAGOGIQUES
+  # =========================================================================
+  /admin/chapitres/{idChapitre}/objectifs:
+    post:
+      tags: [Admin - Pédagogie (Objectifs)]
+      summary: Créer un objectif pédagogique pour un chapitre
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idChapitre
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreObjectifRequest'
+      responses:
+        '201':
+          description: Objectif créé
+
+    get:
+      tags: [Admin - Pédagogie (Objectifs)]
+      summary: Lister les objectifs pédagogiques d'un chapitre
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idChapitre
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Liste des objectifs
+
+  /admin/objectifs/{id}:
+    put:
+      tags: [Admin - Pédagogie (Objectifs)]
+      summary: Modifier un objectif pédagogique
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateObjectifRequest'
+      responses:
+        '200':
+          description: Objectif mis à jour
+
+    delete:
+      tags: [Admin - Pédagogie (Objectifs)]
+      summary: Supprimer un objectif pédagogique
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Objectif supprimé
+
+  # =========================================================================
+  # ESPACE ÉTUDIANT (COURS PUBLIÉS ACCESSIBLES)
+  # =========================================================================
+  /etudiant/cours:
+    get:
+      tags: [Espace Étudiant]
+      summary: Lister les cours publiés accessibles au groupe de l'étudiant
+      description: |
+        Vérifie l'appartenance active de l'étudiant : `appartenance_groupe -> groupe -> cours`.
+        Ne retourne QUE les cours avec `statutCours = 'PUBLIE'`.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Liste des cours accessibles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cours:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EtudiantCoursResource'
+
+  /etudiant/cours/{id}:
+    get:
+      tags: [Espace Étudiant]
+      summary: Détails d'un cours publié accessible (chapitres ordonnés)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails du cours
+        '403':
+          description: Accès refusé (cours non publié ou non associé au groupe)
+
+  /etudiant/chapitres/{id}:
+    get:
+      tags: [Espace Étudiant]
+      summary: Consulter un chapitre (leçons et objectifs associés)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails du chapitre
+        '403':
+          description: Accès refusé
+
+  /etudiant/lecons/{id}:
+    get:
+      tags: [Espace Étudiant]
+      summary: Consulter une leçon et la liste de ses ressources
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Contenu de la leçon
+        '403':
+          description: Accès refusé
+
+  /etudiant/ressources/{id}/fichier:
+    get:
+      tags: [Espace Étudiant]
+      summary: Télécharger une ressource pédagogique autorisée
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Fichier binaire streamé
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Accès interdit à ce document
+
+    # =========================================================================
+    # PHASE 8 : CHATBOT PEDAGOGIQUE ET COMPAGNON IA
+    # =========================================================================
+    /student/ai/chatbot/start:
+      post:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Démarrer une conversation d'assistance de cours (Chatbot de cours)
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [idChapitre, message]
+                properties:
+                  idChapitre: { type: integer, example: 1 }
+                  message: { type: string, example: "Peux-tu m'expliquer ce qu'est une variable ?" }
+        responses:
+          '201':
+            description: Conversation initialisée et première réponse générée
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    success: { type: boolean, example: true }
+                    conversation: { $ref: '#/components/schemas/ConversationIAResource' }
+                    reply: { $ref: '#/components/schemas/MessageIAResource' }
+          '503':
+            description: Fournisseur IA non configuré ou indisponible
+
+    /student/ai/chatbot/{idConversation}/message:
+      post:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Envoyer un message dans une conversation de chatbot de cours
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idConversation
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, example: "Donne-moi un exemple en PHP." }
+        responses:
+          '200':
+            description: Message enregistré et réponse du chatbot générée
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    success: { type: boolean, example: true }
+                    user_message: { $ref: '#/components/schemas/MessageIAResource' }
+                    reply: { $ref: '#/components/schemas/MessageIAResource' }
+
+    /student/ai/chatbot/{idConversation}:
+      get:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Consulter l'historique d'une conversation chatbot
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idConversation
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Détails et messages de la conversation
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    data: { $ref: '#/components/schemas/ConversationIAResource' }
+
+    /student/ai/chatbot/{idConversation}/close:
+      post:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Clôturer une session de discussion chatbot
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idConversation
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Conversation clôturée avec succès
+
+    /student/ai/companion/start:
+      post:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Démarrer un dialogue avec le compagnon IA du jeu
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [idPersonnage, message]
+                properties:
+                  idPersonnage: { type: integer, example: 1 }
+                  idSalle: { type: integer, nullable: true, example: 2 }
+                  message: { type: string, example: "Bonjour mon compagnon ! As-tu un conseil pour ce défi ?" }
+        responses:
+          '201':
+            description: Session compagnon initiée et réponse générée dans le style du personnage
+          '422':
+            description: L'étudiant n'a pas sélectionné ce personnage au préalable
+
+    /student/ai/companion/{idConversation}/message:
+      post:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Envoyer un message au compagnon IA
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idConversation
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string }
+        responses:
+          '200':
+            description: Réponse du compagnon
+
+    /student/ai/companion/{idConversation}:
+      get:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Récupérer les échanges avec le compagnon IA
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idConversation
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Historique du compagnon
+
+    /student/ai/difficulties:
+      get:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Consulter la liste de ses difficultés pédagogiques détectées
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Difficultés détectées de l'étudiant connecté
+
+    /student/ai/masteries:
+      get:
+        tags: [Espace Étudiant - Assistance IA]
+        summary: Consulter son niveau de maîtrise des notions
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Maîtrise des notions par l'étudiant
+
+    /admin/ai/students/{idUtilisateur}/difficulties:
+      get:
+        tags: [Admin - IA Suivi]
+        summary: Suivi des difficultés pédagogiques d'un étudiant spécifique
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idUtilisateur
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Liste des difficultés d'un étudiant pour l'enseignant/admin
+
+    /admin/ai/students/{idUtilisateur}/masteries:
+      get:
+        tags: [Admin - IA Suivi]
+        summary: Suivi du niveau de maîtrise des notions d'un étudiant
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idUtilisateur
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Niveau de maîtrise des notions pour l'administrateur
+
+    # =========================================================================
+    # PHASE 9 : TEST DE POSITIONNEMENT INITIAL
+    # =========================================================================
+    /admin/positioning-tests:
+      get:
+        tags: [Admin - Tests de Positionnement]
+        summary: Lister tous les tests de positionnement
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Liste des tests de positionnement
+      post:
+        tags: [Admin - Tests de Positionnement]
+        summary: Créer un nouveau test de positionnement
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [idGroupe, idCours, titreTestPositionnement, dureeMinutes]
+                properties:
+                  idGroupe: { type: integer, example: 1 }
+                  idCours: { type: integer, example: 1 }
+                  titreTestPositionnement: { type: string, example: "Test Initial Algorithmique" }
+                  descriptionTestPositionnement: { type: string, example: "Évaluation du niveau d'entrée" }
+                  dureeMinutes: { type: integer, example: 45 }
+        responses:
+          '201':
+            description: Test créé avec succès
+
+    /admin/positioning-tests/{id}:
+      get:
+        tags: [Admin - Tests de Positionnement]
+        summary: Consulter un test avec ses questions et options complètes
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Détails du test et barème
+      put:
+        tags: [Admin - Tests de Positionnement]
+        summary: Modifier un test de positionnement
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  titreTestPositionnement: { type: string }
+                  dureeMinutes: { type: integer }
+        responses:
+          '200':
+            description: Test mis à jour
+      delete:
+        tags: [Admin - Tests de Positionnement]
+        summary: Supprimer un test (si aucun résultat n'existe)
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Test supprimé
+          '422':
+            description: Impossible de supprimer un test contenant déjà des résultats
+
+    /admin/positioning-tests/{id}/questions:
+      post:
+        tags: [Admin - Tests de Positionnement]
+        summary: Ajouter une question à un test
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enonceQuestionTest, typeQuestionTest, baremeQuestionTest]
+                properties:
+                  enonceQuestionTest: { type: string }
+                  typeQuestionTest: { type: string, enum: [QCM, TEXTE, AUTRE] }
+                  baremeQuestionTest: { type: number, format: float }
+                  options:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        texteOptionTest: { type: string }
+                        estCorrecteOptionTest: { type: boolean }
+        responses:
+          '201':
+            description: Question ajoutée
+
+    /admin/positioning-tests/{id}/questions/{questionId}:
+      put:
+        tags: [Admin - Tests de Positionnement]
+        summary: Modifier une question et ses options
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+          - name: questionId
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Question modifiée
+      delete:
+        tags: [Admin - Tests de Positionnement]
+        summary: Supprimer une question (si aucune réponse n'est enregistrée)
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+          - name: questionId
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Question supprimée
+
+    /admin/positioning-tests/{id}/results:
+      get:
+        tags: [Admin - Tests de Positionnement]
+        summary: Consulter tous les résultats des étudiants pour un test
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Liste des résultats
+
+    /admin/positioning-tests/{id}/results/{studentId}:
+      get:
+        tags: [Admin - Tests de Positionnement]
+        summary: Consulter le résultat détaillé et les réponses d'un étudiant
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+          - name: studentId
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Résultat détaillé de l'étudiant
+
+    /student/positioning-test:
+      get:
+        tags: [Espace Étudiant - Test de Positionnement]
+        summary: Consulter le test de positionnement associé à son groupe actif
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Test avec questions et options (réponses correctes masquées)
+          '404':
+            description: Aucun test pour ce groupe
+
+    /student/positioning-test/{id}:
+      get:
+        tags: [Espace Étudiant - Test de Positionnement]
+        summary: Consulter un test spécifique de son groupe
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Détails du test
+          '403':
+            description: Ce test n'appartient pas au groupe de l'étudiant
+
+    /student/positioning-test/{id}/submit:
+      post:
+        tags: [Espace Étudiant - Test de Positionnement]
+        summary: Soumettre ses réponses au test de positionnement
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reponses]
+                properties:
+                  reponses:
+                    type: array
+                    items:
+                      type: object
+                      required: [idQuestionTest]
+                      properties:
+                        idQuestionTest: { type: integer }
+                        idOptionTest: { type: integer, nullable: true }
+                        contenuReponseTest: { type: string, nullable: true }
+        responses:
+          '201':
+            description: Test corrigé avec succès et niveau estimé calculé
+          '422':
+            description: Erreur de validation ou test déjà passé
+
+    /student/positioning-results:
+      get:
+        tags: [Espace Étudiant - Test de Positionnement]
+        summary: Consulter l'historique de ses résultats de positionnement
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Liste de ses résultats
+
+    /student/positioning-results/{id}:
+      get:
+        tags: [Espace Étudiant - Test de Positionnement]
+        summary: Consulter le détail de son résultat avec correction
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Résultat détaillé
+          '403':
+            description: Accès interdit à ce résultat
+
+    # =========================================================================
+    # PHASE 11 : EXAMENS FINAUX ET CORRECTION ASSISTÉE PAR IA
+    # =========================================================================
+    /admin/exams:
+      get:
+        tags: [Admin - Examens Finaux]
+        summary: Liste paginée des examens
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: idCours
+            in: query
+            schema: { type: integer }
+          - name: idGroupe
+            in: query
+            schema: { type: integer }
+          - name: statutExamen
+            in: query
+            schema: { type: string, enum: [BROUILLON, PUBLIE, DESACTIVE] }
+        responses:
+          '200':
+            description: Liste des examens
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Créer un examen en mode brouillon
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [idCours, titreExamen, dureeMinutes]
+                properties:
+                  idCours: { type: integer }
+                  idGroupe: { type: integer }
+                  titreExamen: { type: string }
+                  descriptionExamen: { type: string }
+                  dureeMinutes: { type: integer }
+                  baremeTotal: { type: number, default: 20.0 }
+        responses:
+          '201':
+            description: Examen créé
+
+    /admin/exams/{id}:
+      get:
+        tags: [Admin - Examens Finaux]
+        summary: Détail complet d'un examen avec questions et options
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Examen complet
+      put:
+        tags: [Admin - Examens Finaux]
+        summary: Modifier un examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Examen mis à jour
+
+    /admin/exams/{id}/publish:
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Publier ou désactiver un examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statutExamen: { type: string, enum: [BROUILLON, PUBLIE, DESACTIVE] }
+        responses:
+          '200':
+            description: Statut mis à jour
+
+    /admin/exams/{id}/questions:
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Ajouter une question à un examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enonceQuestion, typeQuestion, baremeQuestion]
+                properties:
+                  enonceQuestion: { type: string }
+                  typeQuestion: { type: string, enum: [QCM, TEXTE, CODE, AUTRE] }
+                  baremeQuestion: { type: number }
+                  ordreQuestion: { type: integer }
+                  criteresCorrection: { type: string }
+                  reponseAttendue: { type: string }
+                  options:
+                    type: array
+                    items:
+                      type: object
+                      required: [texteOption, estCorrecte]
+                      properties:
+                        texteOption: { type: string }
+                        estCorrecte: { type: boolean }
+                        ordreOption: { type: integer }
+        responses:
+          '201':
+            description: Question ajoutée
+
+    /admin/exams/{id}/questions/{questionId}:
+      put:
+        tags: [Admin - Examens Finaux]
+        summary: Modifier une question
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+          - name: questionId
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Question mise à jour
+      delete:
+        tags: [Admin - Examens Finaux]
+        summary: Supprimer une question
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+          - name: questionId
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Question supprimée
+
+    /admin/exams/{id}/submissions:
+      get:
+        tags: [Admin - Examens Finaux]
+        summary: Consulter les soumissions des étudiants pour un examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Liste des soumissions
+
+    /admin/exam-submissions/{id}:
+      get:
+        tags: [Admin - Examens Finaux]
+        summary: Consulter la copie d'un étudiant avec réponses et propositions IA
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Copie détaillée
+
+    /admin/exam-submissions/{id}/ai-correction:
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Demander une proposition de correction à l'IA pour les questions ouvertes
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Proposition IA générée
+
+    /admin/exam-submissions/{id}/correction:
+      put:
+        tags: [Admin - Examens Finaux]
+        summary: Modifier manuellement les notes par question et ajouter des commentaires
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scoreTotal: { type: number }
+                  commentaireEnseignant: { type: string }
+                  reponses:
+                    type: array
+                    items:
+                      type: object
+                      required: [idReponseExamen, scoreObtenu]
+                      properties:
+                        idReponseExamen: { type: integer }
+                        scoreObtenu: { type: number }
+                        commentaireEnseignant: { type: string }
+        responses:
+          '200':
+            description: Correction mise à jour
+
+    /admin/exam-submissions/{id}/validate:
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Valider formellement la correction par l'enseignant
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Correction validée
+
+    /admin/exam-submissions/{id}/publish-result:
+      post:
+        tags: [Admin - Examens Finaux]
+        summary: Publier officiellement la note pour consultation par l'étudiant
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Note officielle publiée
+
+    /student/exams:
+      get:
+        tags: [Espace Étudiant - Examens]
+        summary: Liste des examens disponibles pour le groupe de l'étudiant
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Liste des examens
+
+    /student/exams/{id}:
+      get:
+        tags: [Espace Étudiant - Examens]
+        summary: Consulter un examen, ses consignes et ses questions (sans corrigé)
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Détail de l'examen
+          '403':
+            description: Examen réservé à un autre groupe
+
+    /student/exams/{id}/start:
+      post:
+        tags: [Espace Étudiant - Examens]
+        summary: Démarrer un examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Examen démarré
+          '409':
+            description: Examen déjà passé
+
+    /student/exams/{id}/submit:
+      post:
+        tags: [Espace Étudiant - Examens]
+        summary: Soumettre ses réponses et clôturer l'examen
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reponses]
+                properties:
+                  reponses:
+                    type: array
+                    items:
+                      type: object
+                      required: [idQuestionExamen]
+                      properties:
+                        idQuestionExamen: { type: integer }
+                        idOptionExamen: { type: integer }
+                        texteReponse: { type: string }
+        responses:
+          '200':
+            description: Examen soumis avec succès
+
+    /student/exam-submissions:
+      get:
+        tags: [Espace Étudiant - Examens]
+        summary: Consulter l'historique de ses soumissions d'examen
+        security:
+          - BearerAuth: []
+        responses:
+          '200':
+            description: Liste de ses soumissions
+
+    /student/exam-submissions/{id}/result:
+      get:
+        tags: [Espace Étudiant - Examens]
+        summary: Consulter sa note officielle et ses commentaires (après publication uniquement)
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema: { type: integer }
+        responses:
+          '200':
+            description: Note et commentaires publiés
+          '403':
+            description: Note non encore publiée
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [nomUtilisateur, prenomUtilisateur, email, motDePasse]
+      properties:
+        nomUtilisateur: { type: string }
+        prenomUtilisateur: { type: string }
+        email: { type: string }
+        motDePasse: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, motDePasse]
+      properties:
+        email: { type: string }
+        motDePasse: { type: string }
+
+    StoreCoursRequest:
+      type: object
+      required: [titreCours]
+      properties:
+        titreCours: { type: string, example: "Algorithmique Avancée" }
+        descriptionCours: { type: string, example: "Complexité et structures" }
+
+    UpdateCoursRequest:
+      type: object
+      properties:
+        titreCours: { type: string }
+        descriptionCours: { type: string }
+
+    StoreChapitreRequest:
+      type: object
+      required: [titreChapitre, ordreChapitre]
+      properties:
+        titreChapitre: { type: string, example: "Chapitre 1 : Les Arbres" }
+        descriptionChapitre: { type: string }
+        ordreChapitre: { type: integer, example: 1 }
+
+    UpdateChapitreRequest:
+      type: object
+      properties:
+        titreChapitre: { type: string }
+        descriptionChapitre: { type: string }
+        ordreChapitre: { type: integer }
+
+    StoreLeconRequest:
+      type: object
+      required: [titreLecon, ordreLecon]
+      properties:
+        titreLecon: { type: string, example: "Arbres Binaires de Recherche" }
+        contenuLecon: { type: string }
+        ordreLecon: { type: integer, example: 1 }
+
+    UpdateLeconRequest:
+      type: object
+      properties:
+        titreLecon: { type: string }
+        contenuLecon: { type: string }
+        ordreLecon: { type: integer }
+
+    StoreObjectifRequest:
+      type: object
+      required: [libelle]
+      properties:
+        libelle: { type: string, example: "Savoir équilibrer un arbre AVL" }
+        descriptionObjectifPedagogique: { type: string }
+
+    UpdateObjectifRequest:
+      type: object
+      properties:
+        libelle: { type: string }
+        descriptionObjectifPedagogique: { type: string }
+
+    CoursResource:
+      type: object
+      properties:
+        idCours: { type: integer }
+        titreCours: { type: string }
+        descriptionCours: { type: string }
+        statutCours: { type: string, enum: [BROUILLON, PUBLIE, ARCHIVE] }
+        dateCreationCours: { type: string }
+        nombreChapitres: { type: integer }
+
+    CoursDetailResource:
+      type: object
+      properties:
+        idCours: { type: integer }
+        titreCours: { type: string }
+        descriptionCours: { type: string }
+        statutCours: { type: string }
+        dateCreationCours: { type: string }
+        nombreChapitres: { type: integer }
+        nombreLecons: { type: integer }
+        nombreRessources: { type: integer }
+
+    EtudiantCoursResource:
+      type: object
+      properties:
+        idCours: { type: integer }
+        titreCours: { type: string }
+        descriptionCours: { type: string }
+        nombreChapitres: { type: integer }
+
+    # ======================== Phase 4 Schemas ========================
+    ParcoursResource:
+      type: object
+      properties:
+        idParcours: { type: integer }
+        idCours: { type: integer }
+        nomParcours: { type: string }
+        descriptionParcours: { type: string }
+        statutParcours: { type: string, enum: [BROUILLON, ACTIF, TERMINE] }
+        nombreEtapes: { type: integer }
+
+    SalleJeuResource:
+      type: object
+      properties:
+        idSalle: { type: integer }
+        idChapitre: { type: integer, nullable: true }
+        nomSalle: { type: string }
+        descriptionSalleJeu: { type: string }
+        ordreSalleJeu: { type: integer }
+        typeSalle: { type: string, enum: [NIVEAU, TEST_FINAL] }
+        image3dUrl: { type: string, nullable: true }
+        scene3dUrl: { type: string, nullable: true }
+
+    PersonnageIAResource:
+      type: object
+      properties:
+        idPersonnage: { type: integer }
+        nomPersonnageIA: { type: string }
+        typePersonnage: { type: string, enum: [MASCULIN, FEMININ] }
+        descriptionPersonnageIA: { type: string }
+        imageUrl: { type: string }
+        modele3dUrl: { type: string, nullable: true }
+        animationIdleUrl: { type: string, nullable: true }
+        animationMarcheUrl: { type: string, nullable: true }
+
+    ChoixPersonnageResource:
+      type: object
+      properties:
+        idChoix: { type: integer }
+        idUtilisateur: { type: integer }
+        idPersonnage: { type: integer }
+        dateChoix: { type: string }
+        personnage: { $ref: '#/components/schemas/PersonnageIAResource' }
+
+    # =========================================================================
+    # SCHEMAS PHASE 8
+    # =========================================================================
+    ConversationIAResource:
+      type: object
+      properties:
+        idConversation: { type: integer }
+        idUtilisateur: { type: integer }
+        idChapitre: { type: integer, nullable: true }
+        idPersonnage: { type: integer, nullable: true }
+        typeConversation: { type: string, enum: [CHATBOT_COURS, COMPAGNON_JEU] }
+        dateDebutConversationIA: { type: string }
+        dateFinConversationIA: { type: string, nullable: true }
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageIAResource'
+
+    MessageIAResource:
+      type: object
+      properties:
+        idMessage: { type: integer }
+        idConversation: { type: integer }
+        roleMessage: { type: string, enum: [ETUDIANT, IA] }
+        contenuMessageIA: { type: string }
+        dateEnvoi: { type: string }
+
+    DifficulteEtudiantResource:
+      type: object
+      properties:
+        idDifficulte: { type: integer }
+        idUtilisateur: { type: integer }
+        idNotion: { type: integer, nullable: true }
+        descriptionDifficulteEtudiant: { type: string }
+        niveauDifficulte: { type: string, enum: [FAIBLE, MOYEN, ELEVE] }
+        nombreOccurrences: { type: integer }
+        datePremiereDetection: { type: string }
+        dateDerniereDetection: { type: string }
+        statutDifficulteEtudiant: { type: string, enum: [A_TRAITER, EN_COURS, SURMONTEE] }
+        notion:
+          type: object
+          nullable: true
+          properties:
+            idNotion: { type: integer }
+            nomNotion: { type: string }
+            definition: { type: string }
+            difficulteEstimee: { type: string }
+
+    # =========================================================================
+    # SCHEMAS PHASE 9
+    # =========================================================================
+    TestPositionnementResource:
+      type: object
+      properties:
+        idTest: { type: integer }
+        idGroupe: { type: integer }
+        idCours: { type: integer }
+        titreTestPositionnement: { type: string }
+        descriptionTestPositionnement: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        dateCreationTestPositionnement: { type: string }
+        baremeTotal: { type: number, format: float }
+        nombreQuestions: { type: integer }
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionTestResource'
+
+    QuestionTestResource:
+      type: object
+      properties:
+        idQuestionTest: { type: integer }
+        idTest: { type: integer }
+        enonceQuestionTest: { type: string }
+        typeQuestionTest: { type: string, enum: [QCM, TEXTE, AUTRE] }
+        baremeQuestionTest: { type: number, format: float }
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionTestResource'
+
+    OptionTestResource:
+      type: object
+      properties:
+        idOptionTest: { type: integer }
+        idQuestionTest: { type: integer }
+        texteOptionTest: { type: string }
+        estCorrecteOptionTest: { type: boolean, description: "Uniquement retourné à l'administrateur" }
+
+    ResultatPositionnementResource:
+      type: object
+      properties:
+        idResultat: { type: integer }
+        idUtilisateur: { type: integer }
+        idTest: { type: integer }
+        scoreResultatPositionnement: { type: number, format: float }
+        baremeTotal: { type: number, format: float }
+        pourcentage: { type: number, format: float }
+        niveauEstime: { type: string, enum: [DEBUTANT, INTERMEDIAIRE, AVANCE] }
+        datePassage: { type: string }
+        reponses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReponseTestResource'
+
+    ReponseTestResource:
+      type: object
+      properties:
+        idReponseTest: { type: integer }
+        idResultat: { type: integer }
+        idQuestionTest: { type: integer }
+        idOptionTest: { type: integer, nullable: true }
+        contenuReponseTest: { type: string, nullable: true }
+        estCorrecteReponseTest: { type: boolean, nullable: true }
+
+    # =========================================================================
+    # SCHEMAS PHASE 11 : EXAMENS FINAUX
+    # =========================================================================
+    AdminExamenResource:
+      type: object
+      properties:
+        idExamen: { type: integer }
+        idCours: { type: integer }
+        idGroupe: { type: integer, nullable: true }
+        idAdministrateur: { type: integer }
+        titreExamen: { type: string }
+        descriptionExamen: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        baremeTotal: { type: number, format: float }
+        statutExamen: { type: string, enum: [BROUILLON, PUBLIE, DESACTIVE] }
+        dateDebut: { type: string, nullable: true }
+        dateFin: { type: string, nullable: true }
+        totalQuestions: { type: integer }
+        totalSoumissions: { type: integer }
+
+    QuestionExamenResource:
+      type: object
+      properties:
+        idQuestionExamen: { type: integer }
+        idExamen: { type: integer }
+        enonceQuestion: { type: string }
+        typeQuestion: { type: string, enum: [QCM, TEXTE, CODE, AUTRE] }
+        baremeQuestion: { type: number, format: float }
+        ordreQuestion: { type: integer }
+        criteresCorrection: { type: string, nullable: true }
+        reponseAttendue: { type: string, nullable: true }
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionExamenResource'
+
+    OptionExamenResource:
+      type: object
+      properties:
+        idOptionExamen: { type: integer }
+        idQuestionExamen: { type: integer }
+        texteOption: { type: string }
+        ordreOption: { type: integer }
+        estCorrecte: { type: boolean, description: "Uniquement retourné aux administrateurs" }
+
+    SoumissionExamenResource:
+      type: object
+      properties:
+        idSoumission: { type: integer }
+        idExamen: { type: integer }
+        idEtudiant: { type: integer }
+        dateDebut: { type: string }
+        dateSoumission: { type: string, nullable: true }
+        statutSoumission: { type: string, enum: [EN_COURS, SOUMIS, EN_CORRECTION, CORRIGE, VALIDE, PUBLIE] }
+        scoreTotal: { type: number, format: float, nullable: true }
+        scoreProposeIA: { type: number, format: float, nullable: true }
+        commentaireEnseignant: { type: string, nullable: true }
+        idEnseignantValidateur: { type: integer, nullable: true }
+        dateValidation: { type: string, nullable: true }
+        datePublication: { type: string, nullable: true }
+
+    StudentExamenResource:
+      type: object
+      properties:
+        idExamen: { type: integer }
+        titreExamen: { type: string }
+        descriptionExamen: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        baremeTotal: { type: number, format: float }
+        dateDebut: { type: string, nullable: true }
+        dateFin: { type: string, nullable: true }
+        estDisponible: { type: boolean }
+        totalQuestions: { type: integer }
+
+    StudentSoumissionResource:
+      type: object
+      properties:
+        idSoumission: { type: integer }
+        idExamen: { type: integer }
+        dateDebut: { type: string }
+        dateSoumission: { type: string, nullable: true }
+        statutSoumission: { type: string }
+        estPublie: { type: boolean }
+        scoreTotal: { type: number, format: float, nullable: true }
+        commentaireEnseignant: { type: string, nullable: true }
+        datePublication: { type: string, nullable: true }
+
+
+
+    MaitriseNotionResource:
+      type: object
+      properties:
+        idMaitrise: { type: integer }
+        idUtilisateur: { type: integer }
+        idNotion: { type: integer }
+        niveauMaitrise: { type: string, enum: [NON_ACQUISE, EN_COURS, ACQUISE] }
+        scoreMoyen: { type: number, format: float }
+        dateMiseAJour: { type: string }
+        notion:
+          type: object
+          nullable: true
+          properties:
+            idNotion: { type: integer }
+            nomNotion: { type: string }
+            definition: { type: string }
+            difficulteEstimee: { type: string }
+
+    # =========================================================================
+    # SCHEMAS PHASE 9
+    # =========================================================================
+    TestPositionnementResource:
+      type: object
+      properties:
+        idTest: { type: integer }
+        idGroupe: { type: integer }
+        idCours: { type: integer }
+        titreTestPositionnement: { type: string }
+        descriptionTestPositionnement: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        dateCreationTestPositionnement: { type: string }
+        baremeTotal: { type: number, format: float }
+        nombreQuestions: { type: integer }
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionTestResource'
+
+    QuestionTestResource:
+      type: object
+      properties:
+        idQuestionTest: { type: integer }
+        idTest: { type: integer }
+        enonceQuestionTest: { type: string }
+        typeQuestionTest: { type: string, enum: [QCM, TEXTE, AUTRE] }
+        baremeQuestionTest: { type: number, format: float }
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionTestResource'
+
+    OptionTestResource:
+      type: object
+      properties:
+        idOptionTest: { type: integer }
+        idQuestionTest: { type: integer }
+        texteOptionTest: { type: string }
+        estCorrecteOptionTest: { type: boolean, description: "Uniquement retourné à l'administrateur" }
+
+    ResultatPositionnementResource:
+      type: object
+      properties:
+        idResultat: { type: integer }
+        idUtilisateur: { type: integer }
+        idTest: { type: integer }
+        scoreResultatPositionnement: { type: number, format: float }
+        baremeTotal: { type: number, format: float }
+        pourcentage: { type: number, format: float }
+        niveauEstime: { type: string, enum: [DEBUTANT, INTERMEDIAIRE, AVANCE] }
+        datePassage: { type: string }
+        reponses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReponseTestResource'
+
+    ReponseTestResource:
+      type: object
+      properties:
+        idReponseTest: { type: integer }
+        idResultat: { type: integer }
+        idQuestionTest: { type: integer }
+        idOptionTest: { type: integer, nullable: true }
+        contenuReponseTest: { type: string, nullable: true }
+        estCorrecteReponseTest: { type: boolean, nullable: true }
+
+    # =========================================================================
+    # SCHEMAS PHASE 11 : EXAMENS FINAUX
+    # =========================================================================
+    AdminExamenResource:
+      type: object
+      properties:
+        idExamen: { type: integer }
+        idCours: { type: integer }
+        idGroupe: { type: integer, nullable: true }
+        idAdministrateur: { type: integer }
+        titreExamen: { type: string }
+        descriptionExamen: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        baremeTotal: { type: number, format: float }
+        statutExamen: { type: string, enum: [BROUILLON, PUBLIE, DESACTIVE] }
+        dateDebut: { type: string, nullable: true }
+        dateFin: { type: string, nullable: true }
+        totalQuestions: { type: integer }
+        totalSoumissions: { type: integer }
+
+    QuestionExamenResource:
+      type: object
+      properties:
+        idQuestionExamen: { type: integer }
+        idExamen: { type: integer }
+        enonceQuestion: { type: string }
+        typeQuestion: { type: string, enum: [QCM, TEXTE, CODE, AUTRE] }
+        baremeQuestion: { type: number, format: float }
+        ordreQuestion: { type: integer }
+        criteresCorrection: { type: string, nullable: true }
+        reponseAttendue: { type: string, nullable: true }
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionExamenResource'
+
+    OptionExamenResource:
+      type: object
+      properties:
+        idOptionExamen: { type: integer }
+        idQuestionExamen: { type: integer }
+        texteOption: { type: string }
+        ordreOption: { type: integer }
+        estCorrecte: { type: boolean, description: "Uniquement retourné aux administrateurs" }
+
+    SoumissionExamenResource:
+      type: object
+      properties:
+        idSoumission: { type: integer }
+        idExamen: { type: integer }
+        idEtudiant: { type: integer }
+        dateDebut: { type: string }
+        dateSoumission: { type: string, nullable: true }
+        statutSoumission: { type: string, enum: [EN_COURS, SOUMIS, EN_CORRECTION, CORRIGE, VALIDE, PUBLIE] }
+        scoreTotal: { type: number, format: float, nullable: true }
+        scoreProposeIA: { type: number, format: float, nullable: true }
+        commentaireEnseignant: { type: string, nullable: true }
+        idEnseignantValidateur: { type: integer, nullable: true }
+        dateValidation: { type: string, nullable: true }
+        datePublication: { type: string, nullable: true }
+
+    StudentExamenResource:
+      type: object
+      properties:
+        idExamen: { type: integer }
+        titreExamen: { type: string }
+        descriptionExamen: { type: string, nullable: true }
+        dureeMinutes: { type: integer }
+        baremeTotal: { type: number, format: float }
+        dateDebut: { type: string, nullable: true }
+        dateFin: { type: string, nullable: true }
+        estDisponible: { type: boolean }
+        totalQuestions: { type: integer }
+
+    StudentSoumissionResource:
+      type: object
+      properties:
+        idSoumission: { type: integer }
+        idExamen: { type: integer }
+        dateDebut: { type: string }
+        dateSoumission: { type: string, nullable: true }
+        statutSoumission: { type: string }
+        estPublie: { type: boolean }
+        scoreTotal: { type: number, format: float, nullable: true }
+        commentaireEnseignant: { type: string, nullable: true }
+        datePublication: { type: string, nullable: true }
+
+
+

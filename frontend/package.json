@@ -1,0 +1,45 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test:auth": "tsx src/tests/auth.test.ts",
+    "test:courses": "tsx src/tests/courses.test.ts",
+    "test:courses:api": "tsx src/tests/course-api.integration.test.ts",
+    "test:challenges": "tsx src/tests/challenges.test.ts",
+    "test:student-dashboard": "tsx src/tests/student-dashboard.test.ts",
+    "test:student-learning": "tsx src/tests/student-learning.test.ts",
+    "test:escape-game": "tsx src/tests/escape-game.test.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
+    "axios": "^1.21.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.2",
+    "tailwind-merge": "^3.7.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

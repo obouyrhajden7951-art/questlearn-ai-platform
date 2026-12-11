@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     # Keep models loaded between requests: keep_alive=0 forced a reload of
     # bge-m3 + llama3.2:3b on every embed/generate call (minutes on CPU).
     ollama_keep_alive: str = "30m"
+    # Paramètres de génération mesurés (étape B de l'optimisation P0/P1) :
+    # température basse = réponses factuelles stables ; num_ctx explicite pour
+    # éviter la troncature silencieuse du contexte par le défaut Ollama (4096 au chargement).
+    llm_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    llm_num_ctx: int = Field(default=4096, ge=512, le=131072)
+    llm_num_predict: int = Field(default=384, ge=1, le=8192)
     rag_min_similarity: float = Field(default=0.25, ge=-1, le=1)
 
     @model_validator(mode="after")

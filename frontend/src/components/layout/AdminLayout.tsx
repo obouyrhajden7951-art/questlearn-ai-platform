@@ -26,6 +26,8 @@ export const AdminLayout = () => {
       resources: 'Ressources Pédagogiques',
       'ai-analysis': 'Analyses & Remédiation IA',
       agent: 'Agent IA',
+      positioning: 'Tests de positionnement',
+      notifications: 'Notifications',
       challenges: 'Défis & Missions',
       exams: 'Examens & Évaluations',
       statistics: 'Statistiques & Performance',

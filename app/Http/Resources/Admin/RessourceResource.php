@@ -15,6 +15,7 @@ class RessourceResource extends JsonResource
             'titreRessource' => $this->titreRessource,
             'typeRessource' => $this->typeRessource,
             'descriptionRessource' => $this->descriptionRessource,
+            'urlExterne' => $this->urlExterne,
             'dateAjout' => $this->dateAjout?->toISOString(),
             'telechargementUrl' => url("/api/admin/ressources/{$this->idRessource}/fichier"),
         ];

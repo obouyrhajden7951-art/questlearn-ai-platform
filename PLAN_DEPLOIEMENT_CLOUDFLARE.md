@@ -4,6 +4,16 @@
 > (`<DOMAINE>`, `<SOUS-DOMAINE>`) à remplacer par ceux que le propriétaire fournira.
 > Aucune création DNS, aucun certificat, aucun déploiement n'a été effectué.
 
+> **Mise à jour 2026-12-11 — limites d'upload dans la chaîne complète** :
+> navigateur → Cloudflare (limite de taille du plan ; plan gratuit documenté à 100 Mo, à reconfirmer
+> au plan retenu) → serveur web → PHP (`upload_max_filesize`/`post_max_size`) → Laravel (`max:20480` Ko).
+> Le plafond le plus bas gagne. Configuration cible production : PHP `upload_max_filesize=20M`,
+> `post_max_size=21M` ; nginx `client_max_body_size 21m` (Apache : `LimitRequestBody` ≥ 21 Mio) ;
+> Laravel inchangé à 20 Mo. Mesuré en dev le 2026-12-11 : PHP CLI autonome 2 Mo/8 Mo (plafond effectif
+> local — d'où les erreurs explicites ajoutées côté app), PHP XAMPP 40 Mo/40 Mo (plafond Laravel applicable).
+> Les uploads PDF restent privés (disque `local`, téléchargement authentifié scopé) : aucun cache
+> Cloudflare sur `/api/*` ni sur les fichiers (règles du §8 inchangées).
+
 ## 1. Principe
 
 Cloudflare protège et expose le site ; il n'héberge ni Laravel ni MySQL. Il faut donc un **serveur d'origine**

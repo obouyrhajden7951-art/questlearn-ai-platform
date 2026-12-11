@@ -221,38 +221,52 @@ export const StudentChapterDetailPage: React.FC = () => {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {chapter.ressourcesAssociees.map((res) => (
-              <div
-                key={res.idRessource}
-                className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="cyan" size="sm">
-                      {res.typeRessource}
-                    </Badge>
-                    <span className="font-bold text-white truncate">{res.titre}</span>
+              <React.Fragment key={res.idRessource}>
+                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="cyan" size="sm">
+                        {res.typeRessource}
+                      </Badge>
+                      <span className="font-bold text-white truncate">{res.titre}</span>
+                    </div>
+                    {res.description && (
+                      <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                        {res.description}
+                      </p>
+                    )}
                   </div>
-                  {res.description && (
-                    <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                      {res.description}
-                    </p>
+
+                  {!res.urlExterne && (
+                    <a
+                      href={res.urlOuFichier}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2 rounded-xl bg-white/10 text-slate-200 hover:text-[#22D3EE] shrink-0"
+                      title={res.telechargeable ? 'Télécharger' : 'Ouvrir'}
+                    >
+                      {res.telechargeable ? (
+                        <Download className="w-4 h-4" />
+                      ) : (
+                        <ExternalLink className="w-4 h-4" />
+                      )}
+                    </a>
                   )}
                 </div>
-
-                <a
-                  href={res.urlOuFichier}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2 rounded-xl bg-white/10 text-slate-200 hover:text-[#22D3EE] shrink-0"
-                  title={res.telechargeable ? 'Télécharger' : 'Ouvrir'}
-                >
-                  {res.telechargeable ? (
-                    <Download className="w-4 h-4" />
-                  ) : (
-                    <ExternalLink className="w-4 h-4" />
-                  )}
-                </a>
-              </div>
+                {res.urlExterne && (
+                  <div className="rounded-2xl overflow-hidden aspect-video bg-black/80 border border-white/10 md:col-span-2">
+                    <iframe
+                      src={res.urlExterne}
+                      title={res.titre}
+                      sandbox="allow-scripts allow-same-origin allow-presentation"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      loading="lazy"
+                      allowFullScreen
+                      className="w-full h-full"
+                    />
+                  </div>
+                )}
+              </React.Fragment>
             ))}
           </div>
         </div>

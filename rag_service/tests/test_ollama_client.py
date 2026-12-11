@@ -55,7 +55,7 @@ def test_generation_endpoint_uses_llm_model(monkeypatch):
     assert asyncio.run(ollama.generate([{"role": "user", "content": "Bonjour"}])) == "Bonjour."
     assert captured["json"]["model"] == "llama3.2:3b"
     assert captured["json"]["keep_alive"] == "30m"
-    assert captured["json"]["options"] == {"num_predict": 192}
+    assert captured["json"]["options"] == {"num_predict": 384, "temperature": 0.2, "num_ctx": 4096}
     assert captured["path"] == "/api/chat"
 
 

@@ -14,6 +14,10 @@ class CoursResource extends JsonResource
             'titreCours' => $this->titreCours,
             'descriptionCours' => $this->descriptionCours,
             'statutCours' => $this->statutCours,
+            // URL d'affichage authentifiée (le chemin privé n'est jamais exposé)
+            'imageCouvertureUrl' => $this->hasImageCouverture()
+                ? url("/api/cours/{$this->idCours}/image-couverture")
+                : null,
             'dateCreationCours' => $this->dateCreationCours?->toISOString(),
             'createur' => $this->when($this->relationLoaded('createur') && $this->createur, fn () => [
                 'idUtilisateur' => $this->createur->idUtilisateur,

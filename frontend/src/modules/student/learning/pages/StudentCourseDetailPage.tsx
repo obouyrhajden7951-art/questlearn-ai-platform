@@ -14,6 +14,8 @@ import {
   ChevronRight,
   Bot,
 } from 'lucide-react'
+import { CourseCoverImage } from '@/components/learning/CourseCoverImage'
+import { RoomIllustration } from '@/components/learning/RoomIllustration'
 import { studentLearningService } from '../services/StudentLearningService'
 import type { StudentCourse } from '../types/learning.types'
 
@@ -116,6 +118,16 @@ export const StudentCourseDetailPage: React.FC = () => {
               </div>
               <ProgressBar value={course.progressionPourcentage} variant="accent" size="md" />
             </div>
+          </div>
+
+          <div className="w-full shrink-0 lg:w-80">
+            <CourseCoverImage
+              courseId={course.idCours}
+              hasCover={Boolean(course.couvertureUrl)}
+              alt={`Couverture du cours ${course.titre}`}
+              className="h-52 w-full rounded-2xl object-cover"
+              fallback={<RoomIllustration title={course.titre} className="h-52" />}
+            />
           </div>
 
           <button

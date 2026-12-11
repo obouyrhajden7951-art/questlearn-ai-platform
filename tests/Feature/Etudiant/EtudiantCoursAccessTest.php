@@ -158,7 +158,9 @@ class EtudiantCoursAccessTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonFragment(['titreCours' => 'Cours Publié Accessible'])
             ->assertJsonMissing(['titreCours' => 'Cours En Brouillon'])
-            ->assertJsonMissing(['titreCours' => 'Cours Autre Groupe']);
+            ->assertJsonMissing(['titreCours' => 'Cours Autre Groupe'])
+            // Les chapitres sont inclus dans la liste (sélecteur de chapitre de l'assistant IA)
+            ->assertJsonPath('cours.0.chapitres.0.titreChapitre', 'Chapitre 1');
 
         $detailResponse = $this->actingAs($this->etudiantAutorise, 'sanctum')
             ->getJson("/api/etudiant/cours/{$this->coursPublie->idCours}");

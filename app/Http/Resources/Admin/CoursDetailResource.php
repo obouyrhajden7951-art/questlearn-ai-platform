@@ -14,6 +14,9 @@ class CoursDetailResource extends JsonResource
             'titreCours' => $this->titreCours,
             'descriptionCours' => $this->descriptionCours,
             'statutCours' => $this->statutCours,
+            'imageCouvertureUrl' => $this->hasImageCouverture()
+                ? url("/api/cours/{$this->idCours}/image-couverture")
+                : null,
             'dateCreationCours' => $this->dateCreationCours?->toISOString(),
             'createur' => [
                 'idUtilisateur' => $this->createur?->idUtilisateur,

@@ -15,14 +15,32 @@ class TestPositionnement extends Model
     protected $primaryKey = 'idTest';
     public $timestamps = false;
 
+    public const STATUT_BROUILLON = 'BROUILLON';
+
+    public const STATUT_PUBLIE = 'PUBLIE';
+
+    public const STATUT_DESACTIVE = 'DESACTIVE';
+
+    public const STATUTS = [
+        self::STATUT_BROUILLON,
+        self::STATUT_PUBLIE,
+        self::STATUT_DESACTIVE,
+    ];
+
     protected $fillable = [
         'idGroupe',
         'idCours',
         'titreTestPositionnement',
         'descriptionTestPositionnement',
         'dureeMinutes',
+        'statutTestPositionnement',
         'dateCreationTestPositionnement',
     ];
+
+    public function isPublie(): bool
+    {
+        return $this->statutTestPositionnement === self::STATUT_PUBLIE;
+    }
 
     protected function casts(): array
     {

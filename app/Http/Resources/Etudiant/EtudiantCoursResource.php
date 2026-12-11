@@ -13,6 +13,9 @@ class EtudiantCoursResource extends JsonResource
             'idCours' => $this->idCours,
             'titreCours' => $this->titreCours,
             'descriptionCours' => $this->descriptionCours,
+            'imageCouvertureUrl' => $this->hasImageCouverture()
+                ? url("/api/cours/{$this->idCours}/image-couverture")
+                : null,
             'nombreChapitres' => $this->chapitres_count ?? ($this->relationLoaded('chapitres') ? $this->chapitres->count() : 0),
             'chapitres' => EtudiantChapitreResource::collection($this->whenLoaded('chapitres')),
         ];

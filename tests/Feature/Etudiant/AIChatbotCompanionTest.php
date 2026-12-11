@@ -317,4 +317,38 @@ class AIChatbotCompanionTest extends TestCase
         $responseAdmin = $this->actingAs($this->admin, 'sanctum')->getJson("/api/admin/ai/students/{$this->etudiant->idUtilisateur}/difficulties");
         $responseAdmin->assertStatus(200);
     }
+
+    public function test_15_course_chat_sans_chapitre_est_refuse_en_422_sans_creer_de_conversation(): void
+    {
+        // Règle BD (trigger conversation_ia) : CHATBOT_COURS exige idChapitre.
+        // L'API doit répondre 422 propre plutôt qu'une erreur SQL 45000 (500).
+        $response = $this->actingAs($this->etudiant, 'sanctum')->postJson('/api/student/ai/course-chat', [
+            'message' => 'Bonjour sans chapitre',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['idChapitre']);
+
+        $this->assertDatabaseMissing('conversation_ia', [
+            'idUtilisateur' => $this->etudiant->idUtilisateur,
+            'typeConversation' => 'CHATBOT_COURS',
+        ]);
+    }
+
+    public function test_16_conversation_resource_handles_null_chapter_relation(): void
+    {
+        // COMPAGNON_JEU : idChapitre NULL par conception ; la ressource ne doit pas planter.
+        $conversation = ConversationIA::create([
+            'idUtilisateur' => $this->etudiant->idUtilisateur,
+            'idChapitre' => null,
+            'idPersonnage' => $this->personnage1->idPersonnage,
+            'typeConversation' => 'COMPAGNON_JEU',
+        ]);
+        $conversation->setRelation('chapitre', null);
+        $conversation->setRelation('personnage', null);
+
+        $data = (new \App\Http\Resources\Etudiant\ConversationIAResource($conversation))->resolve();
+
+        $this->assertNull($data['chapitre'] ?? null);
+    }
 }

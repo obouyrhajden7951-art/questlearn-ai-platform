@@ -22,6 +22,15 @@ class ChatbotDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        // Garde-fou production : les comptes démo ne doivent jamais être (re)créés en production.
+        if (app()->environment('production') && ! env('CHATBOT_DEMO_ALLOW_IN_PRODUCTION')) {
+            if ($this->command) {
+                $this->command->warn('Seeder démo refusé en production. Créez les comptes réels via : php artisan questlearn:create-admin');
+            }
+
+            return;
+        }
+
         $adminPassword = (string) env('CHATBOT_DEMO_ADMIN_PASSWORD', 'Admin12345!');
         $studentPassword = (string) env('CHATBOT_DEMO_STUDENT_PASSWORD', 'Etudiant123!');
 

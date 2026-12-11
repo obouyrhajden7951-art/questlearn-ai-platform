@@ -14,6 +14,7 @@ import { HomePage } from '@/features/home/HomePage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { DesignSystemPage } from '@/features/design-system/DesignSystemPage'
 import { ForbiddenPage } from '@/features/common/ForbiddenPage'
 import { NotFoundPage } from '@/features/common/NotFoundPage'
@@ -29,6 +30,9 @@ import { ResourcesPage } from '@/features/admin/courses/pages/ResourcesPage'
 import { AdminChaptersView } from '@/features/admin/views/AdminChaptersView'
 import { AdminAiAnalysisPage } from '@/features/admin/ai-analysis/pages/AdminAiAnalysisPage'
 import { AgentIAPage } from '@/features/admin/agent/pages/AgentIAPage'
+import { AdminPositioningPage } from '@/features/admin/positioning/pages/AdminPositioningPage'
+import { AdminNotificationsPage } from '@/features/admin/notifications/pages/AdminNotificationsPage'
+import { StudentPositioningPage } from '@/modules/student/positioning/pages/StudentPositioningPage'
 import { ChallengesListPage } from '@/modules/admin/challenges/pages/ChallengesListPage'
 import { ChallengeFormPage } from '@/modules/admin/challenges/pages/ChallengeFormPage'
 import { ChallengeDetailPage } from '@/modules/admin/challenges/pages/ChallengeDetailPage'
@@ -75,6 +79,7 @@ export const AppRoutes = () => {
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       {/* 2. SYSTEM ERROR ROUTES */}
@@ -97,6 +102,8 @@ export const AppRoutes = () => {
             <Route path="/admin/resources" element={<ResourcesPage />} />
             <Route path="/admin/ai-analysis" element={<AdminAiAnalysisPage />} />
             <Route path="/admin/agent" element={<AgentIAPage />} />
+            <Route path="/admin/positioning" element={<AdminPositioningPage />} />
+            <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
             <Route path="/admin/challenges" element={<ChallengesListPage />} />
             <Route path="/admin/challenges/new" element={<ChallengeFormPage />} />
             <Route path="/admin/challenges/attempts" element={<ChallengeAttemptsPage />} />
@@ -124,6 +131,7 @@ export const AppRoutes = () => {
             <Route path="/student/missions" element={<StudentMissionsView />} />
             <Route path="/student/challenges" element={<StudentChallengesView />} />
             <Route path="/student/ai-assistant" element={<StudentAIAssistantPage />} />
+            <Route path="/student/positioning" element={<StudentPositioningPage />} />
             <Route path="/student/rewards" element={<StudentRewardsPage />} />
             <Route path="/student/results" element={<StudentResultsView />} />
             <Route path="/student/profile" element={<StudentProfileView />} />

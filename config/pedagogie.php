@@ -22,4 +22,22 @@ return [
             'AUTRE' => ['txt', 'zip', 'docx', 'xlsx', 'pptx', 'csv', 'md', 'tar', 'gz'],
         ],
     ],
+
+    // Images de couverture des cours (disque privé, affichage par endpoint authentifié)
+    'images_couverture' => [
+        'max_file_size_kb' => env('COURS_IMAGE_MAX_SIZE_KB', 5120),
+        'storage_path' => 'images_couverture',
+        'extensions' => ['jpg', 'jpeg', 'png', 'webp'],
+        'mimes' => [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+        ],
+    ],
+
+    // Domaines autorisés pour les vidéos externes (URL normalisées en embed côté serveur)
+    'videos_externes' => [
+        'domaines_autorises' => ['youtube.com', 'youtube-nocookie.com', 'youtu.be', 'player.vimeo.com', 'vimeo.com'],
+    ],
 ];

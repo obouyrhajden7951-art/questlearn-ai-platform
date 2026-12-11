@@ -3,6 +3,7 @@ import { Archive, ArrowRight, BookOpen, Edit, Layers } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { CourseCoverImage } from '@/components/learning/CourseCoverImage'
 import type { CourseExtended } from '../types/courses.types'
 
 export interface AdminCourseCardProps {
@@ -22,8 +23,17 @@ export const AdminCourseCard: React.FC<AdminCourseCardProps> = ({ course, onView
   return (
     <Card hoverEffect className="relative flex flex-col justify-between space-y-4">
       <div className="space-y-3">
+        {course.imageCouvertureUrl && (
+          <CourseCoverImage
+            courseId={course.idCours}
+            hasCover
+            alt={`Couverture du cours ${course.titreCours}`}
+            className="h-36 w-full rounded-xl object-cover"
+            fallback={<div className="flex h-36 w-full items-center justify-center rounded-xl bg-[#6C63FF]/10 text-[#6C63FF]"><BookOpen className="h-10 w-10" /></div>}
+          />
+        )}
         <div className="flex items-start justify-between gap-3">
-          <span className="rounded-xl bg-[#6C63FF]/15 p-2.5 text-[#6C63FF]"><BookOpen className="h-5 w-5" /></span>
+          {!course.imageCouvertureUrl && <span className="rounded-xl bg-[#6C63FF]/15 p-2.5 text-[#6C63FF]"><BookOpen className="h-5 w-5" /></span>}
           {status}
         </div>
         <div>

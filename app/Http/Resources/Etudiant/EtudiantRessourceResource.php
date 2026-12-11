@@ -15,6 +15,7 @@ class EtudiantRessourceResource extends JsonResource
             'titreRessource' => $this->titreRessource,
             'typeRessource' => $this->typeRessource,
             'descriptionRessource' => $this->descriptionRessource,
+            'urlExterne' => $this->urlExterne,
             'telechargementUrl' => url("/api/etudiant/ressources/{$this->idRessource}/fichier"),
         ];
     }

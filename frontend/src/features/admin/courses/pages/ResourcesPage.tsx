@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
 import { courseApi, courseApiErrorMessage } from '../services/courseApi'
+import { FilePicker } from '@/components/ui/FilePicker'
 import type { ResourceExtended } from '../types/courses.types'
 import { RESOURCE_TYPE_LABELS } from '../types/courses.types'
 
@@ -169,9 +170,13 @@ export const ResourcesPage: React.FC = () => {
               </select>
             </label>
             <Input label="Description (optionnel)" value={upDescription} onChange={(e) => setUpDescription(e.target.value)} />
-            <label className="text-xs">Fichier
-              <input type="file" accept={ACCEPT_BY_TYPE[upType]} className="mt-1 block w-full" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />
-            </label>
+            <FilePicker
+              accept={ACCEPT_BY_TYPE[upType]}
+              file={upFile}
+              onFile={onPickFile}
+              title="Cliquer ou déposer un fichier depuis votre ordinateur"
+              subtitle="Il sera lié à la leçon sélectionnée ci-dessus"
+            />
           </div>
           {upFile && <p className="text-xs text-gray-600">{upFile.name} · {formatSize(upFile.size)}{upTooLarge ? ' · Fichier trop volumineux (20 Mo maximum)' : ''}</p>}
           {upTooLarge && <p role="alert" className="text-xs font-bold text-red-600">Ce fichier dépasse la limite de 20 Mo autorisée par le serveur.</p>}

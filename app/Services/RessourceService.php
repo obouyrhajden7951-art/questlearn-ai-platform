@@ -9,10 +9,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class RessourceService
 {
-    public function __construct(private readonly RessourceStorage $storage) {}
+    public function __construct(
+        private readonly RessourceStorage $storage,
+        private readonly ExternalVideoUrlNormalizer $videoUrls,
+    ) {}
 
     /** Respect the SQL reference's RESTRICT rule for analyzed resources. */
     public static function assertCanDelete(Ressource $ressource): void
@@ -25,9 +29,32 @@ class RessourceService
     /**
      * Create a resource attached to a lesson and store its uploaded file safely.
      */
-    public function createRessource(int $idLecon, array $data, UploadedFile $file): Ressource
+    public function createRessource(int $idLecon, array $data, ?UploadedFile $file = null): Ressource
     {
         Lecon::findOrFail($idLecon);
+
+        $urlExterne = isset($data['urlExterne']) && is_string($data['urlExterne']) && trim($data['urlExterne']) !== ''
+            ? $this->videoUrls->normalize($data['urlExterne'])
+            : null;
+
+        if (isset($data['urlExterne']) && is_string($data['urlExterne']) && trim($data['urlExterne']) !== '' && $urlExterne === null) {
+            throw new UnprocessableEntityHttpException('URL vidéo externe invalide ou domaine non autorisé.');
+        }
+
+        if ($urlExterne !== null) {
+            return Ressource::create([
+                'idLecon' => $idLecon,
+                'titreRessource' => $data['titreRessource'],
+                'typeRessource' => $data['typeRessource'],
+                'cheminFichier' => '',
+                'urlExterne' => $urlExterne,
+                'descriptionRessource' => $data['descriptionRessource'] ?? null,
+            ]);
+        }
+
+        if ($file === null) {
+            throw new UnprocessableEntityHttpException('Un fichier ou une URL vidéo externe est requis.');
+        }
 
         $storagePath = config('pedagogie.ressources.storage_path', 'ressources_pedagogiques');
         $storedPath = $this->storage->store($file, $storagePath);
@@ -80,6 +107,18 @@ class RessourceService
         $oldPath = $ressource->cheminFichier;
         $newPath = null;
 
+        $externalUrl = null;
+        if (array_key_exists('urlExterne', $data) && is_string($data['urlExterne']) && trim($data['urlExterne']) !== '') {
+            $effectiveType = $data['typeRessource'] ?? $ressource->typeRessource;
+            if ($effectiveType !== Ressource::TYPE_VIDEO) {
+                throw new UnprocessableEntityHttpException('L\'URL externe n\'est autorisée que pour les ressources vidéo.');
+            }
+            $externalUrl = $this->videoUrls->normalize($data['urlExterne']);
+            if ($externalUrl === null) {
+                throw new UnprocessableEntityHttpException('URL vidéo externe invalide ou domaine non autorisé.');
+            }
+        }
+
         if ($file) {
             $storagePath = config('pedagogie.ressources.storage_path', 'ressources_pedagogiques');
             $newPath = $this->storage->store($file, $storagePath);
@@ -89,6 +128,10 @@ class RessourceService
             }
 
             $ressource->cheminFichier = $newPath;
+            $ressource->urlExterne = null;
+        } elseif ($externalUrl !== null) {
+            $ressource->urlExterne = $externalUrl;
+            $ressource->cheminFichier = '';
         }
 
         if (isset($data['titreRessource'])) {
@@ -116,6 +159,8 @@ class RessourceService
         }
 
         if ($newPath !== null && $oldPath !== $newPath) {
+            $this->deleteFileIfUnused($oldPath);
+        } elseif ($externalUrl !== null && $file === null && is_string($oldPath) && $oldPath !== '') {
             $this->deleteFileIfUnused($oldPath);
         }
 
@@ -153,6 +198,10 @@ class RessourceService
      */
     public function downloadFile(Ressource $ressource): BinaryFileResponse
     {
+        if (is_string($ressource->urlExterne) && $ressource->urlExterne !== '') {
+            abort(422, 'Cette ressource est une vidéo externe : aucun fichier à télécharger.');
+        }
+
         $disk = $this->storage->disk();
 
         if (! $disk->exists($ressource->cheminFichier)) {

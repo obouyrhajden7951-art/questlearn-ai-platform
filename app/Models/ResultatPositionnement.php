@@ -15,6 +15,18 @@ class ResultatPositionnement extends Model
     public const NIVEAU_INTERMEDIAIRE = 'INTERMEDIAIRE';
     public const NIVEAU_AVANCE = 'AVANCE';
 
+    public const STATUT_EN_ATTENTE = 'EN_ATTENTE';
+
+    public const STATUT_VALIDE = 'VALIDE';
+
+    public const STATUT_REVISE = 'REVISE';
+
+    public const STATUTS_VALIDATION = [
+        self::STATUT_EN_ATTENTE,
+        self::STATUT_VALIDE,
+        self::STATUT_REVISE,
+    ];
+
     protected $table = 'resultat_positionnement';
     protected $primaryKey = 'idResultat';
     public $timestamps = false;
@@ -25,6 +37,10 @@ class ResultatPositionnement extends Model
         'scoreResultatPositionnement',
         'niveauEstime',
         'datePassage',
+        'statutValidation',
+        'commentaireAdmin',
+        'idAdminValidateur',
+        'dateValidationDiagnostic',
     ];
 
     protected function casts(): array
@@ -32,7 +48,13 @@ class ResultatPositionnement extends Model
         return [
             'scoreResultatPositionnement' => 'float',
             'datePassage' => 'datetime',
+            'dateValidationDiagnostic' => 'datetime',
         ];
+    }
+
+    public function validateur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'idAdminValidateur', 'idUtilisateur');
     }
 
     public function utilisateur(): BelongsTo

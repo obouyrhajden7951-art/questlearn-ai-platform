@@ -73,7 +73,10 @@ class RAGPipeline:
         self.retrieval = retrieval
         self.settings = settings
 
-    async def answer(self, request) -> dict:
+    async def _prepare(self, request):
+        """Validation + embedding + retrieval + construction du prompt.
+        Retourne (sources, messages) ; messages=None si aucune source exploitable.
+        """
         if not request.allowed_course_ids:
             raise ValueError("At least one authorized course is required")
         if len(request.question) > self.settings.max_question_chars:
@@ -94,13 +97,7 @@ class RAGPipeline:
             min(request.max_context_chars or self.settings.max_context_chars, self.settings.max_context_chars),
         )
         if not sources:
-            return {
-                "answer": NO_CONTEXT_ANSWER,
-                "sources": [],
-                "model": self.llm_client.llm_model,
-                "embedding_model": self.ollama.embed_model,
-                "request_id": request.request_id,
-            }
+            return [], None
 
         context_parts = []
         context_limit = min(
@@ -128,6 +125,18 @@ class RAGPipeline:
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
         messages.extend({"role": item.role, "content": item.content} for item in history)
         messages.append({"role": "user", "content": question_with_context})
+        return sources, messages
+
+    async def answer(self, request) -> dict:
+        sources, messages = await self._prepare(request)
+        if messages is None:
+            return {
+                "answer": NO_CONTEXT_ANSWER,
+                "sources": [],
+                "model": self.llm_client.llm_model,
+                "embedding_model": self.ollama.embed_model,
+                "request_id": request.request_id,
+            }
         answer = await self.llm_client.generate(messages)
         answer = _correct_processor_ram_misattribution(answer, sources)
         return {
@@ -137,4 +146,27 @@ class RAGPipeline:
             "embedding_model": self.ollama.embed_model,
             "request_id": request.request_id,
         }
+
+    async def answer_stream(self, request):
+        """Événements : sources → token* → done.
+        Divergence assumée vs answer() : le correcteur post-génération
+        (_correct_processor_ram_misattribution) n'est PAS appliqué en streaming,
+        car les tokens sont déjà affichés chez l'étudiant ; le prompt système
+        porte la même consigne factuelle. Le mode non-streaming reste la référence.
+        """
+        sources, messages = await self._prepare(request)
+        yield {"type": "sources", "sources": sources}
+        if messages is None:
+            yield {"type": "token", "content": NO_CONTEXT_ANSWER}
+            yield {"type": "done", "eval_count": None, "eval_duration_s": None, "done_reason": "no_context"}
+            return
+        generate_stream = getattr(self.llm_client, "generate_stream", None)
+        if generate_stream is None:
+            # Client non-Ollama (ex. xAI) : repli en un seul bloc (comportement /chat inchangé).
+            answer = await self.llm_client.generate(messages)
+            yield {"type": "token", "content": answer}
+            yield {"type": "done", "eval_count": None, "eval_duration_s": None, "done_reason": "fallback_non_stream"}
+            return
+        async for event in generate_stream(messages):
+            yield event
 

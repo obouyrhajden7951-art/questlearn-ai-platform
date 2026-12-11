@@ -36,6 +36,7 @@ class Ressource extends Model
         'titreRessource',
         'typeRessource',
         'cheminFichier',
+        'urlExterne',
         'descriptionRessource',
     ];
 

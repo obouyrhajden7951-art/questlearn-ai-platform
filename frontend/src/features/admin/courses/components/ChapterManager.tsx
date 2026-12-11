@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Edit, Layers, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Edit, Layers, Plus, Trash2, Target } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
@@ -24,6 +24,51 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
   const [formData, setFormData] = useState({ titreChapitre: '', descriptionChapitre: '' })
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [objDrafts, setObjDrafts] = useState<Record<number, { libelle: string; description: string }>>({})
+  const [editingObj, setEditingObj] = useState<{ chapterId: number; idObjectif: number; libelle: string; description: string } | null>(null)
+  const [objToDelete, setObjToDelete] = useState<{ idObjectif: number; libelle: string } | null>(null)
+
+  const draftFor = (chapterId: number) => objDrafts[chapterId] ?? { libelle: '', description: '' }
+  const setDraft = (chapterId: number, patch: Partial<{ libelle: string; description: string }>) =>
+    setObjDrafts((current) => ({ ...current, [chapterId]: { ...draftFor(chapterId), ...patch } }))
+
+  const submitObjectif = async (chapterId: number) => {
+    const draft = draftFor(chapterId)
+    if (isSaving || !draft.libelle.trim()) return
+    setIsSaving(true); setErrorMessage('')
+    try {
+      await courseApi.createObjectif(chapterId, { libelle: draft.libelle.trim(), descriptionObjectifPedagogique: draft.description.trim() || null })
+      setObjDrafts((current) => ({ ...current, [chapterId]: { libelle: '', description: '' } }))
+      onUpdate()
+    } catch (error: unknown) {
+      setErrorMessage(courseApiErrorMessage(error, 'Impossible d’ajouter l’objectif.'))
+    } finally { setIsSaving(false) }
+  }
+
+  const submitEditObjectif = async () => {
+    if (!editingObj || isSaving || !editingObj.libelle.trim()) return
+    setIsSaving(true); setErrorMessage('')
+    try {
+      await courseApi.updateObjectif(editingObj.idObjectif, { libelle: editingObj.libelle.trim(), descriptionObjectifPedagogique: editingObj.description.trim() || null })
+      setEditingObj(null)
+      onUpdate()
+    } catch (error: unknown) {
+      setErrorMessage(courseApiErrorMessage(error, 'Impossible de modifier l’objectif.'))
+    } finally { setIsSaving(false) }
+  }
+
+  const confirmDeleteObjectif = async () => {
+    if (!objToDelete || isSaving) return
+    setIsSaving(true); setErrorMessage('')
+    try {
+      await courseApi.deleteObjectif(objToDelete.idObjectif)
+      setObjToDelete(null)
+      onUpdate()
+    } catch (error: unknown) {
+      setErrorMessage(courseApiErrorMessage(error, 'Impossible de supprimer l’objectif.'))
+      setObjToDelete(null)
+    } finally { setIsSaving(false) }
+  }
 
   const closeModal = () => { if (!isSaving) setIsModalOpen(false) }
   const openCreate = () => {
@@ -98,6 +143,7 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
   return (
     <div className="space-y-4">
       <ConfirmationDialog isOpen={chapterToDelete !== null} onClose={() => setChapterToDelete(null)} onConfirm={deleteChapter} title="Supprimer ce chapitre ?" message="Le chapitre et ses leçons seront supprimés selon les règles du serveur." confirmText="Supprimer" cancelText="Annuler" variant="danger" isLoading={isSaving} />
+      <ConfirmationDialog isOpen={objToDelete !== null} onClose={() => setObjToDelete(null)} onConfirm={() => void confirmDeleteObjectif()} title="Supprimer cet objectif ?" message={objToDelete ? `« ${objToDelete.libelle} » sera définitivement supprimé du chapitre.` : ''} confirmText="Supprimer" cancelText="Annuler" variant="danger" isLoading={isSaving} />
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
@@ -148,7 +194,42 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
             </div>
             {expanded && <div className="space-y-4 border-t border-[#E2E6F0] p-4 dark:border-[#252D4A]">
               {chapter.descriptionChapitre && <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{chapter.descriptionChapitre}</p>}
-              {chapter.objectifsPedagogiques && chapter.objectifsPedagogiques.length > 0 && <ul className="list-disc space-y-1 pl-5 text-xs text-gray-700 dark:text-gray-300">{chapter.objectifsPedagogiques.map((objective, objectiveIndex) => <li key={`${chapter.idChapitre}-${objectiveIndex}`}>{objective}</li>)}</ul>}
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500"><Target className="h-3.5 w-3.5" /> Objectifs pédagogiques</p>
+                {(chapter.objectifsDetails ?? []).map((obj) => (
+                  editingObj?.idObjectif === obj.idObjectif ? (
+                    <div key={obj.idObjectif} className="grid gap-2 rounded-lg border border-[#6C63FF]/30 bg-[#6C63FF]/5 p-2 sm:grid-cols-[1fr_1fr_auto]">
+                      <Input label="Libellé" value={editingObj.libelle} onChange={(e) => setEditingObj({ ...editingObj, libelle: e.target.value })} />
+                      <Input label="Description (optionnel)" value={editingObj.description} onChange={(e) => setEditingObj({ ...editingObj, description: e.target.value })} />
+                      <div className="flex items-end gap-1">
+                        <Button size="sm" onClick={() => void submitEditObjectif()} isLoading={isSaving} disabled={!editingObj.libelle.trim()}>Enregistrer</Button>
+                        <Button variant="ghost" size="sm" onClick={() => setEditingObj(null)} disabled={isSaving}>Annuler</Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div key={obj.idObjectif} className="flex items-start justify-between gap-2 rounded-lg border px-3 py-2">
+                      <div>
+                        <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">{obj.libelle}</p>
+                        {obj.descriptionObjectifPedagogique && <p className="text-[11px] text-gray-500">{obj.descriptionObjectifPedagogique}</p>}
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <Button variant="ghost" size="sm" isIconOnly title="Modifier l’objectif" onClick={() => setEditingObj({ chapterId: chapter.idChapitre, idObjectif: obj.idObjectif, libelle: obj.libelle, description: obj.descriptionObjectifPedagogique ?? '' })}><Edit className="h-3.5 w-3.5" /></Button>
+                        <Button variant="ghost" size="sm" isIconOnly title="Supprimer l’objectif" className="text-red-500" onClick={() => setObjToDelete({ idObjectif: obj.idObjectif, libelle: obj.libelle })}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      </div>
+                    </div>
+                  )
+                ))}
+                {!chapter.objectifsDetails && (chapter.objectifsPedagogiques?.length ?? 0) > 0 && (
+                  <ul className="list-disc space-y-1 pl-5 text-xs text-gray-700 dark:text-gray-300">{chapter.objectifsPedagogiques!.map((objective, objectiveIndex) => <li key={`${chapter.idChapitre}-${objectiveIndex}`}>{objective}</li>)}</ul>
+                )}
+                <div className="grid gap-2 rounded-lg border border-dashed p-2 sm:grid-cols-[1fr_1fr_auto]">
+                  <Input label="Nouvel objectif" placeholder="Ex. Comprendre la volatilité de la RAM" value={draftFor(chapter.idChapitre).libelle} onChange={(e) => setDraft(chapter.idChapitre, { libelle: e.target.value })} />
+                  <Input label="Description (optionnel)" value={draftFor(chapter.idChapitre).description} onChange={(e) => setDraft(chapter.idChapitre, { description: e.target.value })} />
+                  <div className="flex items-end">
+                    <Button size="sm" variant="outline" onClick={() => void submitObjectif(chapter.idChapitre)} isLoading={isSaving} disabled={!draftFor(chapter.idChapitre).libelle.trim()}>Ajouter l’objectif</Button>
+                  </div>
+                </div>
+              </div>
               <LessonManager chapterId={chapter.idChapitre} lessons={chapter.lecons ?? []} onUpdate={onUpdate} />
             </div>}
           </section>

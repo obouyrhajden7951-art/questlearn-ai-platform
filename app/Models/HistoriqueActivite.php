@@ -21,6 +21,8 @@ class HistoriqueActivite extends Model
     public const TYPE_DECISION_ADMIN = 'decision_admin';
     public const TYPE_TEST_POSITIONNEMENT = 'test_positionnement';
 
+    public const TYPE_VALIDATION_DIAGNOSTIC = 'validation_diagnostic';
+
     protected $table = 'historique_activite';
     protected $primaryKey = 'idActivite';
     public $timestamps = false;

@@ -28,8 +28,11 @@ class EtudiantCoursService
             return collect();
         }
 
+        // Les chapitres sont chargés : l'assistant IA (et le catalogue) en ont besoin
+        // pour proposer un chapitre à sélectionner (CHATBOT_COURS exige un chapitre).
         return Cours::where('idCours', $activeGroup->idCours)
             ->where('statutCours', Cours::STATUT_PUBLIE)
+            ->with(['chapitres' => fn ($q) => $q->orderBy('ordreChapitre', 'asc')->withCount('lecons')])
             ->withCount('chapitres')
             ->get();
     }

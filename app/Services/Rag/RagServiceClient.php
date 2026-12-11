@@ -155,6 +155,88 @@ class RagServiceClient
     }
 
     /**
+     * Chat en streaming SSE via POST /v1/chat/stream.
+     * $onEvent(string $type, array $data) est appelé pour chaque événement
+     * (« sources », « token ») au fil de la génération ; un événement « error »
+     * du service distant lève une RagServiceException (aucune persistance côté appelant).
+     *
+     * @param  callable(string, array): void  $onEvent
+     * @return array{answer: string, sources: array, metrics: array}
+     */
+    public function chatStream(array $payload, callable $onEvent): array
+    {
+        if ($this->baseUrl === '' || $this->token === '') {
+            throw new RagServiceException('Le service RAG n’est pas configuré (RAG_SERVICE_URL/RAG_API_TOKEN).');
+        }
+
+        try {
+            $response = Http::baseUrl($this->baseUrl)
+                ->withToken($this->token)
+                ->acceptJson()
+                ->asJson()
+                ->withOptions(['stream' => true])
+                ->timeout($this->timeout)
+                ->connectTimeout(min($this->timeout, 5))
+                ->post('/v1/chat/stream', $payload);
+        } catch (ConnectionException $exception) {
+            throw new RagServiceException("FastAPI est indisponible ou le délai a expiré pendant l’opération : chat/stream.", previous: $exception);
+        }
+
+        if (! $response->successful()) {
+            $status = $response->status();
+            throw new RagServiceException("Échec FastAPI pour chat/stream : réponse HTTP en erreur (HTTP {$status}).");
+        }
+
+        $answer = '';
+        $sources = [];
+        $metrics = [];
+        $buffer = '';
+        $body = $response->getBody();
+
+        $handleBlock = function (string $block) use (&$answer, &$sources, &$metrics, $onEvent): void {
+            foreach (explode("\n", $block) as $line) {
+                if (! str_starts_with($line, 'data:')) {
+                    continue;
+                }
+                $decoded = json_decode(trim(substr($line, 5)), true);
+                if (! is_array($decoded) || ! isset($decoded['type'])) {
+                    continue;
+                }
+                if ($decoded['type'] === 'error') {
+                    throw new RagServiceException((string) ($decoded['message'] ?? 'Erreur du service RAG pendant la génération.'));
+                }
+                if ($decoded['type'] === 'sources') {
+                    $sources = $decoded['sources'] ?? [];
+                }
+                if ($decoded['type'] === 'token') {
+                    $answer .= (string) ($decoded['content'] ?? '');
+                }
+                if ($decoded['type'] === 'done') {
+                    $metrics = $decoded;
+                }
+                $onEvent((string) $decoded['type'], $decoded);
+            }
+        };
+
+        while (! $body->eof()) {
+            $buffer .= $body->read(4096);
+            while (($pos = strpos($buffer, "\n\n")) !== false) {
+                $handleBlock(substr($buffer, 0, $pos));
+                $buffer = (string) substr($buffer, $pos + 2);
+            }
+        }
+        if (trim($buffer) !== '') {
+            $handleBlock($buffer);
+        }
+
+        return [
+            'answer' => trim($answer),
+            'sources' => $sources,
+            'metrics' => $metrics,
+        ];
+    }
+
+    /**
      * Recherche documentaire seule (sans génération) via POST /v1/search.
      * Les périmètres doivent être calculés et vérifiés par l'appelant côté
      * Laravel ; ils sont transmis tels quels au service RAG.

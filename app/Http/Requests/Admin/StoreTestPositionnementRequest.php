@@ -19,6 +19,7 @@ class StoreTestPositionnementRequest extends FormRequest
             'titreTestPositionnement' => ['required', 'string', 'max:200'],
             'descriptionTestPositionnement' => ['nullable', 'string'],
             'dureeMinutes' => ['required', 'integer', 'min:1'],
+            'statutTestPositionnement' => ['sometimes', 'string', 'in:BROUILLON,PUBLIE,DESACTIVE'],
         ];
     }
 }

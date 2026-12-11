@@ -22,8 +22,9 @@ const mapRessource = (r: any): StudentResource => ({
   titre: r.titreRessource || r.titre || 'Ressource',
   description: r.descriptionRessource || undefined,
   typeRessource: (r.typeRessource as StudentResource['typeRessource']) || 'DOCUMENT',
-  urlOuFichier: r.telechargementUrl || r.urlOuFichier || '',
-  telechargeable: Boolean(r.telechargementUrl),
+  urlOuFichier: r.urlExterne || r.telechargementUrl || r.urlOuFichier || '',
+  urlExterne: r.urlExterne || undefined,
+  telechargeable: Boolean(r.telechargementUrl) && !r.urlExterne,
 })
 
 const mapObjectifs = (list: any): string[] =>

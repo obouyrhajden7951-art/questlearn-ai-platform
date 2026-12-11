@@ -33,9 +33,6 @@ def create_app(settings: Settings | None = None, runtime: Runtime | None = None)
                 app_settings.ollama_embed_model,
                 app_settings.ollama_timeout_seconds,
                 app_settings.ollama_keep_alive,
-                temperature=app_settings.llm_temperature,
-                num_ctx=app_settings.llm_num_ctx,
-                num_predict=app_settings.llm_num_predict,
             )
             retrieval = RetrievalService(repository, app_settings)
             llm_client = XAIClient(app_settings) if app_settings.llm_provider == "xai" else ollama_client

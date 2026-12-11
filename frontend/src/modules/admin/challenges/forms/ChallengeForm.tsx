@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Save, X, BookOpen, Sliders, Info } from 'lucide-react'
 import type {
@@ -8,6 +8,7 @@ import type {
   ChallengeType,
 } from '../types/challenges.types'
 import { validateChallengeForm, SCORE_SCALE_MAX } from '../utils/challengeRules'
+import { roomService, type GameRoom } from '@/modules/admin/rooms/services/RoomService'
 
 interface ChallengeFormProps {
   initialData?: ChallengeFormData
@@ -34,7 +35,7 @@ const DEFAULT_DATA: ChallengeFormData = {
   idCours: 1,
   idChapitre: 1,
   notions: [],
-  idSalle: 1,
+  idSalle: undefined,
 }
 
 const COURSES_OPTIONS = [
@@ -67,6 +68,14 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
   const [form, setForm] = useState<ChallengeFormData>(initialData || DEFAULT_DATA)
   const [notionsInput, setNotionsInput] = useState((initialData?.notions || []).join(', '))
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [rooms, setRooms] = useState<GameRoom[]>([])
+  const [roomsError, setRoomsError] = useState('')
+
+  useEffect(() => {
+    roomService.getAll()
+      .then(setRooms)
+      .catch(() => setRoomsError('Impossible de charger les salles. Vérifiez la connexion à l’API.'))
+  }, [])
 
   const handleFieldChange = <K extends keyof ChallengeFormData>(
     key: K,
@@ -98,6 +107,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
     }
 
     const validationErrors = validateChallengeForm(payload)
+    if (!payload.idSalle) validationErrors.idSalle = 'Veuillez sélectionner une salle.'
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
       return
@@ -257,6 +267,28 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
             {errors.idChapitre && (
               <p className="text-xs text-rose-500 mt-1">{errors.idChapitre}</p>
             )}
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+              Salle associée *
+            </label>
+            <select
+              required
+              value={form.idSalle ?? ''}
+              onChange={(e) => handleFieldChange('idSalle', e.target.value ? Number(e.target.value) : undefined)}
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+            >
+              <option value="">Sélectionner une salle</option>
+              {rooms.map((room) => (
+                <option key={room.idSalle} value={room.idSalle}>
+                  {room.nomSalle} {room.typeSalle === 'TEST_FINAL' ? '(Test final)' : ''}
+                </option>
+              ))}
+            </select>
+            {roomsError && <p className="text-xs text-rose-500 mt-1">{roomsError}</p>}
+            {!roomsError && rooms.length === 0 && <p className="text-xs text-amber-500 mt-1">Aucune salle disponible. Créez d'abord une salle.</p>}
+            {errors.idSalle && <p className="text-xs text-rose-500 mt-1">{errors.idSalle}</p>}
           </div>
 
           <div className="md:col-span-2">

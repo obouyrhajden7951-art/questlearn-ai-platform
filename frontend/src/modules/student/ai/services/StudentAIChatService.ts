@@ -13,7 +13,6 @@
  */
 
 import { apiClient } from '@/services/api'
-import { storageService } from '@/services/storage.service'
 
 export interface AIChatMessage {
   idMessage: number
@@ -140,100 +139,6 @@ export const studentAIChatService = {
     } catch (err) {
       throw extractRagError(err)
     }
-  },
-
-  /**
-   * Streaming progressif (SSE Laravel → FastAPI → Ollama) : les tokens sont relayés
-   * via onToken au fil de la génération. Le token Sanctum ne quitte jamais le navigateur
-   * autrement que vers notre propre API (jamais directement vers Ollama/FastAPI).
-   * En cas d'échec AVANT le premier token, l'appelant doit retomber sur sendMessage().
-   */
-  async sendMessageStream(
-    idConversation: number,
-    message: string,
-    handlers: {
-      onToken: (content: string) => void
-      onSources?: (sources: AIChatMessage['sources']) => void
-      signal?: AbortSignal
-    }
-  ): Promise<{
-    userMessage: AIChatMessage
-    aiMessage: AIChatMessage
-    sources?: AIChatMessage['sources']
-    metrics?: Record<string, unknown>
-    fullText: string
-  }> {
-    const baseURL = (apiClient.defaults.baseURL ?? '').replace(/\/$/, '')
-    const token = storageService.getToken()
-    let receivedToken = false
-    let fullText = ''
-
-    const response = await fetch(
-      `${baseURL}/etudiant/ai/course-conversations/${idConversation}/messages/stream`,
-      {
-        method: 'POST',
-        headers: {
-          Accept: 'text/event-stream',
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ message: message.trim() }),
-        signal: handlers.signal,
-      }
-    )
-
-    if (!response.ok || !response.body) {
-      const data = await response.json().catch(() => ({}))
-      const backendMsg = (data as { message?: string })?.message
-      const err = new Error(
-        response.status === 503
-          ? (backendMsg || 'Le tuteur pédagogique IA est temporairement indisponible. Réessaie plus tard.')
-          : (backendMsg || 'Impossible de contacter le service Assistant IA.')
-      )
-      throw Object.assign(err, { receivedToken })
-    }
-
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-    let donePayload: { userMessage: AIChatMessage; aiMessage: AIChatMessage; sources?: AIChatMessage['sources']; metrics?: Record<string, unknown> } | null = null
-
-    const handleBlock = (block: string) => {
-      for (const line of block.split('\n')) {
-        if (!line.startsWith('data:')) continue
-        let event: any
-        try { event = JSON.parse(line.slice(5).trim()) } catch { continue }
-        if (event.type === 'token') {
-          receivedToken = true
-          fullText += event.content ?? ''
-          handlers.onToken(event.content ?? '')
-        } else if (event.type === 'sources') {
-          handlers.onSources?.(event.sources)
-        } else if (event.type === 'done') {
-          donePayload = event
-        } else if (event.type === 'error') {
-          throw Object.assign(new Error(event.message || 'Le tuteur pédagogique est temporairement indisponible.'), { receivedToken })
-        }
-      }
-    }
-
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-      let idx: number
-      while ((idx = buffer.indexOf('\n\n')) >= 0) {
-        handleBlock(buffer.slice(0, idx))
-        buffer = buffer.slice(idx + 2)
-      }
-    }
-    if (buffer.trim()) handleBlock(buffer)
-
-    if (!donePayload) {
-      throw Object.assign(new Error('La réponse du tuteur est arrivée incomplète. Réessaie dans un instant.'), { receivedToken })
-    }
-
-    return { ...(donePayload as any), fullText }
   },
 
   async closeConversation(idConversation: number): Promise<AIChatConversation> {

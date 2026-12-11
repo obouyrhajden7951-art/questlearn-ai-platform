@@ -150,7 +150,7 @@ class ChallengeService {
   async create(data: ChallengeFormData): Promise<Challenge> {
     try {
       const payload = {
-        idSalle: data.idSalle || 1,
+        idSalle: data.idSalle,
         titreDefi: data.titreDefi,
         consigne: data.consigne,
         typeDefi: this.mapToBackendType(data.typeDefi),
@@ -183,6 +183,7 @@ class ChallengeService {
   async update(id: number, data: Partial<ChallengeFormData>): Promise<Challenge> {
     try {
       const payload: Record<string, unknown> = {}
+      if (data.idSalle !== undefined) payload.idSalle = data.idSalle
       if (data.titreDefi !== undefined) payload.titreDefi = data.titreDefi
       if (data.consigne !== undefined) payload.consigne = data.consigne
       if (data.typeDefi !== undefined) payload.typeDefi = this.mapToBackendType(data.typeDefi)

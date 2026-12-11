@@ -17,18 +17,20 @@ class ConversationIAResource extends JsonResource
             'idPersonnage' => $this->idPersonnage,
             'dateDebutConversationIA' => $this->dateDebutConversationIA,
             'dateFinConversationIA' => $this->dateFinConversationIA,
-            // Relations chargées mais nulles selon le type (COMPAGNON_JEU sans chapitre,
-            // CHATBOT_COURS sans personnage) : ne jamais déréférencer null.
-            'chapitre' => $this->whenLoaded('chapitre', fn () => $this->chapitre ? [
-                'idChapitre' => $this->chapitre->idChapitre,
-                'titreChapitre' => $this->chapitre->titreChapitre,
-            ] : null),
-            'personnage' => $this->whenLoaded('personnage', fn () => $this->personnage ? [
-                'idPersonnage' => $this->personnage->idPersonnage,
-                'nomPersonnageIA' => $this->personnage->nomPersonnageIA,
-                'typePersonnage' => $this->personnage->typePersonnage,
-                'imageUrl' => $this->personnage->image_url,
-            ] : null),
+            'chapitre' => $this->whenLoaded('chapitre', function () {
+                return [
+                    'idChapitre' => $this->chapitre->idChapitre,
+                    'titreChapitre' => $this->chapitre->titreChapitre,
+                ];
+            }),
+            'personnage' => $this->whenLoaded('personnage', function () {
+                return [
+                    'idPersonnage' => $this->personnage->idPersonnage,
+                    'nomPersonnageIA' => $this->personnage->nomPersonnageIA,
+                    'typePersonnage' => $this->personnage->typePersonnage,
+                    'imageUrl' => $this->personnage->image_url,
+                ];
+            }),
             'messages' => MessageIAResource::collection($this->whenLoaded('messages')),
         ];
     }

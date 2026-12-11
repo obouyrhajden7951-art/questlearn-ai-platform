@@ -181,6 +181,17 @@ class DefiService
             $configuration = $data['contenuConfiguration'] ?? $defi->contenuConfiguration;
             $defi->contenuConfiguration = $this->validateConfigurationSchema($typeDefi, $configuration);
 
+            if (isset($data['idSalle']) && (int) $data['idSalle'] !== (int) $defi->idSalle) {
+                $nouvelleSalle = SalleJeu::find((int) $data['idSalle']);
+                if (!$nouvelleSalle) {
+                    throw new NotFoundHttpException('La salle de jeu spécifiée n’existe pas.');
+                }
+                if (Defi::where('idSalle', (int) $data['idSalle'])->where('idDefi', '!=', $idDefi)->exists()) {
+                    throw new DefiAlreadyExistsException('Cette salle de jeu possède déjà un défi associé.');
+                }
+                $defi->idSalle = (int) $data['idSalle'];
+            }
+
             if (isset($data['scoreMinimum'])) {
                 $scoreMin = (float) $data['scoreMinimum'];
                 if ($scoreMin < 0 || $scoreMin > 10) {

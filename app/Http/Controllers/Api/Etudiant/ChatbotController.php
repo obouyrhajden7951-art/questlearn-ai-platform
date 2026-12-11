@@ -11,7 +11,6 @@ use App\Services\AI\ChatbotService;
 use App\Exceptions\RagServiceException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Throwable;
 
 class ChatbotController extends Controller
 {
@@ -80,62 +79,6 @@ class ChatbotController extends Controller
                 'sources' => $interaction['sources'],
             ],
         ], 200);
-    }
-
-    /**
-     * Même envoi en streaming SSE : événements sources/token/done relayés au fil de la génération.
-     * Les pré-contrôles (conversation, accès cours) produisent les erreurs JSON habituelles ;
-     * une indisponibilité RAG en cours de flux devient un événement « error » (rien n'est persisté).
-     */
-    public function sendMessageStream(SendChatMessageRequest $request, int $id): \Symfony\Component\HttpFoundation\StreamedResponse
-    {
-        $etudiant = $request->user();
-        $question = (string) $request->input('message');
-        $prepared = $this->chatbotService->prepareStream($etudiant, $id);
-
-        return response()->stream(function () use ($prepared, $etudiant, $question) {
-            $emit = function (array $payload) {
-                echo 'data: '.json_encode($payload, JSON_UNESCAPED_UNICODE)."\n\n";
-                if (ob_get_level() > 0) {
-                    ob_flush();
-                }
-                flush();
-            };
-
-            try {
-                $this->chatbotService->executeStream($prepared, $etudiant, $question, function (string $type, array $data) use ($emit) {
-                    if ($type === 'done') {
-                        $emit([
-                            'type' => 'done',
-                            'userMessage' => new MessageIAResource($data['userMessage']),
-                            'aiMessage' => new MessageIAResource($data['aiMessage']),
-                            'sources' => $data['sources'],
-                            'metrics' => $data['metrics'] ?? [],
-                        ]);
-
-                        return;
-                    }
-                    $emit(['type' => $type] + $data);
-                });
-            } catch (RagServiceException) {
-                $emit([
-                    'type' => 'error',
-                    'message' => 'Le tuteur pédagogique est temporairement indisponible. Réessaie plus tard.',
-                    'retryable' => true,
-                ]);
-            } catch (Throwable) {
-                $emit([
-                    'type' => 'error',
-                    'message' => 'La génération a été interrompue. Réessaie dans un instant.',
-                    'retryable' => true,
-                ]);
-            }
-        }, 200, [
-            'Content-Type' => 'text/event-stream',
-            'Cache-Control' => 'no-cache',
-            'Connection' => 'keep-alive',
-            'X-Accel-Buffering' => 'no',
-        ]);
     }
 
     /**

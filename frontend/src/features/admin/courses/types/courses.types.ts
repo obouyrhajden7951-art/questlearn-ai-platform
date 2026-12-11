@@ -75,8 +75,6 @@ export interface CourseExtended {
   dateModification?: string
   categorie?: CourseCategory
   imageCouverture?: string
-  /** URL d'affichage authentifiée de la couverture (null si aucune) */
-  imageCouvertureUrl?: string | null
   objectifsPedagogiques?: string[]
   niveauDifficulte?: DifficultyLevel
   dureeEstimee?: string
@@ -97,7 +95,6 @@ export interface ChapterExtended {
   descriptionChapitre: string | null
   ordreChapitre: number
   objectifsPedagogiques?: string[]
-  objectifsDetails?: Array<{ idObjectif: number; libelle: string; descriptionObjectifPedagogique: string | null }>
   dureeEstimee?: string
   statutChapitre?: ChapterStatus
   lecons?: LessonExtended[]
@@ -130,7 +127,6 @@ export interface ResourceExtended {
   titreRessource: string
   typeRessource: ExtendedResourceType
   cheminFichier?: string
-  urlExterne?: string | null
   descriptionRessource: string | null
   tailleFichier?: string
   dateAjout: string

@@ -56,7 +56,6 @@ export const StudentAIAssistantPage: React.FC = () => {
   const [inputText, setInputText] = useState('')
   const [isLoadingHistory, setIsLoadingHistory] = useState(true)
   const [isSending, setIsSending] = useState(false)
-  const abortRef = useRef<AbortController | null>(null)
   const [ragError, setRagError] = useState<string | null>(null)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -78,12 +77,6 @@ export const StudentAIAssistantPage: React.FC = () => {
         ])
         setCourses(coursesRes.data)
         setConversations(convs)
-        // Le tuteur exige un chapitre : pré-sélectionner le premier disponible
-        // (sauf indication explicite par la navigation).
-        if (!navState?.idChapitre) {
-          const firstChapter = coursesRes.data[0]?.chapitres?.[0]
-          if (firstChapter) setSelectedChapterId(firstChapter.idChapitre)
-        }
       } finally {
         setIsLoadingHistory(false)
       }
@@ -144,17 +137,6 @@ export const StudentAIAssistantPage: React.FC = () => {
     const text = (textOverride ?? inputText).trim()
     if (!text || isSending) return
 
-    // Le tuteur de cours est toujours rattaché à un chapitre (règle BD) :
-    // sans conversation active, exiger une sélection avant le premier message.
-    if (!activeConversation && !selectedChapterId) {
-      setRagError(
-        courses.length === 0
-          ? 'Aucun cours n’est attribué à ton compte pour le moment. Demande à ton administrateur de t’affecter à un groupe (et à son cours), puis reviens ici.'
-          : 'Sélectionne d’abord un chapitre ci-dessus pour démarrer le tuteur de cours.'
-      )
-      return
-    }
-
     setRagError(null)
     setIsSending(true)
     if (!textOverride) setInputText('')
@@ -189,57 +171,19 @@ export const StudentAIAssistantPage: React.FC = () => {
           setMessages(createdConv.messages)
         }
       } else {
-        const storyId = activeConversation.idConversation
-        const streamBubbleId = Date.now() + 1
-        let streamText = ''
-        const controller = new AbortController()
-        abortRef.current = controller
-        try {
-          const res = await studentAIChatService.sendMessageStream(storyId, text, {
-            signal: controller.signal,
-            onToken: (tok) => {
-              streamText += tok
-              setMessages((prev) => {
-                const exists = prev.some((m) => m.idMessage === streamBubbleId)
-                const bubble: AIChatMessage = {
-                  idMessage: streamBubbleId,
-                  idConversation: storyId,
-                  roleMessage: 'ASSISTANT',
-                  contenuMessageIA: streamText,
-                  dateEnvoi: new Date().toISOString(),
-                }
-                return exists
-                  ? prev.map((m) => (m.idMessage === streamBubbleId ? bubble : m))
-                  : [...prev, bubble]
-              })
-            },
-          })
-          const aiMsg: AIChatMessage = { ...res.aiMessage, sources: res.sources }
-          setMessages((prev) => [
-            ...prev.filter((m) => m.idMessage !== optimisticUserMsg.idMessage && m.idMessage !== streamBubbleId),
-            res.userMessage,
-            aiMsg,
-          ])
-        } catch (streamErr) {
-          const received = (streamErr as { receivedToken?: boolean })?.receivedToken === true || streamText.length > 0
-          const aborted = streamErr instanceof DOMException && streamErr.name === 'AbortError'
-          if (!received && !aborted) {
-            // Secours non-streaming si le flux n'a rien produit (endpoint historique inchangé)
-            const res = await studentAIChatService.sendMessage(storyId, text)
-            const aiMsg: AIChatMessage = { ...res.aiMessage, sources: res.sources }
-            setMessages((prev) => [
-              ...prev.filter((m) => m.idMessage !== optimisticUserMsg.idMessage),
-              res.userMessage,
-              aiMsg,
-            ])
-          } else if (aborted) {
-            setRagError('Réponse interrompue : la génération a été arrêtée et n’a pas été enregistrée dans la conversation.')
-          } else {
-            throw streamErr
-          }
-        } finally {
-          abortRef.current = null
+        const res = await studentAIChatService.sendMessage(
+          activeConversation.idConversation,
+          text
+        )
+        const aiMsg: AIChatMessage = {
+          ...res.aiMessage,
+          sources: res.sources,
         }
+        setMessages((prev) => [
+          ...prev.filter((m) => m.idMessage !== optimisticUserMsg.idMessage),
+          res.userMessage,
+          aiMsg,
+        ])
       }
     } catch (err) {
       // Retirer le message optimiste si le backend RAG n'a pas accepté/traité
@@ -287,20 +231,14 @@ export const StudentAIAssistantPage: React.FC = () => {
       {ragError && (
         <Alert
           variant="error"
-          title={
-            ragError.startsWith('Sélectionne') || ragError.startsWith('Aucun cours')
-              ? 'Action requise'
-              : 'Service RAG IA indisponible'
-          }
+          title="Service RAG IA indisponible"
           className="bg-red-950/50 border-red-500/40 text-red-200"
         >
           <div className="text-xs space-y-1">
             <p>{ragError}</p>
-            {!ragError.startsWith('Sélectionne') && !ragError.startsWith('Aucun cours') && (
-              <p className="text-red-300/80">
-                Endpoint conservé : <code>/api/etudiant/ai/course-chat</code> (aucune réponse fictive n’est générée).
-              </p>
-            )}
+            <p className="text-red-300/80">
+              Endpoint conservé : <code>/api/etudiant/ai/course-chat</code> (aucune réponse fictive n’est générée).
+            </p>
           </div>
         </Alert>
       )}
@@ -327,7 +265,7 @@ export const StudentAIAssistantPage: React.FC = () => {
               }
               className="w-full rounded-xl border border-white/15 bg-[#070C1F] text-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#22D3EE] disabled:opacity-60"
             >
-              <option value="">Sélectionner un chapitre…</option>
+              <option value="">Tous les cours autorisés</option>
               {chapterOptions.map((opt) => (
                 <option key={opt.idChapitre} value={opt.idChapitre}>
                   {opt.label}
@@ -533,15 +471,6 @@ export const StudentAIAssistantPage: React.FC = () => {
               }
               className="flex-1 rounded-xl bg-[#070C1F] border border-white/15 px-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE] disabled:opacity-50"
             />
-            {isSending && (
-              <button
-                type="button"
-                onClick={() => abortRef.current?.abort()}
-                className="inline-flex items-center justify-center px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-rose-300 border border-rose-400/40 hover:bg-rose-400/10 transition-all cursor-pointer shrink-0"
-              >
-                Arrêter
-              </button>
-            )}
             <button
               type="submit"
               disabled={!inputText.trim() || isSending || isClosed}

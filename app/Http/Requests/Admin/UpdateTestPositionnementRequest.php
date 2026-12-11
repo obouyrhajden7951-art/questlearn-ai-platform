@@ -19,7 +19,6 @@ class UpdateTestPositionnementRequest extends FormRequest
             'titreTestPositionnement' => ['sometimes', 'string', 'max:200'],
             'descriptionTestPositionnement' => ['nullable', 'string'],
             'dureeMinutes' => ['sometimes', 'integer', 'min:1'],
-            'statutTestPositionnement' => ['sometimes', 'string', 'in:BROUILLON,PUBLIE,DESACTIVE'],
         ];
     }
 }

@@ -14,7 +14,6 @@ export interface StudentResource {
   description?: string
   typeRessource: ResourceType
   urlOuFichier: string
-  urlExterne?: string | null
   tailleOctets?: number
   telechargeable: boolean
 }

@@ -9,7 +9,7 @@ return [
         Sanctum::currentApplicationUrlWithPort(),
     ))),
     'guard' => ['web'],
-    'expiration' => env('SANCTUM_EXPIRATION', 1440),
+    'expiration' => env('SANCTUM_EXPIRATION', 10080),
     'token_prefix' => env('SANCTUM_TOKEN_PREFIX', ''),
     'middleware' => [
         'authenticate_session' => Laravel\Sanctum\Http\Middleware\AuthenticateSession::class,

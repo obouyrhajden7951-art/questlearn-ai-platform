@@ -5,19 +5,12 @@
 /storage/framework/cache/data/*
 /storage/framework/sessions/*
 /storage/framework/views/*
-
-# --- Hygiène pré-publication (S1/S2, 2026-12-11) ---
-# Logs applicatifs (journal local volumineux et potentiellement sensible)
-*.log
-/storage/logs/*.log
-# Dump SQL de la base (données métier : ne jamais versionner)
-questlearn_ai_final_v3.sql
-# Artefacts générés
-.phpunit.result.cache
-/frontend/dist
 node_modules/
-# Fichiers temporaires de sauvegarde Composer
-*.bak-v12*
-# Données locales de stockage privé
-/storage/app/private/*
-/storage/app/public/*
+/frontend/node_modules/
+/storage/logs/*.log
+*.bak-*
+composer.json.bak-*
+questlearn_ai_final_v3.sql
+.venv/
+__pycache__/
+*.pyc

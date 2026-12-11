@@ -22,18 +22,6 @@ class ResultatPositionnementResource extends JsonResource
             'pourcentage' => $pourcentage,
             'niveauEstime' => $this->niveauEstime,
             'datePassage' => $this->datePassage?->toIso8601String(),
-            'statutValidation' => $this->statutValidation ?? \App\Models\ResultatPositionnement::STATUT_EN_ATTENTE,
-            'commentaireAdmin' => $this->commentaireAdmin,
-            'idAdminValidateur' => $this->idAdminValidateur,
-            'dateValidationDiagnostic' => $this->dateValidationDiagnostic?->toIso8601String(),
-            'validateur' => $this->whenLoaded('validateur', function () {
-                return $this->validateur ? [
-                    'idUtilisateur' => $this->validateur->idUtilisateur,
-                    'nom' => $this->validateur->nom,
-                    'prenom' => $this->validateur->prenom,
-                    'email' => $this->validateur->email,
-                ] : null;
-            }),
             'utilisateur' => $this->whenLoaded('utilisateur', function () {
                 return [
                     'idUtilisateur' => $this->utilisateur->idUtilisateur,

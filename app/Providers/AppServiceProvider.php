@@ -10,11 +10,7 @@ use App\Session\CompatibleFileSessionHandler;
 use App\Session\CompatibleNullSessionHandler;
 use App\Support\E2EDatabaseGuard;
 use App\Support\ResourceStorageDisk;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,41 +28,6 @@ class AppServiceProvider extends ServiceProvider
         $this->verifyE2EDatabaseBeforeCommandOrRequest();
         $this->filterSessionHandlerDeprecations();
         $this->registerPhp86CompatibleSessionHandlers();
-        $this->registerRateLimiters();
-        $this->registerPasswordResetUrl();
-    }
-
-    /**
-     * Limiteurs nommés configurables (variables d'environnement) :
-     * usages normaux jamais bridés, abus IA/upload coupés en 429.
-     */
-    private function registerRateLimiters(): void
-    {
-        $byUserOrIp = fn (Request $request) => $request->user()?->getAuthIdentifier()
-            ?? $request->user()?->idUtilisateur
-            ?? $request->ip();
-
-        RateLimiter::for('ai-chat', fn (Request $request) => Limit::perMinute(
-            max(1, (int) env('AI_RATE_LIMIT_PER_MINUTE', 30))
-        )->by($byUserOrIp($request)));
-
-        RateLimiter::for('ai-admin', fn (Request $request) => Limit::perMinute(
-            max(1, (int) env('AI_ADMIN_RATE_LIMIT_PER_MINUTE', 10))
-        )->by($byUserOrIp($request)));
-
-        RateLimiter::for('upload', fn (Request $request) => Limit::perMinute(
-            max(1, (int) env('UPLOAD_RATE_LIMIT_PER_MINUTE', 10))
-        )->by($byUserOrIp($request)));
-    }
-
-    /** URL frontend du lien de réinitialisation envoyé par e-mail. */
-    private function registerPasswordResetUrl(): void
-    {
-        $frontendUrl = rtrim((string) env('FRONTEND_URL', env('APP_URL', 'http://localhost')), '/');
-        $this->app['config']->set('app.frontend_url', $frontendUrl);
-
-        ResetPassword::createUrlUsing(fn ($user, string $token) => $frontendUrl
-            .'/reset-password?token='.$token.'&email='.urlencode((string) $user->email));
     }
 
     /** Validate targets before opening MySQL, then verify the server's actual selection. */

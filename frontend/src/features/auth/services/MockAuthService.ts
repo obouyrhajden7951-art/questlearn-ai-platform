@@ -125,11 +125,6 @@ export class MockAuthService implements IAuthService {
       message: `Procédure de réinitialisation simulée avec succès pour l'adresse ${email}. (Mode Développement)`,
     }
   }
-
-  async resetPassword(_payload: { token: string; email: string; password: string; password_confirmation: string }): Promise<{ success: boolean; message: string }> {
-    await this.delay()
-    return { success: true, message: 'Mot de passe réinitialisé (simulation, mode développement).' }
-  }
 }
 
 export const mockAuthService = new MockAuthService()

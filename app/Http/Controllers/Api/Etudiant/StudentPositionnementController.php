@@ -12,7 +12,6 @@ use App\Services\Positionnement\PositionnementCorrectionService;
 use App\Services\EtudiantGroupeAccesService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
 class StudentPositionnementController extends Controller
@@ -33,13 +32,11 @@ class StudentPositionnementController extends Controller
             ], 422);
         }
 
-        $query = TestPositionnement::with(['groupe', 'cours', 'questions.options'])
+        $test = TestPositionnement::with(['groupe', 'cours', 'questions.options'])
             ->where('idGroupe', $groupeActuel->idGroupe)
-            ->where('idCours', $groupeActuel->idCours);
-        if (Schema::hasColumn('test_positionnement', 'statutTestPositionnement')) {
-            $query->where('statutTestPositionnement', TestPositionnement::STATUT_PUBLIE);
-        }
-        $test = $query->latest('idTest')->first();
+            ->where('idCours', $groupeActuel->idCours)
+            ->latest('idTest')
+            ->first();
 
         if (!$test) {
             return response()->json([
@@ -67,7 +64,7 @@ class StudentPositionnementController extends Controller
         $etudiant = $request->user();
         $test = TestPositionnement::with(['groupe', 'cours', 'questions.options'])->find($id);
 
-        if (!$test || ! $this->isPublished($test)) {
+        if (!$test) {
             return response()->json(['message' => 'Test de positionnement introuvable.'], 404);
         }
 
@@ -103,7 +100,7 @@ class StudentPositionnementController extends Controller
         $etudiant = $request->user();
         $test = TestPositionnement::find($id);
 
-        if (!$test || ! $this->isPublished($test)) {
+        if (!$test) {
             return response()->json(['message' => 'Test de positionnement introuvable.'], 404);
         }
 
@@ -173,16 +170,5 @@ class StudentPositionnementController extends Controller
         return response()->json([
             'data' => new ResultatPositionnementResource($resultat),
         ], 200, [], JSON_PRESERVE_ZERO_FRACTION);
-    }
-
-    /**
-     * Un test non publié est invisible pour les étudiants. Si la colonne de
-     * statut n'existe pas encore (base principale non migrée), comportement
-     * historique conservé : le test reste visible.
-     */
-    private function isPublished(TestPositionnement $test): bool
-    {
-        return ! Schema::hasColumn('test_positionnement', 'statutTestPositionnement')
-            || $test->isPublie();
     }
 }

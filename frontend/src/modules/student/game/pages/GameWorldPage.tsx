@@ -2,20 +2,19 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { studentGameService } from '../services/StudentGameService'
 import { GameWorldHeader } from '../components/GameWorldHeader'
-import { GameMap } from '../components/GameMap'
-import { GameRoomPanel } from '../components/GameRoomPanel'
 import { GameGuide } from '../components/GameGuide'
 import { GameProgress } from '../components/GameProgress'
+import { HallStage } from '../components/GameCinematic'
 import { Alert } from '@/components/ui/Alert'
 import { CircularProgress } from '@/components/ui/CircularProgress'
-import type { GameWorldState, GameRoomDetails, AICompanionGuide } from '../types/game.types'
+import type { GameWorldState, AICompanionGuide } from '../types/game.types'
 
 export const GameWorldPage: React.FC = () => {
   const navigate = useNavigate()
   const [worldState, setWorldState] = useState<GameWorldState | null>(null)
   const [companion, setCompanion] = useState<AICompanionGuide | null>(null)
-  const [selectedRoom, setSelectedRoom] = useState<GameRoomDetails | null>(null)
-  const [isPanelOpen, setIsPanelOpen] = useState(false)
+  const [hint, setHint] = useState<string | null>(null)
+  const [enteringRoomId, setEnteringRoomId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,19 +38,17 @@ export const GameWorldPage: React.FC = () => {
     loadGameData()
   }, [])
 
-  const handleSelectRoom = (room: GameRoomDetails) => {
-    setSelectedRoom(room)
-    setIsPanelOpen(true)
-  }
-
   const handleEnterRoom = async (roomId: number) => {
     const access = await studentGameService.canAccessRoom(roomId)
     if (!access.canAccess) {
       alert(access.reason || 'Cette salle est verrouillée.')
       return
     }
-    setIsPanelOpen(false)
-    navigate(`/student/game/rooms/${roomId}`)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      navigate(`/student/game/rooms/${roomId}`)
+      return
+    }
+    setEnteringRoomId(roomId)
   }
 
   if (isLoading) {
@@ -77,41 +74,40 @@ export const GameWorldPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
-      {/* 1. Header du Monde & Métriques */}
+      {/* Header du Monde & Métriques */}
       <GameWorldHeader
         worldState={worldState}
         onContinue={(roomId) => handleEnterRoom(roomId)}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* 2. Colonne principale : Carte stratégique des salles */}
-        <div className="lg:col-span-3 space-y-6">
-          <GameMap
-            rooms={worldState.salles}
-            currentRoomId={worldState.salleCouranteId}
-            onSelectRoom={handleSelectRoom}
-          />
-        </div>
-
-        {/* 3. Colonne latérale : Progression globale & Guide Compagnon */}
-        <div className="space-y-6">
-          <GameProgress worldState={worldState} />
-          {companion && (
-            <GameGuide
-              companion={companion}
-              currentRoomId={worldState.salleCouranteId}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* 4. Panneau modal d'inspection d'une salle */}
-      <GameRoomPanel
-        room={selectedRoom}
-        isOpen={isPanelOpen}
-        onClose={() => setIsPanelOpen(false)}
-        onEnterRoom={handleEnterRoom}
+      <HallStage
+        rooms={worldState.salles}
+        currentRoomId={worldState.salleCouranteId}
+        entering={enteringRoomId !== null}
+        onEnterDone={() => navigate(`/student/game/rooms/${enteringRoomId}`)}
+        onSelectRoom={(room, locked) => {
+          if (locked) {
+            setHint('Cette salle est fermée. Terminez d’abord la salle précédente pour ouvrir la porte.')
+            return
+          }
+          setHint(null)
+          handleEnterRoom(room.idSalle)
+        }}
       />
+      <p className="text-sm text-gray-300 -mt-4" role="status">
+        {hint || 'Cliquez sur une porte ouverte pour entrer dans la salle de classe.'}
+      </p>
+
+      {/* Progression globale & Guide Compagnon */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <GameProgress worldState={worldState} />
+        {companion && (
+          <GameGuide
+            companion={companion}
+            currentRoomId={worldState.salleCouranteId}
+          />
+        )}
+      </div>
     </div>
   )
 }

@@ -1,32 +1,42 @@
-import { useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/stores/useAuthStore'
-import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
+import { useCallback, useEffect, useState } from 'react'
+import { Outlet, useMatch, useNavigate } from 'react-router-dom'
+import { BookOpen, Clock, Maximize2, Minimize2, MapPin, Star, Volume2, VolumeX, ArrowLeft } from 'lucide-react'
 import { AIAvatar } from '@/components/ai/AIAvatar'
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
-import {
-  ArrowLeft,
-  Volume2,
-  VolumeX,
-  Star,
-  Clock,
-  Sparkles,
-  Maximize2,
-  HelpCircle,
-} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { GameHudInfo } from '@/modules/student/game/hooks/useGameHud'
+import '@/styles/game-hud.css'
+
+const formatClock = (totalSeconds: number) => {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
 
 export const GameLayout = () => {
   const navigate = useNavigate()
-  const { user } = useAuthStore()
-  const [isMuted, setIsMuted] = useState(false)
-  const [isExitDialogOpen, setIsExitDialogOpen] = useState(false)
-  const [isHelpOpen, setIsHelpOpen] = useState(false)
+  const isRoom = useMatch('/student/game/rooms/:roomId') !== null
 
-  const handleExit = () => {
-    setIsExitDialogOpen(false)
-    navigate('/student/dashboard')
-  }
+  const [isMuted, setIsMuted] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isExitDialogOpen, setIsExitDialogOpen] = useState(false)
+  const [adaOpen, setAdaOpen] = useState(true)
+  const [hud, setHudState] = useState<GameHudInfo>({})
+  const [elapsed, setElapsed] = useState(0)
+
+  const setHud = useCallback((info: GameHudInfo) => setHudState(info), [])
+
+  // Chronomètre de la session de jeu
+  useEffect(() => {
+    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -36,71 +46,108 @@ export const GameLayout = () => {
     }
   }
 
+  const handleExit = () => {
+    setIsExitDialogOpen(false)
+    navigate('/student/dashboard')
+  }
+
+  const location = hud.location ?? 'Hall des salles'
+  const progression = hud.progression
+
   return (
     <div className="min-h-screen flex flex-col bg-[#070A12] text-[#F8FAFC] selection:bg-[#06B6D4] selection:text-black">
-      {/* HUD Gaming Topbar */}
-      <header className="h-16 border-b border-[#1F2937]/80 bg-[#0B0F19]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between z-30">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="sm"
+      {/* Barre supérieure compacte : flotte sur l'image dans une salle, sinon reste en haut de page */}
+      <header
+        className={cn(
+          'z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 pointer-events-none',
+          isRoom
+            ? 'absolute inset-x-0 top-0 bg-gradient-to-b from-black/55 to-transparent'
+            : 'relative bg-[#0B0F19]/90 border-b border-[#1F2937]/80'
+        )}
+      >
+        {/* Gauche : quitter | marque | lieu */}
+        <div className="gl-glass pointer-events-auto flex items-center h-11 rounded-full pl-1 pr-4 min-w-0">
+          <button
+            type="button"
             onClick={() => setIsExitDialogOpen(true)}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
-            className="text-gray-400 hover:text-white"
+            className="gl-nav-btn gl-focus h-9 px-3 rounded-full text-sm text-white/85 hover:text-white"
+            aria-label="Quitter la salle"
           >
+            <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Quitter la salle</span>
-          </Button>
-
-          <div className="h-4 w-px bg-gray-800 hidden sm:block" />
-
-          {/* Mission & Room Details */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-black tracking-widest text-[#06B6D4] uppercase">
-              ESCAPE GAME 3D
-            </span>
-            <Badge variant="accent" size="sm">
-              Salle 01
-            </Badge>
-          </div>
+          </button>
+          <span className="h-5 w-px bg-white/15 mx-1.5 hidden sm:block" />
+          <span className="flex items-center gap-2 text-sm font-bold text-white shrink-0">
+            <BookOpen className="w-5 h-5 text-amber-300" />
+            <span className="hidden sm:inline">QuestLearn AI</span>
+          </span>
+          <span className="h-5 w-px bg-white/15 mx-3 hidden md:block" />
+          <span className="hidden md:flex items-center gap-1.5 text-sm text-white/90 min-w-0">
+            <MapPin className="w-4 h-4 text-white/70 shrink-0" />
+            <span className="truncate">{location}</span>
+          </span>
         </div>
 
-        {/* Center Timer / Objective indicator */}
-        <div className="hidden md:flex items-center gap-4 px-4 py-1.5 rounded-full bg-[#111827] border border-[#1F2937] text-xs font-semibold">
-          <div className="flex items-center gap-1.5 text-gray-300">
-            <Clock className="w-3.5 h-3.5 text-[#06B6D4]" />
-            <span>Chronomètre : 14:32</span>
-          </div>
-          <span>•</span>
-          <div className="flex items-center gap-1.5 text-[#F59E0B]">
-            <Star className="w-3.5 h-3.5 fill-[#F59E0B]" />
-            <span>5 / 5 Étoiles intactes</span>
-          </div>
+        {/* Centre : chronomètre + étoiles */}
+        <div className="gl-glass pointer-events-auto hidden md:flex items-center h-11 rounded-full px-4 gap-4 text-sm font-semibold">
+          <span className="flex items-center gap-2 text-white tabular-nums" aria-label="Chronomètre">
+            <Clock className="w-5 h-5 text-sky-400" />
+            {formatClock(elapsed)}
+          </span>
+          <span className="h-5 w-px bg-white/15" />
+          <span className="flex items-center gap-2 text-amber-300">
+            <Star className="w-5 h-5 fill-amber-300" />
+            5 / 5 Étoiles
+          </span>
         </div>
 
-        {/* Right HUD Controls */}
-        <div className="flex items-center gap-2">
-          {/* Sound Toggle */}
+        {/* Droite : progression, son, plein écran, Ada */}
+        <div className="flex items-center gap-2 pointer-events-auto">
+          {progression !== undefined && (
+            <div className="gl-glass hidden lg:flex flex-col justify-center h-11 rounded-full px-5 w-52 gap-1">
+              <span className="text-[11px] leading-none text-center text-white/90 font-semibold">
+                Progression : {progression}%
+              </span>
+              <div
+                className="h-1.5 rounded-full bg-white/15 overflow-hidden"
+                role="progressbar"
+                aria-valuenow={progression}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300"
+                  style={{ width: `${progression}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <button
-            onClick={() => setIsMuted((prev) => !prev)}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+            type="button"
+            onClick={() => setIsMuted((v) => !v)}
+            className="gl-glass gl-nav-btn gl-focus w-11 h-11 rounded-full"
             title={isMuted ? 'Activer le son' : 'Couper le son'}
+            aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
           >
-            {isMuted ? <VolumeX className="w-4 h-4 text-[#EF4444]" /> : <Volume2 className="w-4 h-4 text-[#06B6D4]" />}
+            {isMuted ? <VolumeX className="w-5 h-5 text-red-400" /> : <Volume2 className="w-5 h-5" />}
           </button>
 
-          {/* Fullscreen Button */}
           <button
+            type="button"
             onClick={toggleFullscreen}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer hidden sm:block"
-            title="Plein écran"
+            className="gl-glass gl-nav-btn gl-focus hidden sm:inline-flex w-11 h-11 rounded-full"
+            title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+            aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
           >
-            <Maximize2 className="w-4 h-4" />
+            {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
           </button>
 
-          {/* AI Ada Companion Trigger */}
           <button
-            onClick={() => setIsHelpOpen((prev) => !prev)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/25 transition-all text-xs font-bold cursor-pointer"
+            type="button"
+            onClick={() => setAdaOpen(!adaOpen)}
+            aria-pressed={adaOpen}
+            className="gl-glass gl-nav-btn gl-focus h-11 rounded-full pl-1.5 pr-4 text-sm"
           >
             <AIAvatar size="sm" isThinking={false} />
             <span className="hidden sm:inline">Conseil Ada</span>
@@ -108,12 +155,10 @@ export const GameLayout = () => {
         </div>
       </header>
 
-      {/* Main Game Stage Container */}
       <main className="flex-1 flex flex-col relative overflow-hidden">
-        <Outlet />
+        <Outlet context={{ setHud, adaOpen, setAdaOpen }} />
       </main>
 
-      {/* Exit confirmation dialog */}
       <ConfirmationDialog
         isOpen={isExitDialogOpen}
         onClose={() => setIsExitDialogOpen(false)}

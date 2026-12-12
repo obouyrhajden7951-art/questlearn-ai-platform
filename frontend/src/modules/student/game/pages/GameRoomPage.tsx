@@ -3,27 +3,23 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { studentGameService } from '../services/StudentGameService'
 import { GameMissionList } from '../components/GameMissionList'
 import { GameGuide } from '../components/GameGuide'
-import { Alert } from '@/components/ui/Alert'
+import { GameBoard } from '../components/GameBoard'
+import { GameAdaStage } from '../components/GameAdaStage'
+import { GameStageNav, GameStageDock, GameStageHelp, GameStageXpToast } from '../components/GameStageControls'
+import { useGameHud } from '../hooks/useGameHud'
 import { CircularProgress } from '@/components/ui/CircularProgress'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import {
-  ArrowLeft,
-  BookOpen,
-  Target,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  ShieldAlert,
-  Layers,
-  Lock,
-} from 'lucide-react'
+import { MotionConfig } from 'framer-motion'
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShieldAlert, Target } from 'lucide-react'
 import type { GameRoomDetails, GameMission, AICompanionGuide } from '../types/game.types'
 
 export const GameRoomPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>()
   const navigate = useNavigate()
   const parsedRoomId = parseInt(roomId || '1', 10)
+  const TOTAL_ROOMS = 5
+  const { setHud, adaOpen, setAdaOpen } = useGameHud()
 
   const [room, setRoom] = useState<GameRoomDetails | null>(null)
   const [companion, setCompanion] = useState<AICompanionGuide | null>(null)
@@ -64,6 +60,13 @@ export const GameRoomPage: React.FC = () => {
 
     fetchRoom()
   }, [parsedRoomId])
+
+  // La barre supérieure affiche le lieu et la progression de la salle
+  useEffect(() => {
+    if (!room) return
+    setHud({ location: 'Salle des Connaissances', progression: room.progressionPourcentage })
+    return () => setHud({})
+  }, [room, setHud])
 
   const handleSelectMission = (mission: GameMission) => {
     if (mission.statut === 'LOCKED') return
@@ -107,142 +110,124 @@ export const GameRoomPage: React.FC = () => {
     )
   }
 
+  const lastCompleted = [...room.missions].reverse().find((m) => m.statut === 'COMPLETED' && m.recompenseXp)
+  const adaMessage = companion
+    ? companion.messagesContextuels[room.idSalle] ?? companion.conseilSalleCourante
+    : ''
+
   return (
-    <div className="flex-1 flex flex-col space-y-8 pb-12">
-      {/* 1. Hero Bannière immersive de la salle */}
-      <div className="relative h-72 sm:h-96 w-full overflow-hidden border-b border-gray-800">
-        <img
-          src={room.image3dUrl || 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80'}
-          alt={room.titreSalle}
-          className="w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070A12] via-[#070A12]/60 to-black/40" />
+    <div className="flex-1 flex flex-col pb-12">
+      {/* 1. La salle : image conservée, HUD posé par-dessus */}
+      <MotionConfig reducedMotion="user">
+        <div
+          className="relative w-full aspect-video overflow-hidden bg-black mx-auto"
+          style={{ containerType: 'inline-size', maxWidth: 'calc(100vh * 16 / 9)' }}
+        >
+          <img
+            src="/videos/classe.jpg"
+            alt={`Salle de classe : ${room.titreSalle}`}
+            className="w-full h-full object-cover"
+          />
+          {/* Fondu haut/bas : intègre la barre supérieure et la barre de navigation à l'image */}
+          <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_bottom,rgba(4,8,20,0.55),transparent_16%,transparent_70%,rgba(4,8,20,0.7))]" />
 
-        <div className="absolute top-6 left-4 sm:left-8 right-4 sm:right-8 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/student/game')}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
-            className="text-gray-300 hover:text-white bg-black/40 backdrop-blur-md border border-gray-700/60"
-          >
-            Carte du Complexe
-          </Button>
+          {/* Le HUD n'est affiché qu'à partir de lg ; en dessous, la section pédagogique prend le relais */}
+          <div className="absolute inset-0 hidden lg:block" style={{ fontSize: 'max(9px, 1.05cqw)' }}>
+            <GameBoard title={room.titreSalle} missions={room.missions} onSelectMission={handleSelectMission} />
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={parsedRoomId <= 1}
-              onClick={() => navigate(`/student/game/rooms/${parsedRoomId - 1}`)}
-              leftIcon={<ChevronLeft className="w-4 h-4" />}
-              className="text-gray-300 hover:text-white bg-black/40 backdrop-blur-md border border-gray-700/60"
-            >
-              Salle préc.
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={parsedRoomId >= 5}
-              onClick={() => navigate(`/student/game/rooms/${parsedRoomId + 1}`)}
-              rightIcon={<ChevronRight className="w-4 h-4" />}
-              className="text-gray-300 hover:text-white bg-black/40 backdrop-blur-md border border-gray-700/60"
-            >
-              Salle suiv.
-            </Button>
+            {companion && <GameAdaStage name={companion.nom} message={adaMessage} open={adaOpen} />}
+
+            <GameStageNav
+              hasPrev={parsedRoomId > 1}
+              hasNext={parsedRoomId < TOTAL_ROOMS}
+              onBack={() => navigate('/student/game')}
+              onPrev={() => navigate(`/student/game/rooms/${parsedRoomId - 1}`)}
+              onNext={() => navigate(`/student/game/rooms/${parsedRoomId + 1}`)}
+            />
+            <GameStageHelp />
+            {lastCompleted?.recompenseXp ? <GameStageXpToast xp={lastCompleted.recompenseXp} /> : null}
+            <GameStageDock onNavigate={navigate} />
           </div>
         </div>
+      </MotionConfig>
 
-        <div className="absolute bottom-6 left-4 sm:left-8 right-4 sm:right-8 space-y-3 max-w-4xl">
+      {/* Navigation entre salles sur petit écran */}
+      <div className="lg:hidden flex items-center justify-between gap-2 px-4 pt-4">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/student/game')} leftIcon={<ArrowLeft className="w-4 h-4" />} className="text-white">
+          Hall
+        </Button>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="sm" disabled={parsedRoomId <= 1} onClick={() => navigate(`/student/game/rooms/${parsedRoomId - 1}`)} leftIcon={<ChevronLeft className="w-4 h-4" />} className="text-white">
+            Précédente
+          </Button>
+          <Button variant="ghost" size="sm" disabled={parsedRoomId >= TOTAL_ROOMS} onClick={() => navigate(`/student/game/rooms/${parsedRoomId + 1}`)} rightIcon={<ChevronRight className="w-4 h-4" />} className="text-white">
+            Suivante
+          </Button>
+        </div>
+      </div>
+
+      {/* 2. Section pédagogique : titre, puis objectifs (gauche) et cours (droite), puis Ada */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-8 space-y-6">
+        <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="accent" size="sm" className="bg-cyan-500/20 text-cyan-300 border-cyan-500/40">
-              {room.nomSalle}
-            </Badge>
-            <Badge variant="default" size="sm" className="bg-black/40 text-gray-300 border-gray-700">
-              Ambiance : {room.ambiance}
-            </Badge>
+            <Badge variant="accent" size="sm" className="bg-cyan-500/20 text-cyan-300 border-cyan-500/40">{room.nomSalle}</Badge>
             <Badge variant="success" size="sm" className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
               Progression : {room.progressionPourcentage}%
             </Badge>
           </div>
+          <h1 className="text-2xl sm:text-3xl font-black !text-white">{room.titreSalle}</h1>
+          <p className="text-sm !text-gray-300 italic max-w-3xl">« {room.introductionNarrative} »</p>
+        </header>
 
-          <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
-            {room.titreSalle}
-          </h1>
-
-          <p className="text-xs sm:text-sm text-gray-300 italic bg-black/50 p-3 rounded-xl border border-gray-800/80 backdrop-blur-sm max-w-2xl">
-            « {room.introductionNarrative} »
-          </p>
+        <div className="lg:hidden">
+          <GameMissionList missions={room.missions} onSelectMission={handleSelectMission} />
         </div>
-      </div>
 
-      {/* 2. Contenu principal de la salle */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Colonne gauche (2/3) : Liste des missions & objectifs */}
-        <div className="lg:col-span-2 space-y-8">
-          {/* Objectifs didactiques */}
-          <div className="rounded-2xl border border-gray-800 bg-[#0d121d]/80 p-5 space-y-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-gray-300 flex items-center gap-2">
-              <Target className="w-4 h-4 text-cyan-400" />
-              Objectifs d'Évasion du Secteur
-            </h3>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <section className="gl-card p-5 space-y-4">
+            <h2 className="text-base font-bold !text-white flex items-center gap-2">
+              <Target className="w-5 h-5 text-cyan-400" />
+              Objectifs d’apprentissage
+            </h2>
+            <ul className="space-y-2.5">
               {room.objectifsPedagogiques.map((obj, i) => (
-                <li
-                  key={i}
-                  className="flex items-start gap-2 text-xs sm:text-sm text-gray-300 bg-black/30 p-3 rounded-xl border border-gray-800/60"
-                >
-                  <span className="w-5 h-5 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <li key={i} className="flex items-start gap-3 text-sm text-gray-200 bg-black/25 p-3 rounded-xl border border-white/5">
+                  <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold flex items-center justify-center shrink-0">
                     {i + 1}
                   </span>
                   <span>{obj}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
 
-          {/* Liste des missions disponibles */}
-          <GameMissionList
-            missions={room.missions}
-            onSelectMission={handleSelectMission}
-          />
-        </div>
-
-        {/* Colonne droite (1/3) : Cours associé & Guide tuteur IA */}
-        <div className="space-y-6">
           {room.coursAssocie && (
-            <div className="rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#0c1322] to-[#04060a] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
-                <BookOpen className="w-4 h-4" />
-                <span>Cours & Chapitre Liés</span>
+            <section className="gl-card p-5 flex flex-col gap-4">
+              <h2 className="text-base font-bold !text-white flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-cyan-400" />
+                Cours et chapitre liés
+              </h2>
+              <div className="space-y-1.5 flex-1">
+                <p className="text-lg font-bold !text-white leading-snug">{room.coursAssocie.titreCours}</p>
+                {room.chapitreAssocie && (
+                  <p className="text-sm !text-gray-400">
+                    Chapitre : <span className="text-gray-200">{room.chapitreAssocie.titreChapitre}</span>
+                  </p>
+                )}
               </div>
-              <h4 className="text-base font-bold text-white">
-                {room.coursAssocie.titreCours}
-              </h4>
-              {room.chapitreAssocie && (
-                <p className="text-xs text-gray-400">
-                  Chapitre : <span className="text-gray-200">{room.chapitreAssocie.titreChapitre}</span>
-                </p>
-              )}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => navigate(`/student/courses/${room.coursAssocie?.idCours}`)}
-                className="w-full text-xs border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/30"
+                className="w-full border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/30"
               >
                 Réviser le cours théorique
               </Button>
-            </div>
-          )}
-
-          {/* Guide Tuteur IA */}
-          {companion && (
-            <GameGuide
-              companion={companion}
-              currentRoomId={room.idSalle}
-            />
+            </section>
           )}
         </div>
+
+        {companion && <GameGuide companion={companion} currentRoomId={room.idSalle} />}
       </div>
     </div>
   )

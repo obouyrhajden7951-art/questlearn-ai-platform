@@ -30,7 +30,7 @@ export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }
   }
 
   return (
-    <div className="rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#0c1322]/90 via-[#090d16]/90 to-[#04060a]/90 backdrop-blur-xl p-5 shadow-2xl space-y-3 relative overflow-hidden">
+    <div className="gl-card p-5 space-y-3 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
 
       {/* En-tête du guide */}
@@ -39,8 +39,8 @@ export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }
           <AIAvatar size="md" isThinking={false} />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">{companion.nom}</span>
-              <Badge variant="accent" size="sm" className="bg-cyan-500/10 text-cyan-400 border-cyan-500/30 text-[10px]">
+              <span className="text-sm font-bold !text-white">Conseil {companion.nom}</span>
+              <Badge variant="accent" size="sm" className="bg-amber-400/10 text-amber-300 border-amber-400/30 text-[10px]">
                 Guide Tuteur IA
               </Badge>
             </div>
@@ -61,7 +61,7 @@ export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }
       <div className="bg-black/40 rounded-xl p-3.5 border border-cyan-500/15 relative">
         <div className="flex items-start gap-2.5">
           <MessageSquare className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed italic">
+          <p className="text-sm !text-gray-200 leading-relaxed italic">
             « {activeMessage} »
           </p>
         </div>

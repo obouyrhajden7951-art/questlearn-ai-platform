@@ -16,7 +16,6 @@ import {
   X,
   Star,
   Sparkles,
-  ClipboardList,
 } from 'lucide-react'
 
 export interface StudentSidebarProps {
@@ -28,7 +27,6 @@ const STUDENT_NAV_ITEMS = [
   { to: '/student/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/student/learning-path', label: 'Mon parcours', icon: Compass },
   { to: '/student/courses', label: 'Mes cours', icon: BookOpen },
-  { to: '/student/positioning', label: 'Test de positionnement', icon: ClipboardList },
   { to: '/student/missions', label: 'Mes missions', icon: Swords },
   { to: '/student/ai-assistant', label: 'Assistant IA', icon: Bot, badge: 'RAG' },
   { to: '/student/rewards', label: 'Mes récompenses', icon: Trophy },

@@ -15,10 +15,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Gamepad2,
+  DoorOpen,
   X,
   Bot,
-  ClipboardList,
-  Bell,
 } from 'lucide-react'
 
 export interface AdminSidebarProps {
@@ -43,9 +42,8 @@ export const AdminSidebar = ({
     { to: '/admin/resources', label: 'Ressources', icon: FileText },
     { to: '/admin/ai-analysis', label: 'Analyses IA', icon: Sparkles, badge: 'IA' },
     { to: '/admin/agent', label: 'Agent IA', icon: Bot, badge: 'IA' },
-    { to: '/admin/positioning', label: 'Tests de positionnement', icon: ClipboardList },
-    { to: '/admin/notifications', label: 'Notifications', icon: Bell },
     { to: '/admin/challenges', label: 'Défis', icon: Swords },
+    { to: '/admin/rooms', label: 'Salles', icon: DoorOpen },
     { to: '/admin/exams', label: 'Examens', icon: Award },
     { to: '/admin/statistics', label: 'Statistiques', icon: BarChart3 },
     { to: '/admin/settings', label: 'Paramètres', icon: Settings },

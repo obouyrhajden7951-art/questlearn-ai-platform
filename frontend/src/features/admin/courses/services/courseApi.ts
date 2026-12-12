@@ -69,7 +69,6 @@ function mapResource(raw: any): ResourceExtended {
     titreRessource: raw.titreRessource,
     typeRessource: raw.typeRessource,
     descriptionRessource: raw.descriptionRessource ?? null,
-    urlExterne: raw.urlExterne ?? null,
     dateAjout: raw.dateAjout ?? '',
     telechargementUrl: raw.telechargementUrl,
   }
@@ -93,15 +92,6 @@ function mapChapter(raw: any): ChapterExtended {
   const objectives = Array.isArray(raw.objectifsPedagogiques)
     ? raw.objectifsPedagogiques.map((item: any) => item.libelle).filter(Boolean)
     : undefined
-  const objectivesDetails = Array.isArray(raw.objectifsPedagogiques)
-    ? raw.objectifsPedagogiques
-        .filter((item: any) => item && typeof item === 'object' && item.idObjectif)
-        .map((item: any) => ({
-          idObjectif: Number(item.idObjectif),
-          libelle: String(item.libelle ?? ''),
-          descriptionObjectifPedagogique: item.descriptionObjectifPedagogique ?? null,
-        }))
-    : undefined
   return {
     idChapitre: Number(raw.idChapitre),
     idCours: Number(raw.idCours),
@@ -109,7 +99,6 @@ function mapChapter(raw: any): ChapterExtended {
     descriptionChapitre: raw.descriptionChapitre ?? null,
     ordreChapitre: Number(raw.ordreChapitre),
     objectifsPedagogiques: objectives,
-    objectifsDetails: objectivesDetails,
     lecons: lessons,
     totalLecons: Number(raw.nombreLecons ?? lessons?.length ?? 0),
   }
@@ -122,7 +111,6 @@ function mapCourse(raw: any): CourseExtended {
     idUtilisateurCreateur: raw.createur?.idUtilisateur,
     titreCours: raw.titreCours,
     descriptionCours: raw.descriptionCours ?? null,
-    imageCouvertureUrl: raw.imageCouvertureUrl ?? null,
     statutCours: raw.statutCours,
     dateCreationCours: raw.dateCreationCours ?? '',
     totalChapitres: Number(raw.nombreChapitres ?? chapters?.length ?? 0),
@@ -167,23 +155,6 @@ async function updateCourse(id: number, data: Partial<CoursePayload>): Promise<C
     ...(data.titreCours !== undefined ? { titreCours: data.titreCours } : {}),
     ...(data.descriptionCours !== undefined ? { descriptionCours: data.descriptionCours || null } : {}),
   })
-  return mapCourse(response.data.cours)
-}
-
-async function uploadCourseCover(id: number, file: File): Promise<CourseExtended> {
-  const formData = new FormData()
-  formData.append('image', file)
-  // apiClient a Content-Type: application/json par défaut : multipart explicite requis.
-  const response = await apiClient.post<{ cours: any }>(
-    `/admin/cours/${id}/image-couverture`,
-    formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
-  )
-  return mapCourse(response.data.cours)
-}
-
-async function deleteCourseCover(id: number): Promise<CourseExtended> {
-  const response = await apiClient.delete<{ cours: any }>(`/admin/cours/${id}/image-couverture`)
   return mapCourse(response.data.cours)
 }
 
@@ -265,43 +236,8 @@ async function updateLesson(id: number, data: Partial<LessonPayload>): Promise<L
   const response = await apiClient.put<{ lecon: any }>(`/admin/lecons/${id}`, {
     ...(data.titreLecon !== undefined ? { titreLecon: data.titreLecon } : {}),
     ...(data.contenuLecon !== undefined ? { contenuLecon: data.contenuLecon || null } : {}),
-    ...((data as any).ordreLecon !== undefined ? { ordreLecon: (data as any).ordreLecon } : {}),
   })
   return mapLesson(response.data.lecon)
-}
-
-async function reorderLessons(chapterId: number, orderedIds: number[]): Promise<void> {
-  const lessons = await getLessons(chapterId)
-  const currentIds = lessons.map((lesson) => lesson.idLecon)
-  if (orderedIds.length !== currentIds.length || new Set(orderedIds).size !== currentIds.length ||
-      currentIds.some((id) => !orderedIds.includes(id))) {
-    throw new CourseApiError('La liste des leçons à réordonner est invalide.')
-  }
-  const maxOrder = lessons.reduce((max, lesson) => Math.max(max, lesson.ordreLecon), 0)
-  // Phase 1 : ordres temporaires élevés (évite la contrainte d'unicité), phase 2 : ordres finaux 1..n.
-  for (let index = 0; index < orderedIds.length; index += 1) {
-    await updateLesson(orderedIds[index], { ordreLecon: maxOrder + 1000 + index + 1 } as Partial<LessonPayload>)
-  }
-  for (let index = 0; index < orderedIds.length; index += 1) {
-    await updateLesson(orderedIds[index], { ordreLecon: index + 1 } as Partial<LessonPayload>)
-  }
-}
-
-async function createObjectif(chapterId: number, data: { libelle: string; descriptionObjectifPedagogique?: string | null }): Promise<any> {
-  const response = await apiClient.post(`/admin/chapitres/${chapterId}/objectifs`, {
-    libelle: data.libelle,
-    descriptionObjectifPedagogique: data.descriptionObjectifPedagogique || null,
-  })
-  return (response.data as any).objectif ?? response.data
-}
-
-async function updateObjectif(id: number, data: { libelle?: string; descriptionObjectifPedagogique?: string | null }): Promise<any> {
-  const response = await apiClient.put(`/admin/objectifs/${id}`, data)
-  return (response.data as any).objectif ?? response.data
-}
-
-async function deleteObjectif(id: number): Promise<void> {
-  await apiClient.delete(`/admin/objectifs/${id}`)
 }
 
 async function deleteLesson(id: number): Promise<void> {
@@ -324,26 +260,11 @@ async function uploadResource(lessonId: number, data: {
   formData.append('typeRessource', data.typeRessource)
   if (data.descriptionRessource) formData.append('descriptionRessource', data.descriptionRessource)
   formData.append('fichier', data.fichier)
-  // apiClient a Content-Type: application/json par défaut : il faut basculer en
-  // multipart explicite, sinon PHP ne reçoit aucun fichier ($_FILES vide).
   const response = await apiClient.post<{ ressource: any }>(
     `/admin/lecons/${lessonId}/ressources`,
     formData,
     { headers: { 'Content-Type': 'multipart/form-data' } }
   )
-  return mapResource(response.data.ressource)
-}
-
-async function createExternalVideoResource(
-  lessonId: number,
-  data: { titreRessource: string; descriptionRessource?: string; urlExterne: string }
-): Promise<ResourceExtended> {
-  const response = await apiClient.post<{ ressource: any }>(`/admin/lecons/${lessonId}/ressources`, {
-    titreRessource: data.titreRessource,
-    typeRessource: 'VIDEO',
-    descriptionRessource: data.descriptionRessource || null,
-    urlExterne: data.urlExterne,
-  })
   return mapResource(response.data.ressource)
 }
 
@@ -374,8 +295,6 @@ export const courseApi = {
   getCourse,
   createCourse,
   updateCourse,
-  uploadCourseCover,
-  deleteCourseCover,
   publishCourse,
   archiveCourse,
   getChapters,
@@ -387,13 +306,8 @@ export const courseApi = {
   createLesson,
   updateLesson,
   deleteLesson,
-  reorderLessons,
-  createObjectif,
-  updateObjectif,
-  deleteObjectif,
   getResourcesForLesson,
   uploadResource,
-  createExternalVideoResource,
   listResources,
   deleteResource,
   async downloadResource(id: number): Promise<Blob> {

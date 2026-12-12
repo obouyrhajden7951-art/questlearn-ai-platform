@@ -5,11 +5,8 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCoursRequest;
 use App\Http\Requests\Admin\UpdateCoursRequest;
-use App\Http\Requests\Admin\UpdateImageCouvertureRequest;
 use App\Http\Resources\Admin\CoursDetailResource;
 use App\Http\Resources\Admin\CoursResource;
-use App\Models\Cours;
-use App\Services\CoursImageCouvertureService;
 use App\Services\CoursService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +15,6 @@ class CoursController extends Controller
 {
     public function __construct(
         private readonly CoursService $coursService,
-        private readonly CoursImageCouvertureService $imageCouvertureService,
     ) {
     }
 
@@ -79,38 +75,6 @@ class CoursController extends Controller
         return response()->json([
             'message' => 'Cours mis à jour avec succès',
             'cours' => new CoursResource($cours),
-        ], 200);
-    }
-
-    /**
-     * Add or replace the course cover image (private disk).
-     *
-     * POST /api/admin/cours/{id}/image-couverture (multipart, champ image)
-     */
-    public function updateImageCouverture(UpdateImageCouvertureRequest $request, int $id): JsonResponse
-    {
-        $cours = Cours::findOrFail($id);
-        $cours = $this->imageCouvertureService->remplacer($cours, $request->file('image'));
-
-        return response()->json([
-            'message' => 'Image de couverture enregistrée avec succès',
-            'cours' => new CoursResource($cours->loadCount('chapitres')),
-        ], 200);
-    }
-
-    /**
-     * Remove the course cover image and its private file.
-     *
-     * DELETE /api/admin/cours/{id}/image-couverture
-     */
-    public function destroyImageCouverture(int $id): JsonResponse
-    {
-        $cours = Cours::findOrFail($id);
-        $cours = $this->imageCouvertureService->supprimer($cours);
-
-        return response()->json([
-            'message' => 'Image de couverture supprimée avec succès',
-            'cours' => new CoursResource($cours->loadCount('chapitres')),
         ], 200);
     }
 

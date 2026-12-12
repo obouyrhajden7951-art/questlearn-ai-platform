@@ -3,20 +3,6 @@
 Phase 2/3 de la mission publication. **Aucune correction appliquée tant que l'audit n'est pas validé.**
 Chaque item : correction proposée → test de vérification. Base de test isolée uniquement pendant les tests.
 
-> **Mise à jour 2026-12-11** : fait depuis l'audit initial — messages d'erreur d'upload explicites
-> (erreurs PHP `upload_max_filesize` traduites dans `Store/UpdateRessourceRequest`, affichées dans le
-> formulaire), upload PDF réel validé E2E. **Toujours ouvert** : S1 CORS, S2 pdfparser (advisory revérifié
-> présent le 2026-12-11), S3 throttles IA/upload, S4 en-têtes, S5 trustProxies, S6 expiration/purge des tokens,
-> S7 récupération de mot de passe (décision en attente), S8 durcissement AUTRE.
-> **Alignement des limites d'upload (nouveau, lié à S3/S8)** : plafond effectif = min(PHP ini, Laravel 20 Mo,
-> serveur web, Cloudflare). Valeurs mesurées : PHP CLI autonome 2 Mo/8 Mo (dev actuel, incohérent avec les
-> 20 Mo annoncés — traité par message explicite, pas par augmentation silencieuse) ; PHP XAMPP 40 Mo/40 Mo
-> (cohérent, le plafond Laravel s'applique). En production : fixer `upload_max_filesize=20M`,
-> `post_max_size=21M` (≥ plafond Laravel + marge multipart), `client_max_body_size ≥ 21m` (nginx) ou
-> `LimitRequestBody` (Apache), et vérifier la limite du plan Cloudflare retenu (plan gratuit documenté à
-> 100 Mo — supérieure au plafond Laravel, donc non bloquante). Ne pas relever au-delà de 20 Mo sans analyse
-> de charge/malveillance (les uploads alimentent l'extraction RAG).
-
 ## Gates de publication (bloquantes, pas des vulnérabilités en dev)
 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domaine réel>` (à fournir par le propriétaire).

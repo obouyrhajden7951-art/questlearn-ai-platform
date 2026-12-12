@@ -25,11 +25,6 @@ class ChatbotService
      */
     public function startConversation(Utilisateur $etudiant, ?int $idChapitre): ConversationIA
     {
-        // Cohérence conversation_ia (trigger BD) : CHATBOT_COURS exige un chapitre.
-        if (! $idChapitre) {
-            throw new UnprocessableEntityHttpException("Un chapitre est requis pour démarrer le tuteur de cours. Sélectionnez un chapitre puis réessayez.");
-        }
-
         if ($idChapitre) {
             $chapitre = Chapitre::find($idChapitre);
             if (!$chapitre) {
@@ -53,57 +48,6 @@ class ChatbotService
      */
     public function sendMessage(Utilisateur $etudiant, int $idConversation, string $question): array
     {
-        $conversation = $this->resolveOpenConversation($etudiant, $idConversation);
-        $history = $this->buildHistory($conversation);
-
-        // FastAPI is called before writes so a timeout or rejected source cannot leave a false answer in history.
-        $ragResult = $this->ragChatService->answer($etudiant, $conversation, $question, $history);
-
-        return $this->persistExchange($etudiant, $conversation, $question, $ragResult);
-    }
-
-    /**
-     * Pré-contrôles du streaming (avant tout envoi d'événement SSE) :
-     * conversation ouverte + accès cours vérifiés, historique construit.
-     *
-     * @return array{conversation: ConversationIA, history: list<array{role: string, content: string}>}
-     */
-    public function prepareStream(Utilisateur $etudiant, int $idConversation): array
-    {
-        $conversation = $this->resolveOpenConversation($etudiant, $idConversation);
-        $this->ragChatService->assertCanAnswer($etudiant, $conversation);
-
-        return [
-            'conversation' => $conversation,
-            'history' => $this->buildHistory($conversation),
-        ];
-    }
-
-    /**
-     * Exécute le streaming : les tokens sont relayés via $onEvent au fil de la génération,
-     * la persistance n'intervient qu'en cas de succès complet (aucun doublon ni fausse réponse).
-     *
-     * @param  callable(string, array): void  $onEvent
-     */
-    public function executeStream(array $prepared, Utilisateur $etudiant, string $question, callable $onEvent): array
-    {
-        $ragResult = $this->ragChatService->answerStream(
-            $etudiant,
-            $prepared['conversation'],
-            $question,
-            $prepared['history'],
-            $onEvent
-        );
-
-        $result = $this->persistExchange($etudiant, $prepared['conversation'], $question, $ragResult);
-        $result['metrics'] = $ragResult['metrics'] ?? [];
-        $onEvent('done', $result);
-
-        return $result;
-    }
-
-    private function resolveOpenConversation(Utilisateur $etudiant, int $idConversation): ConversationIA
-    {
         $conversation = ConversationIA::where('idConversation', $idConversation)
             ->where('idUtilisateur', $etudiant->idUtilisateur)
             ->where('typeConversation', ConversationIA::TYPE_CHATBOT_COURS)
@@ -117,12 +61,7 @@ class ChatbotService
             throw new UnprocessableEntityHttpException("Cette conversation est clôturée.");
         }
 
-        return $conversation;
-    }
-
-    private function buildHistory(ConversationIA $conversation): array
-    {
-        return MessageIA::query()
+        $history = MessageIA::query()
             ->where('idConversation', $conversation->idConversation)
             ->orderByDesc('idMessage')
             ->limit(10)
@@ -134,10 +73,10 @@ class ChatbotService
             ])
             ->values()
             ->all();
-    }
 
-    private function persistExchange(Utilisateur $etudiant, ConversationIA $conversation, string $question, array $ragResult): array
-    {
+        // FastAPI is called before writes so a timeout or rejected source cannot leave a false answer in history.
+        $ragResult = $this->ragChatService->answer($etudiant, $conversation, $question, $history);
+
         $latestConversation = ConversationIA::query()
             ->where('idConversation', $conversation->idConversation)
             ->where('idUtilisateur', $etudiant->idUtilisateur)

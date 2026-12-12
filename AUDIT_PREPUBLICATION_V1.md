@@ -6,16 +6,6 @@ scan du bundle construit. La base principale `questlearn_ai` n'a reçu **aucune 
 
 État de référence confirmé : suite PHPUnit 548/548, build frontend OK, parcours étudiant V1 validé en E2E isolé.
 
-> **Mise à jour 2026-12-11** (voir `RAPPORT_PREPUBLICATION_V1_MAJ.md`) : suite portée à **549/549**
-> (+1 test filtre groupe) ; upload PDF réel vérifié en E2E isolé et erreurs d'upload
-> rendues explicites (message PHP `upload_max_filesize` dans le formulaire) ; création de
-> chapitre et de groupe vérifiées en UI ; vues admin étudiants/groupes branchées sur l'API réelle.
-> **Constats initiaux toujours ouverts** : CORS wildcard (F-B1), advisory pdfparser (F-B2, revérifié présent),
-> token localStorage (F-F1), throttles IA/upload (F-B3), hygiène Git/logs (F-G1, dépôt toujours sans commit),
-> pas de reset de mot de passe (F-B4), pas d'en-têtes de sécurité (F-B5), pas de trustProxies (F-B6).
-> Limite effective d'upload mesurée : PHP CLI autonome 2 Mo < Laravel 20 Mo (incohérence locale gérée par
-> message explicite) ; PHP XAMPP 40 Mo ⇒ plafond Laravel 20 Mo atteint (cohérent).
-
 ## Synthèse des sévérités
 
 | Sévérité | Nombre | Détail |

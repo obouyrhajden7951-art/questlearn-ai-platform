@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/Badge'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { RoomIllustration } from '@/components/learning/RoomIllustration'
-import { CourseCoverImage } from '@/components/learning/CourseCoverImage'
 import { StudentLoadingScreen } from '@/components/characters/StudentLoadingScreen'
 import { BookOpen, Clock, ArrowRight, Compass, Layers } from 'lucide-react'
 import { studentLearningService } from '../services/StudentLearningService'
@@ -177,13 +176,7 @@ export const StudentCoursesCatalogPage: React.FC = () => {
               className="p-5 rounded-3xl ql-card hover:border-[#22D3EE]/45 transition-all cursor-pointer flex flex-col justify-between gap-4 group"
             >
               <div className="space-y-3.5">
-                <CourseCoverImage
-                  courseId={cours.idCours}
-                  hasCover={Boolean(cours.couvertureUrl)}
-                  alt={`Couverture du cours ${cours.titre}`}
-                  className="h-32 w-full rounded-2xl object-cover"
-                  fallback={<RoomIllustration title={cours.titre} className="h-32" />}
-                />
+                <RoomIllustration title={cours.titre} className="h-32" />
 
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-[#22D3EE] uppercase tracking-wider truncate">

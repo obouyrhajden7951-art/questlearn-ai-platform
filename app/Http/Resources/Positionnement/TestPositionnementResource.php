@@ -16,7 +16,6 @@ class TestPositionnementResource extends JsonResource
             'titreTestPositionnement' => $this->titreTestPositionnement,
             'descriptionTestPositionnement' => $this->descriptionTestPositionnement,
             'dureeMinutes' => (int) $this->dureeMinutes,
-            'statutTestPositionnement' => $this->statutTestPositionnement ?? \App\Models\TestPositionnement::STATUT_PUBLIE,
             'dateCreationTestPositionnement' => $this->dateCreationTestPositionnement?->toIso8601String(),
             'baremeTotal' => (float) $this->baremeTotal(),
             'nombreQuestions' => $this->whenLoaded('questions', fn () => $this->questions->count()),

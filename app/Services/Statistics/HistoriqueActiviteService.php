@@ -151,20 +151,6 @@ class HistoriqueActiviteService
     /**
      * Passage du test de positionnement initial.
      */
-    /**
-     * Validation admin d'un diagnostic de positionnement (score jamais modifié ici).
-     */
-    public function validationDiagnostic(int $idAdministrateur, int $idEtudiant, int $idTest, string $statut): void
-    {
-        $this->enregistrer(
-            HistoriqueActivite::TYPE_VALIDATION_DIAGNOSTIC,
-            "Diagnostic du test #{$idTest} marqué {$statut}",
-            idEtudiant: $idEtudiant,
-            idAdministrateur: $idAdministrateur,
-            donnees: ['idTest' => $idTest, 'statutValidation' => $statut]
-        );
-    }
-
     public function testPositionnement(int $idEtudiant, int $idTest, string $niveauEstime, float $score): void
     {
         $this->enregistrer(

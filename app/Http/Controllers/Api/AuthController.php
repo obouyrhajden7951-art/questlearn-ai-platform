@@ -11,7 +11,6 @@ use App\Services\Statistics\HistoriqueActiviteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Password;
 use Throwable;
 
 class AuthController extends Controller
@@ -66,66 +65,6 @@ class AuthController extends Controller
             'token' => $token,
             'user' => new UtilisateurResource($user),
         ], 200);
-    }
-
-    /**
-     * Demande de réinitialisation de mot de passe.
-     * Réponse générique identique que le compte existe ou non (anti-énumération).
-     *
-     * POST /api/auth/forgot-password
-     */
-    public function forgotPassword(Request $request): JsonResponse
-    {
-        $request->validate(['email' => ['required', 'email', 'max:150']]);
-
-        try {
-            Password::sendResetLink($request->only('email'));
-        } catch (Throwable $e) {
-            Log::warning('Envoi du lien de réinitialisation échoué', ['message' => $e->getMessage()]);
-        }
-
-        return response()->json([
-            'message' => 'Si un compte existe pour cet e-mail, un lien de réinitialisation vient d’être envoyé.',
-        ], 200);
-    }
-
-    /**
-     * Réinitialisation effective : nouveau mot de passe + révocation de TOUS les tokens.
-     *
-     * POST /api/auth/reset-password
-     */
-    public function resetPassword(Request $request): JsonResponse
-    {
-        $request->validate([
-            'token' => ['required', 'string'],
-            'email' => ['required', 'email', 'max:150'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
-        $status = Password::reset(
-            [
-                'email' => $request->input('email'),
-                'token' => $request->input('token'),
-                'password' => $request->input('password'),
-                'password_confirmation' => $request->input('password_confirmation'),
-            ],
-            function ($user, string $password) {
-                // La table utilisateur n'a pas de colonne remember_token : ne pas la toucher.
-                $user->forceFill(['motDePasse' => $password])->save();
-
-                // Toute session existante est révoquée après un reset.
-                $user->tokens()->delete();
-            }
-        );
-
-        if ($status === Password::PASSWORD_RESET) {
-            return response()->json(['message' => 'Mot de passe réinitialisé avec succès. Vous pouvez vous connecter.'], 200);
-        }
-
-        return response()->json([
-            'message' => 'Le lien de réinitialisation est invalide ou expiré. Demandez un nouveau lien.',
-            'statut' => $status,
-        ], 422);
     }
 
     /**

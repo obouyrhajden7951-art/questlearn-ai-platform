@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureRole;
-use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,18 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands()
     ->withMiddleware(function (Middleware $middleware): void {
-        // Proxies de confiance UNIQUEMENT si explicitement configurés (ex. plages Cloudflare en production).
-        // Par défaut : aucun proxy de confiance (pas de '*', les en-têtes X-Forwarded-* sont ignorés).
-        $trustedProxies = array_values(array_filter(array_map(
-            'trim',
-            explode(',', (string) env('TRUSTED_PROXIES', ''))
-        )));
-        if ($trustedProxies !== []) {
-            $middleware->trustProxies(at: $trustedProxies);
-        }
-
-        $middleware->append(SecurityHeaders::class);
-
         $middleware->alias([
             'role' => EnsureRole::class,
             'active' => EnsureAccountIsActive::class,

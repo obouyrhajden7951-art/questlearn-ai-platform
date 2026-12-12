@@ -7,8 +7,6 @@ use App\Http\Requests\Admin\StoreQuestionTestRequest;
 use App\Http\Requests\Admin\StoreTestPositionnementRequest;
 use App\Http\Requests\Admin\UpdateQuestionTestRequest;
 use App\Http\Requests\Admin\UpdateTestPositionnementRequest;
-use App\Http\Requests\Admin\ValiderDiagnosticRequest;
-use App\Services\Statistics\HistoriqueActiviteService;
 use App\Http\Resources\Positionnement\QuestionTestResource;
 use App\Http\Resources\Positionnement\ResultatPositionnementResource;
 use App\Http\Resources\Positionnement\TestPositionnementResource;
@@ -249,63 +247,6 @@ class AdminPositionnementController extends Controller
 
         return response()->json([
             'data' => new ResultatPositionnementResource($resultat),
-        ], 200, [], JSON_PRESERVE_ZERO_FRACTION);
-    }
-
-    /**
-     * Valider ou réviser le diagnostic d'un étudiant.
-     *
-     * Le score et le niveau estimé calculés par le système ne sont jamais
-     * modifiés : seuls le statut de validation, le commentaire admin, le
-     * validateur et la date sont écrits. Re-soumettre le même statut est refusé.
-     */
-    public function validerDiagnostic(ValiderDiagnosticRequest $request, int $id, int $studentId): JsonResponse
-    {
-        $test = TestPositionnement::find($id);
-
-        if (!$test) {
-            return response()->json(['message' => 'Test de positionnement introuvable.'], 404);
-        }
-
-        $resultat = ResultatPositionnement::where('idTest', $id)
-            ->where('idUtilisateur', $studentId)
-            ->first();
-
-        if (!$resultat) {
-            return response()->json(['message' => 'Résultat introuvable pour cet étudiant et ce test.'], 404);
-        }
-
-        $nouveauStatut = (string) $request->validated('statutValidation');
-        $actuelStatut = $resultat->statutValidation ?? ResultatPositionnement::STATUT_EN_ATTENTE;
-
-        if ($actuelStatut === $nouveauStatut) {
-            return response()->json([
-                'message' => 'Ce diagnostic a déjà le statut demandé.',
-            ], 422);
-        }
-
-        $resultat->statutValidation = $nouveauStatut;
-        if (array_key_exists('commentaireAdmin', $request->validated())) {
-            $resultat->commentaireAdmin = $request->validated('commentaireAdmin');
-        }
-        $resultat->idAdminValidateur = $request->user()->idUtilisateur;
-        $resultat->dateValidationDiagnostic = now();
-        $resultat->save();
-
-        app(HistoriqueActiviteService::class)->validationDiagnostic(
-            (int) $request->user()->idUtilisateur,
-            (int) $studentId,
-            (int) $id,
-            $nouveauStatut
-        );
-
-        return response()->json([
-            'message' => $nouveauStatut === ResultatPositionnement::STATUT_VALIDE
-                ? 'Diagnostic validé avec succès.'
-                : 'Diagnostic révisé avec succès.',
-            'data' => new ResultatPositionnementResource(
-                $resultat->fresh(['utilisateur', 'validateur', 'test'])
-            ),
         ], 200, [], JSON_PRESERVE_ZERO_FRACTION);
     }
 }

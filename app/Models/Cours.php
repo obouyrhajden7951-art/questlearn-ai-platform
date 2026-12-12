@@ -27,7 +27,6 @@ class Cours extends Model
         'titreCours',
         'descriptionCours',
         'statutCours',
-        'cheminImageCouverture',
     ];
 
     protected function casts(): array
@@ -40,11 +39,6 @@ class Cours extends Model
     public function isPublie(): bool
     {
         return $this->statutCours === self::STATUT_PUBLIE;
-    }
-
-    public function hasImageCouverture(): bool
-    {
-        return is_string($this->cheminImageCouverture) && $this->cheminImageCouverture !== '';
     }
 
     public function isBrouillon(): bool

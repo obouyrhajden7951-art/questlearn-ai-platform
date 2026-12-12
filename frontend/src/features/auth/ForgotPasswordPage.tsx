@@ -15,7 +15,6 @@ export const ForgotPasswordPage = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const {
     register,
@@ -27,13 +26,10 @@ export const ForgotPasswordPage = () => {
 
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     setIsLoading(true)
-    setSubmitError(null)
     try {
       await authService.requestPasswordReset(data.email)
       setSubmittedEmail(data.email)
       setIsSubmitted(true)
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Impossible d’envoyer l’e-mail de réinitialisation. Réessayez dans un instant.')
     } finally {
       setIsLoading(false)
     }
@@ -57,13 +53,13 @@ export const ForgotPasswordPage = () => {
         <CardContent className="p-0">
           {isSubmitted ? (
             <div className="space-y-4">
-              <Alert variant="info" title="Demande envoyée">
+              <Alert variant="info" title="Simulation de Récupération (Mode Démo)">
                 <p className="text-xs text-gray-600 dark:text-gray-300">
-                  Si un compte existe pour <strong>{submittedEmail}</strong>, un lien de réinitialisation vient d’être envoyé à cette adresse (validité limitée).
+                  La demande de réinitialisation pour <strong>{submittedEmail}</strong> a été simulée avec succès.
                 </p>
                 <p className="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1 italic">
                   <Info className="w-3.5 h-3.5 shrink-0" />
-                  Pensez à vérifier vos courriers indésirables. Le lien ne peut être utilisé qu’une seule fois.
+                  Note d'architecture : Aucun email réel n'a été émis (serveur SMTP non raccordé en Phase 3).
                 </p>
               </Alert>
 
@@ -85,12 +81,6 @@ export const ForgotPasswordPage = () => {
                 {...register('email')}
               />
 
-              {submitError && (
-                <Alert variant="error" title="Envoi impossible">
-                  <p className="text-xs">{submitError}</p>
-                </Alert>
-              )}
-
               <Button
                 type="submit"
                 variant="primary"
@@ -98,7 +88,7 @@ export const ForgotPasswordPage = () => {
                 size="lg"
                 isLoading={isLoading}
               >
-                Envoyer les instructions
+                Envoyer les instructions (Simulé)
               </Button>
 
               <div className="text-center pt-2">

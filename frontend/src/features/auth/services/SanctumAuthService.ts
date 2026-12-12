@@ -129,22 +129,10 @@ export class SanctumAuthService implements IAuthService {
     return { token, utilisateur: user }
   }
 
-  async requestPasswordReset(email: string): Promise<{ success: boolean; message: string }> {
-    try {
-      const response = await apiClient.post('/auth/forgot-password', { email })
-      return { success: true, message: response.data?.message ?? 'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.' }
-    } catch (err) {
-      throw extractApiError(err, 'Impossible d’envoyer l’e-mail de réinitialisation.')
-    }
-  }
-
-  async resetPassword(payload: { token: string; email: string; password: string; password_confirmation: string }): Promise<{ success: boolean; message: string }> {
-    try {
-      const response = await apiClient.post('/auth/reset-password', payload)
-      return { success: true, message: response.data?.message ?? 'Mot de passe réinitialisé avec succès.' }
-    } catch (err) {
-      throw extractApiError(err, 'Le lien de réinitialisation est invalide ou expiré.')
-    }
+  async requestPasswordReset(_email: string): Promise<{ success: boolean; message: string }> {
+    throw new Error(
+      'La réinitialisation du mot de passe doit être effectuée par votre administrateur académique.'
+    )
   }
 }
 

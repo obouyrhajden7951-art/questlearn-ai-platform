@@ -20,8 +20,8 @@ class GenerateMatchGame extends Command
         $salle = SalleJeu::with('chapitre.lecons')->find($this->argument('idSalle'));
         $texte = trim((string) $salle?->chapitre?->lecons->pluck('contenuLecon')->implode("\n"));
         $n = max(3, min(6, (int) $this->option('pairs')));
-        if ($texte === '' || Defi::where('idSalle', $salle->idSalle)->exists()) {
-            $this->error('Salle introuvable, sans leçons, ou possédant déjà un défi.');
+        if ($texte === '' || Defi::where('idSalle', $salle->idSalle)->where('typeDefi', Defi::TYPE_QCM)->exists()) {
+            $this->error('Salle introuvable, sans leçons, ou possédant déjà un défi QCM.');
             return self::FAILURE;
         }
 

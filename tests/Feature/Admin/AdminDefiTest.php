@@ -91,7 +91,7 @@ class AdminDefiTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_room_cannot_have_two_defis(): void
+    public function test_room_cannot_have_two_defis_of_same_type(): void
     {
         Defi::create([
             'idSalle' => $this->salle->idSalle,
@@ -107,7 +107,7 @@ class AdminDefiTest extends TestCase
             'idSalle' => $this->salle->idSalle,
             'titreDefi' => 'Deuxième Défi',
             'consigne' => 'Consigne 2',
-            'typeDefi' => 'DEBUG',
+            'typeDefi' => 'QCM',
             'contenuConfiguration' => ['key' => 'val'],
         ]);
 

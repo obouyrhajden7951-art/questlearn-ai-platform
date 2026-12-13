@@ -37,8 +37,8 @@ class AiDefiGeneratorService
             throw new UnprocessableEntityHttpException('La génération exige une salle rattachée à un chapitre.');
         }
 
-        if (Defi::where('idSalle', $salle->idSalle)->exists()) {
-            throw new DefiAlreadyExistsException('Cette salle possède déjà un défi.');
+        if (Defi::where('idSalle', $salle->idSalle)->where('typeDefi', Defi::TYPE_QCM)->exists()) {
+            throw new DefiAlreadyExistsException('Cette salle possède déjà un défi QCM.');
         }
 
         $lecons = $salle->chapitre->lecons;

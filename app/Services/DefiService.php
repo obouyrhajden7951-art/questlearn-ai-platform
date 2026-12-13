@@ -85,9 +85,9 @@ class DefiService
             throw new UnprocessableEntityHttpException("L'analyse IA spécifiée n'existe pas.");
         }
 
-        // Vérifier contrainte d'unicité uq_defi_salle
-        if (Defi::where('idSalle', $idSalle)->exists()) {
-            throw new DefiAlreadyExistsException("Cette salle de jeu possède déjà un défi associé.");
+        // Vérifier contrainte d'unicité uq_defi_salle_type (un défi de chaque type par salle)
+        if (Defi::where('idSalle', $idSalle)->where('typeDefi', $data['typeDefi'])->exists()) {
+            throw new DefiAlreadyExistsException("Cette salle de jeu possède déjà un défi de type {$data['typeDefi']}.");
         }
 
         // Valider scoreMinimum (0 <= score <= 10)
@@ -181,15 +181,15 @@ class DefiService
             $configuration = $data['contenuConfiguration'] ?? $defi->contenuConfiguration;
             $defi->contenuConfiguration = $this->validateConfigurationSchema($typeDefi, $configuration);
 
-            if (isset($data['idSalle']) && (int) $data['idSalle'] !== (int) $defi->idSalle) {
-                $nouvelleSalle = SalleJeu::find((int) $data['idSalle']);
-                if (!$nouvelleSalle) {
+            $idSalle = (int) ($data['idSalle'] ?? $defi->idSalle);
+            if ($idSalle !== (int) $defi->idSalle || $typeDefi !== $defi->typeDefi) {
+                if (! SalleJeu::find($idSalle)) {
                     throw new NotFoundHttpException('La salle de jeu spécifiée n’existe pas.');
                 }
-                if (Defi::where('idSalle', (int) $data['idSalle'])->where('idDefi', '!=', $idDefi)->exists()) {
-                    throw new DefiAlreadyExistsException('Cette salle de jeu possède déjà un défi associé.');
+                if (Defi::where('idSalle', $idSalle)->where('typeDefi', $typeDefi)->where('idDefi', '!=', $idDefi)->exists()) {
+                    throw new DefiAlreadyExistsException("Cette salle de jeu possède déjà un défi de type {$typeDefi}.");
                 }
-                $defi->idSalle = (int) $data['idSalle'];
+                $defi->idSalle = $idSalle;
             }
 
             if (isset($data['scoreMinimum'])) {

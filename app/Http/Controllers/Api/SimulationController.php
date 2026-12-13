@@ -58,6 +58,21 @@ class SimulationController extends Controller
     }
 
     // ---- Étudiant ----
+    public function indexForStudent(Request $request, EtudiantGroupeAccesService $acces): JsonResponse
+    {
+        $idCours = $acces->getGroupeActifCoherent($request->user())?->idCours;
+        if (! $idCours) {
+            return response()->json(['data' => []]);
+        }
+
+        $query = Simulation::where('status', 'PUBLISHED')->where('idCours', $idCours);
+        if ($request->filled('idChapitre')) {
+            $query->where('idChapitre', (int) $request->query('idChapitre'));
+        }
+
+        return response()->json(['data' => $query->orderBy('id')->get(['id', 'idChapitre', 'titre', 'description', 'template_id'])]);
+    }
+
     public function showForStudent(Request $request, int $id, EtudiantGroupeAccesService $acces): JsonResponse
     {
         $s = $this->published($request, $id, $acces);

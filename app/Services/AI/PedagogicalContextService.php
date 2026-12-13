@@ -71,13 +71,13 @@ class PedagogicalContextService
 
         // Contexte de la salle et du défi actuel
         if ($idSalle) {
-            $salle = SalleJeu::with(['chapitre.cours', 'defi.questions'])->find($idSalle);
+            $salle = SalleJeu::with(['chapitre.cours', 'defis'])->find($idSalle);
             if ($salle) {
                 $prompt .= "--- MISSION ACTUELLE DU JOUEUR ---\n";
                 $prompt .= "Salle : {$salle->nomSalle} (Niveau {$salle->ordreSalleJeu})\n";
-                if ($salle->defi) {
-                    $prompt .= "Défi : {$salle->defi->titreDefi}\n";
-                    $prompt .= "Consigne de mission : {$salle->defi->consigne}\n";
+                foreach ($salle->defis->where('statutValidation', 'VALIDE') as $defi) {
+                    $prompt .= "Défi : {$defi->titreDefi}\n";
+                    $prompt .= "Consigne de mission : {$defi->consigne}\n";
                 }
                 $prompt .= "-----------------------------------\n";
             }

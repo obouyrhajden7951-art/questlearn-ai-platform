@@ -86,6 +86,7 @@ class EtudiantJeuService
                 'descriptionParcours' => $parcours->descriptionParcours,
                 'statutParcours' => $parcours->statutParcours,
                 'idCours' => $parcours->idCours,
+                'titreCours' => $parcours->cours?->titreCours,
             ],
             'etapes' => $sallesAvecProgression,
         ];

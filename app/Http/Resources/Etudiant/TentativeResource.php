@@ -19,6 +19,7 @@ class TentativeResource extends JsonResource
             'nbEssais' => (int) $this->nbEssais,
             'scoreTentative' => $this->when($this->isTerminee(), (float) $this->scoreTentative),
             'statutTentative' => $this->statutTentative,
+            'etoilesObtenues' => $this->when($this->isTerminee(), fn () => \App\Models\Tentative::etoilesPourScore((float) $this->scoreTentative)),
             'defi' => $this->whenLoaded('defi', function () {
                 return [
                     'idDefi' => $this->defi->idDefi,

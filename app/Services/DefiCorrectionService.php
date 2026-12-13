@@ -65,7 +65,9 @@ class DefiCorrectionService
 
         // Les points issus du barème RG sont entiers : la somme est exacte.
         $pointsTotal = $reponses->sum(fn (ReponseEtudiant $reponse): int => (int) $reponse->pointsObtenus);
-        $scoreSur10 = round($pointsTotal / $nbEssais, 2, PHP_ROUND_HALF_UP);
+        // Une question sans réponse compte zéro.
+        $sansReponse = max(0, $defi->questions()->count() - $reponses->unique('idQuestion')->count());
+        $scoreSur10 = round($pointsTotal / ($nbEssais + $sansReponse), 2, PHP_ROUND_HALF_UP);
 
         return [
             'pointsTotal' => (float) $pointsTotal,

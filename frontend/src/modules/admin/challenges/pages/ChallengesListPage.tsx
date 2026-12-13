@@ -12,8 +12,10 @@ import {
   Clock,
   Users,
   Trophy,
+  Sparkles,
 } from 'lucide-react'
 import { challengeService } from '../services/ChallengeService'
+import { roomService, type GameRoom } from '@/modules/admin/rooms/services/RoomService'
 import { computeChallengeStats } from '../utils/challengeRules'
 import { ChallengeStatsCards } from '../components/ChallengeStatsCards'
 import { DifficultyBadge, StatusBadge, TypeBadge } from '../components/ChallengeStatusBadge'
@@ -39,12 +41,73 @@ export const ChallengesListPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'difficulty'>('date_desc')
 
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  // Génération IA d'un brouillon de défi
+  const [showGenerator, setShowGenerator] = useState(false)
+  const [rooms, setRooms] = useState<GameRoom[]>([])
+  const [genRoomId, setGenRoomId] = useState('')
+  const [genCount, setGenCount] = useState(3)
+  const [genDifficulty, setGenDifficulty] = useState<'FACILE' | 'MOYENNE' | 'DIFFICILE'>('MOYENNE')
+  const [genLoading, setGenLoading] = useState(false)
+  const [genError, setGenError] = useState<string | null>(null)
+  const [genSuccess, setGenSuccess] = useState<string | null>(null)
+
   const loadChallenges = async () => {
     setLoading(true)
-    const result = await challengeService.getAll()
-    setChallenges(result.data)
-    setDataSource(result.source)
-    setLoading(false)
+    setLoadError(null)
+    try {
+      const result = await challengeService.getAll()
+      setChallenges(result.data)
+      setDataSource(result.source)
+    } catch (error) {
+      setChallenges([])
+      setLoadError(error instanceof Error ? error.message : 'Impossible de charger les défis.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const openGenerator = async () => {
+    setShowGenerator((v) => !v)
+    setGenError(null)
+    setGenSuccess(null)
+    if (rooms.length === 0) {
+      try {
+        const all = await roomService.getAll()
+        const taken = new Set(challenges.map((c) => c.idSalle))
+        setRooms(all.filter((r) => r.typeSalle === 'NIVEAU' && r.idChapitre && !taken.has(r.idSalle)))
+      } catch (error) {
+        setGenError(error instanceof Error ? error.message : 'Impossible de charger les salles.')
+      }
+    }
+  }
+
+  const handleGenerate = async () => {
+    if (!genRoomId) {
+      setGenError('Choisis une salle.')
+      return
+    }
+    setGenLoading(true)
+    setGenError(null)
+    setGenSuccess(null)
+    try {
+      const created = await challengeService.generate({
+        idSalle: Number(genRoomId),
+        nombreQuestions: genCount,
+        difficulte: genDifficulty,
+      })
+      setGenSuccess(
+        `Brouillon généré${created ? ` : « ${created.titreDefi} »` : ''}. Il est en attente de validation.`
+      )
+      setRooms((prev) => prev.filter((r) => String(r.idSalle) !== genRoomId))
+      setGenRoomId('')
+      await loadChallenges()
+    } catch (error) {
+      setGenError(error instanceof Error ? error.message : 'La génération a échoué.')
+    } finally {
+      setGenLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -120,6 +183,14 @@ export const ChallengesListPage: React.FC = () => {
             Validations Groupe
           </Button>
           <Button
+            variant="outline"
+            size="sm"
+            onClick={openGenerator}
+            leftIcon={<Sparkles className="w-4 h-4" />}
+          >
+            Générer avec l'IA
+          </Button>
+          <Button
             variant="primary"
             size="sm"
             onClick={() => navigate('/admin/challenges/new')}
@@ -129,6 +200,62 @@ export const ChallengesListPage: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {loadError && (
+        <div role="alert" className="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-600 dark:text-red-400">
+          {loadError}
+        </div>
+      )}
+
+      {showGenerator && (
+        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 space-y-3">
+          <p className="text-sm font-bold text-[#0F172A] dark:text-white">Générer un défi QCM avec l'IA</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Seules les salles de type NIVEAU rattachées à un chapitre contenant du texte et sans défi sont proposées.
+            Le défi généré est un brouillon à valider.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select
+              value={genRoomId}
+              onChange={(e) => setGenRoomId(e.target.value)}
+              className="sm:col-span-2 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              aria-label="Salle"
+            >
+              <option value="">— Choisir une salle —</option>
+              {rooms.map((r) => (
+                <option key={r.idSalle} value={r.idSalle}>{r.nomSalle}</option>
+              ))}
+            </select>
+            <select
+              value={genCount}
+              onChange={(e) => setGenCount(Number(e.target.value))}
+              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              aria-label="Nombre de questions"
+            >
+              {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                <option key={n} value={n}>{n} question{n > 1 ? 's' : ''}</option>
+              ))}
+            </select>
+            <select
+              value={genDifficulty}
+              onChange={(e) => setGenDifficulty(e.target.value as 'FACILE' | 'MOYENNE' | 'DIFFICILE')}
+              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              aria-label="Difficulté"
+            >
+              <option value="FACILE">Facile</option>
+              <option value="MOYENNE">Moyenne</option>
+              <option value="DIFFICILE">Difficile</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="primary" size="sm" onClick={handleGenerate} disabled={genLoading}>
+              {genLoading ? 'Génération en cours…' : 'Générer'}
+            </Button>
+            {genError && <span role="alert" className="text-xs text-red-600 dark:text-red-400">{genError}</span>}
+            {genSuccess && <span role="status" className="text-xs text-emerald-600 dark:text-emerald-400">{genSuccess}</span>}
+          </div>
+        </div>
+      )}
 
       {/* KPIs */}
       <ChallengeStatsCards stats={stats} />

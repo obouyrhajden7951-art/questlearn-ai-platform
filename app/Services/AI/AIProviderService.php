@@ -19,7 +19,7 @@ class AIProviderService implements AIServiceInterface
     {
         $this->provider = config('services.ai.provider', env('AI_PROVIDER'));
         $this->apiKey = config('services.ai.api_key', env('AI_API_KEY'));
-        $this->model = config('services.ai.model', env('AI_MODEL', 'gemini-1.5-flash'));
+        $this->model = config('services.ai.model', env('AI_MODEL', 'gemini-3.5-flash'));
         $this->baseUrl = config('services.ai.base_url', env('AI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'));
         $this->timeout = (int) config('services.ai.timeout', env('AI_TIMEOUT', 30));
     }
@@ -275,7 +275,7 @@ class AIProviderService implements AIServiceInterface
         );
     }
 
-    public function generateResponse(string $systemPrompt, array $messages): string
+    public function generateResponse(string $systemPrompt, array $messages, array $options = []): string
     {
         if (!$this->isConfigured()) {
             throw new AIProviderException(
@@ -286,6 +286,8 @@ class AIProviderService implements AIServiceInterface
         if (! in_array($this->provider, ['openai', 'gemini'], true)) {
             throw new AIProviderException('Le fournisseur IA configuré n’est pas pris en charge.');
         }
+
+        $wantsJson = ($options['json'] ?? false) === true;
 
         try {
             // Support générique OpenAI / Gemini HTTP
@@ -302,11 +304,12 @@ class AIProviderService implements AIServiceInterface
 
                 $response = Http::timeout($this->timeout)
                     ->withToken($this->apiKey)
-                    ->post(rtrim($this->baseUrl, '/') . '/chat/completions', [
+                    ->post(rtrim($this->baseUrl, '/') . '/chat/completions', array_filter([
                         'model' => $this->model,
                         'messages' => $payloadMessages,
                         'temperature' => 0.7,
-                    ]);
+                        'response_format' => $wantsJson ? ['type' => 'json_object'] : null,
+                    ], static fn ($value) => $value !== null));
 
                 if ($response->failed()) {
                     Log::warning('Échec de la requête au fournisseur OpenAI.', ['status' => $response->status()]);
@@ -339,9 +342,11 @@ class AIProviderService implements AIServiceInterface
                         'parts' => [['text' => $systemPrompt]],
                     ],
                     'contents' => $contents,
-                    'generationConfig' => [
+                    'generationConfig' => array_filter([
                         'temperature' => 0.7,
-                    ],
+                        // JSON pur (sans balises Markdown), uniquement quand l'appelant l'exige.
+                        'responseMimeType' => $wantsJson ? 'application/json' : null,
+                    ], static fn ($value) => $value !== null),
                 ]);
 
             if ($response->failed()) {

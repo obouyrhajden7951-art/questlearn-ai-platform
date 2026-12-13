@@ -20,7 +20,7 @@ class GeminiAnalysisAdapter implements AIProviderInterface
         int $timeout = 30
     ) {
         $this->apiKey = $apiKey ?? config('services.ai.api_key', env('AI_API_KEY'));
-        $this->model = $model ?? config('services.ai.model', env('AI_MODEL', 'gemini-1.5-flash'));
+        $this->model = $model ?? config('services.ai.model', env('AI_MODEL', 'gemini-3.5-flash'));
         $this->baseUrl = $baseUrl ?? config('services.ai.base_url', env('AI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'));
         $this->timeout = $timeout;
     }

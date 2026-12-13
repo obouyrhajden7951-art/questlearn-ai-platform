@@ -5,6 +5,8 @@
  * 2) Validation des livrables de challenges de groupe (Simulée en l'absence d'endpoint backend dédié)
  */
 
+import { adminFetch } from '@/services/adminFetch'
+import { storageService } from '@/services/storage.service'
 import type {
   GroupChallengeSubmission,
   GroupValidationStatus,
@@ -13,7 +15,7 @@ import { mockChallengeService } from './MockChallengeService'
 
 class ChallengeValidationService {
   private getHeaders(): HeadersInit {
-    const token = localStorage.getItem('questlearn_token') || localStorage.getItem('token') || ''
+    const token = storageService.getToken() || ''
     return {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -35,7 +37,7 @@ class ChallengeValidationService {
         : `/api/admin/defis/${idDefi}/refuser`
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await adminFetch(endpoint, {
         method: 'POST',
         headers: this.getHeaders(),
       })

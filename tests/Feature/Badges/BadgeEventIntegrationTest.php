@@ -247,9 +247,9 @@ class BadgeEventIntegrationTest extends TestCase
         $this->soumettre($this->defiInitial, consulterIndice: true);
         $soldeApres = app(\App\Services\StarService::class)->getSolde($this->etudiant);
 
-        $this->assertSame($soldeAvant, $soldeApres);
+        $this->assertSame($soldeAvant + 5, $soldeApres);
         $this->assertDatabaseCount('utilisation_indice', 1);
-        $this->assertDatabaseCount('transaction_etoile', 1);
+        $this->assertDatabaseCount('transaction_etoile', 2);
         $this->assertDatabaseHas('obtention_badge', ['idBadge' => $this->badgeId('PREMIER_DEFI')]);
         $this->assertDatabaseMissing('obtention_badge', ['idBadge' => $this->badgeId('SANS_INDICE')]);
     }

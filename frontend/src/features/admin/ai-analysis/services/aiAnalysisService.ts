@@ -1,3 +1,5 @@
+import { adminFetch } from '@/services/adminFetch'
+import { storageService } from '@/services/storage.service'
 import { mockAIAnalysisService } from './MockAIAnalysisService';
 import type {
     StudentPedagogicalOverview,
@@ -18,7 +20,7 @@ class AIAnalysisService {
     private baseUrl = '/api/admin/ai';
 
     private getAuthHeaders(): HeadersInit {
-        const token = localStorage.getItem('questlearn_token') || localStorage.getItem('token') || '';
+        const token = storageService.getToken() || '';
         return {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
@@ -28,7 +30,7 @@ class AIAnalysisService {
 
     async getStats(): Promise<AIStatsOverview> {
         try {
-            const res = await fetch(`${this.baseUrl}/stats`, {
+            const res = await adminFetch(`${this.baseUrl}/stats`, {
                 headers: this.getAuthHeaders()
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);
@@ -45,7 +47,7 @@ class AIAnalysisService {
             if (filters?.search) params.append('q', filters.search);
             if (filters?.status) params.append('status', filters.status);
 
-            const res = await fetch(`${this.baseUrl}/students?${params.toString()}`, {
+            const res = await adminFetch(`${this.baseUrl}/students?${params.toString()}`, {
                 headers: this.getAuthHeaders()
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);
@@ -58,7 +60,7 @@ class AIAnalysisService {
 
     async getStudentPreview(studentId: number): Promise<StudentPreviewResponse> {
         try {
-            const res = await fetch(`${this.baseUrl}/students/${studentId}/preview`, {
+            const res = await adminFetch(`${this.baseUrl}/students/${studentId}/preview`, {
                 headers: this.getAuthHeaders()
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);
@@ -75,7 +77,7 @@ class AIAnalysisService {
         }
 
         try {
-            const res = await fetch(`${this.baseUrl}/students/${studentId}/analyze`, {
+            const res = await adminFetch(`${this.baseUrl}/students/${studentId}/analyze`, {
                 method: 'POST',
                 headers: this.getAuthHeaders(),
                 body: JSON.stringify(options || {})
@@ -90,7 +92,7 @@ class AIAnalysisService {
 
     async getStudentHistory(studentId: number): Promise<AIAnalysisRecord[]> {
         try {
-            const res = await fetch(`${this.baseUrl}/students/${studentId}/history`, {
+            const res = await adminFetch(`${this.baseUrl}/students/${studentId}/history`, {
                 headers: this.getAuthHeaders()
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);
@@ -103,7 +105,7 @@ class AIAnalysisService {
 
     async getAnalysis(analysisId: number): Promise<AIAnalysisRecord | null> {
         try {
-            const res = await fetch(`${this.baseUrl}/analyses/${analysisId}`, {
+            const res = await adminFetch(`${this.baseUrl}/analyses/${analysisId}`, {
                 headers: this.getAuthHeaders()
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);

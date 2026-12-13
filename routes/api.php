@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\Etudiant\StudentExamController;
 use App\Http\Controllers\Api\Etudiant\StudentPositionnementController;
 use App\Http\Controllers\Api\Etudiant\TentativeController;
 use App\Http\Controllers\Api\UtilisateurController;
+use App\Http\Controllers\Api\SimulationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -75,6 +76,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 // 2. Espace Administrateur (Rôle ADMIN)
 // =========================================================================
 Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->group(function (): void {
+    Route::prefix('simulations')->group(function (): void {
+        Route::get('/chapitres', [SimulationController::class, 'chapitres']);
+        Route::post('/generate', [SimulationController::class, 'generate'])->middleware('throttle:5,1');
+        Route::get('/{simulation}', [SimulationController::class, 'show'])->whereNumber('simulation');
+        Route::post('/{simulation}/approve', [SimulationController::class, 'approve'])->whereNumber('simulation');
+        Route::post('/{simulation}/publish', [SimulationController::class, 'publish'])->whereNumber('simulation');
+    });
     // --- Phase 2: Gestion des étudiants ---
     Route::prefix('etudiants')->group(function (): void {
         Route::post('/', [EtudiantController::class, 'store']);
@@ -332,6 +340,11 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
 // 3. Espace Étudiant (Rôle ETUDIANT)
 // =========================================================================
 Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant')->group(function (): void {
+    Route::prefix('simulations')->group(function (): void {
+        Route::get('/{id}', [SimulationController::class, 'showForStudent'])->whereNumber('id');
+        Route::post('/{id}/attempts', [SimulationController::class, 'start'])->whereNumber('id');
+        Route::post('/attempts/{attempt}/complete', [SimulationController::class, 'complete'])->whereNumber('attempt');
+    });
     // Phase 2: Groupe & Profil
     Route::get('/mon-groupe', [EtudiantEspaceController::class, 'monGroupe']);
     Route::get('/profil', [EtudiantEspaceController::class, 'profil']);

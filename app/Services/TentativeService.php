@@ -207,6 +207,12 @@ class TentativeService
                     ->where('statutTentative', Tentative::STATUT_REUSSIE)
                     ->exists();
 
+            // Meilleure note déjà obtenue : seule la progression est créditée (max 5 par jeu).
+            $meilleuresEtoiles = Tentative::etoilesPourScore((float) Tentative::where('idUtilisateur', $etudiant->idUtilisateur)
+                ->where('idDefi', $tentative->idDefi)
+                ->where('statutTentative', Tentative::STATUT_REUSSIE)
+                ->max('scoreTentative'));
+
             $tentative->update([
                 'pointsTotal' => $scoreData['pointsTotal'],
                 'nbEssais' => $scoreData['nbEssais'],
@@ -259,6 +265,10 @@ class TentativeService
                         'idTentative' => $tentative->idTentative,
                         'idDefi' => $tentative->idDefi,
                     ]);
+                }
+                $gain = Tentative::etoilesPourScore($scoreData['scoreSur10']) - $meilleuresEtoiles;
+                if ($gain > 0) {
+                    $this->starService->crediterEtoiles($etudiant, $gain, 'Performance au défi ' . $tentative->idDefi, (int) $tentative->idTentative);
                 }
                 $this->progressionService->validerReussiteTentative($etudiant, $tentative);
             }

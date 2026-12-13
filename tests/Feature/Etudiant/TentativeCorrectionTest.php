@@ -614,7 +614,7 @@ class TentativeCorrectionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.pointsTotal', 7)
             ->assertJsonPath('data.nbEssais', 3)
-            ->assertJsonPath('data.scoreTentative', 2.33);
+            ->assertJsonPath('data.scoreTentative', 1.75);
     }
 
     public function test_22_finalisation_sans_reponse_est_refusee_et_tentative_reste_ouverte(): void

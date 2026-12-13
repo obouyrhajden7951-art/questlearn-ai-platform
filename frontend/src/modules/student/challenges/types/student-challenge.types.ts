@@ -96,6 +96,7 @@ export interface StudentAttempt {
   nbEssais: number
   scoreTentative?: number       // sur 10, présent seulement si terminée
   statutTentative: TentativeStatut
+  etoilesObtenues?: number      // 0 à 5, présent seulement si terminée
   defi?: {
     idDefi: number
     titreDefi: string

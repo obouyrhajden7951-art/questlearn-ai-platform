@@ -42,6 +42,7 @@ export const AdminSidebar = ({
     { to: '/admin/resources', label: 'Ressources', icon: FileText },
     { to: '/admin/ai-analysis', label: 'Analyses IA', icon: Sparkles, badge: 'IA' },
     { to: '/admin/agent', label: 'Agent IA', icon: Bot, badge: 'IA' },
+    { to: '/admin/simulation-studio', label: 'Simulations', icon: Swords, badge: 'IA' },
     { to: '/admin/challenges', label: 'Défis', icon: Swords },
     { to: '/admin/rooms', label: 'Salles', icon: DoorOpen },
     { to: '/admin/exams', label: 'Examens', icon: Award },

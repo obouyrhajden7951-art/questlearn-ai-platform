@@ -14,6 +14,8 @@ import type {
   StudentChallenge,
 } from '../types/student-challenge.types';
 
+import { StarRating } from '@/components/gamification/StarRating';
+
 interface ChallengeResultCardProps {
   attempt: StudentAttempt;
   challenge: StudentChallenge;
@@ -56,6 +58,11 @@ const ChallengeResultCard: React.FC<ChallengeResultCardProps> = ({
         />
 
         <div className="relative">
+          {/* Étoiles gagnées selon la performance */}
+          <div className="flex justify-center mb-4">
+            <StarRating stars={attempt.etoilesObtenues ?? Math.floor(score / 2)} size="lg" />
+          </div>
+
           {/* Icône résultat */}
           <div className="flex justify-center mb-6">
             {isSuccess ? (

@@ -133,7 +133,7 @@ class XPEventIntegrationTest extends TestCase
         $this->assertDatabaseHas('transaction_xp', ['cleIdempotence' => 'progression:' . $this->progression->idProgression . ':salle-terminee']);
         $this->assertDatabaseHas('transaction_xp', ['cleIdempotence' => 'parcours:' . $this->parcours->idParcours . ':termine']);
         $this->assertSame(10.0, (float) $this->tentative->fresh()->scoreTentative);
-        $this->assertDatabaseCount('transaction_etoile', 0);
+        $this->assertDatabaseCount('transaction_etoile', 1); // gain de performance
     }
 
     public function test_une_reussite_sans_regle_active_ne_bloque_pas_et_ne_cree_aucun_xp(): void

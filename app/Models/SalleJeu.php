@@ -53,6 +53,11 @@ class SalleJeu extends Model
         return $this->belongsTo(Chapitre::class, 'idChapitre', 'idChapitre');
     }
 
+    public function defis(): HasMany
+    {
+        return $this->hasMany(Defi::class, 'idSalle', 'idSalle');
+    }
+
     public function etapesParcours(): HasMany
     {
         return $this->hasMany(EtapeParcours::class, 'idSalle', 'idSalle');

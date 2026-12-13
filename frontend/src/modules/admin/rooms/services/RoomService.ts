@@ -7,6 +7,8 @@ export interface GameRoom {
   descriptionSalleJeu?: string | null
   ordreSalleJeu: number
   typeSalle: 'NIVEAU' | 'TEST_FINAL'
+  chapitre?: { idChapitre: number; titreChapitre: string; idCours: number } | null
+  typesDefisActifs?: string[]
 }
 
 export interface RoomPayload {

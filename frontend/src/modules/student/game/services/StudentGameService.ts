@@ -9,8 +9,44 @@ import { mockGameService } from './MockGameService'
 import type {
   GameWorldState,
   GameRoomDetails,
+  GameActivity,
   AICompanionGuide,
 } from '../types/game.types'
+
+/**
+ * Construit toujours les trois activités d'une salle, dans cet ordre : QCM, vidéo, simulation.
+ * Une activité sans contenu publié reste affichée mais n'est pas disponible.
+ */
+export const buildRoomActivities = (
+  challenges: Array<{ idDefi: number; typeDefi?: string }>,
+  simulations: Array<{ id: number; idChapitre?: number }>,
+  idChapitre?: number,
+): GameActivity[] => {
+  const qcm = challenges.find((c) => c.typeDefi === 'QCM')
+  const video = challenges.find((c) => c.typeDefi === 'VIDEO_INTERACTIVE')
+  const simulation = (idChapitre ? simulations.find((s) => s.idChapitre === idChapitre) : undefined) ?? (idChapitre ? undefined : simulations[0])
+
+  return [
+    {
+      kind: 'QCM',
+      source: 'DEFI',
+      available: Boolean(qcm),
+      target: qcm ? { type: 'DEFI', idDefi: Number(qcm.idDefi) } : undefined,
+    },
+    {
+      kind: 'VIDEO',
+      source: 'DEFI',
+      available: Boolean(video),
+      target: video ? { type: 'DEFI', idDefi: Number(video.idDefi) } : undefined,
+    },
+    {
+      kind: 'SIMULATION',
+      source: 'SIMULATION',
+      available: Boolean(simulation),
+      target: simulation ? { type: 'SIMULATION', idSimulation: Number(simulation.id) } : undefined,
+    },
+  ]
+}
 
 export const studentGameService = {
   /**
@@ -82,14 +118,33 @@ export const studentGameService = {
   },
 
   async getRoomById(roomId: number): Promise<GameRoomDetails | null> {
-    const room = await mockGameService.getRoomById(roomId)
-    if (!room) return null
+    const mockRoom = await mockGameService.getRoomById(roomId)
+    if (!mockRoom) return null
+
+    // 1. La salle réelle (créée par l'admin), son chapitre et son cours, via le parcours de l'étudiant
+    let dbSalle: any = null
+    let dbParcours: any = null
+    try {
+      const res = await apiClient.get('/etudiant/mon-parcours')
+      const data = res.data?.data
+      const etapes = data?.etapes || data?.salles
+      if (res.data?.success && Array.isArray(etapes)) {
+        dbSalle = etapes.find((e: any) => Number(e.salle?.idSalle) === roomId)?.salle ?? null
+        dbParcours = data.parcours ?? null
+      }
+    } catch {
+      // Hors ligne : on garde les données de démonstration
+    }
+
+    // 2. Les défis validés de cette salle (QCM, vidéo interactive, etc.)
+    let roomChallenges: any[] = []
+    let challengeMissions: GameRoomDetails['missions'] = []
     try {
       const response = await apiClient.get('/etudiant/defis')
       const payload = response.data?.data
       const challenges = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []
-      const roomChallenges = challenges.filter((challenge: any) => Number(challenge.idSalle ?? challenge.salle?.idSalle) === roomId)
-      const challengeMissions = roomChallenges.map((challenge: any) => ({
+      roomChallenges = challenges.filter((challenge: any) => Number(challenge.idSalle ?? challenge.salle?.idSalle) === roomId)
+      challengeMissions = roomChallenges.map((challenge: any) => ({
         idMission: Number(challenge.idDefi),
         titreMission: challenge.titreDefi,
         descriptionMission: challenge.consigne || '',
@@ -99,9 +154,40 @@ export const studentGameService = {
         progression: 0,
         idDefiAssocie: Number(challenge.idDefi),
       }))
-      return { ...room, missions: [...challengeMissions, ...room.missions] }
     } catch {
-      return room
+      // Défis indisponibles : la salle reste affichée
+    }
+
+    // 3. Les simulations publiées pour le cours de l'étudiant
+    let simulations: Array<{ id: number; idChapitre?: number }> = []
+    try {
+      const res = await apiClient.get('/etudiant/simulations')
+      simulations = Array.isArray(res.data?.data) ? res.data.data : []
+    } catch {
+      // Aucune simulation publiée ou non accessible : la carte « Jeu » sera indisponible
+    }
+
+    // Salle trouvée en base : ses informations (nom, cours, chapitre) et ses seuls défis remplacent les données de démonstration.
+    const room: GameRoomDetails = dbSalle
+      ? {
+          ...mockRoom,
+          nomSalle: dbSalle.nomSalle ?? mockRoom.nomSalle,
+          titreSalle: dbSalle.nomSalle ?? mockRoom.titreSalle,
+          descriptionSalle: dbSalle.descriptionSalleJeu || '',
+          introductionNarrative: dbSalle.descriptionSalleJeu || mockRoom.introductionNarrative,
+          coursAssocie: dbParcours?.idCours
+            ? { idCours: Number(dbParcours.idCours), titreCours: dbParcours.titreCours || `Cours #${dbParcours.idCours}` }
+            : undefined,
+          chapitreAssocie: dbSalle.chapitre
+            ? { idChapitre: Number(dbSalle.chapitre.idChapitre), titreChapitre: dbSalle.chapitre.titreChapitre }
+            : undefined,
+          missions: challengeMissions,
+        }
+      : { ...mockRoom, missions: [...challengeMissions, ...mockRoom.missions] }
+
+    return {
+      ...room,
+      activites: buildRoomActivities(roomChallenges, simulations, room.chapitreAssocie?.idChapitre),
     }
   },
 

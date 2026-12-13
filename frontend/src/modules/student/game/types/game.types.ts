@@ -23,6 +23,24 @@ export interface GameMission {
   etoilesMax?: number
 }
 
+export type GameActivityKind = 'QCM' | 'VIDEO' | 'SIMULATION'
+
+/** Cible d'une activité : un défi existant, ou une simulation publiée. */
+export type GameActivityTarget =
+  | { type: 'DEFI'; idDefi: number }
+  | { type: 'SIMULATION'; idSimulation: number }
+
+/**
+ * Une des trois activités d'une salle : QCM interactif et vidéo interactive (générés par Défi),
+ * jeu de simulation (généré par Simulation). `target` est absent tant que rien n'est publié.
+ */
+export interface GameActivity {
+  kind: GameActivityKind
+  source: 'DEFI' | 'SIMULATION'
+  available: boolean
+  target?: GameActivityTarget
+}
+
 export interface GameRoomDetails {
   idSalle: number
   nomSalle: string
@@ -46,6 +64,7 @@ export interface GameRoomDetails {
     titreChapitre: string
   }
   missions: GameMission[]
+  activites?: GameActivity[]
 }
 
 export interface GameWorldState {

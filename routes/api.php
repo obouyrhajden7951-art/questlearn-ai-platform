@@ -341,6 +341,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
 // =========================================================================
 Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant')->group(function (): void {
     Route::prefix('simulations')->group(function (): void {
+        Route::get('/', [SimulationController::class, 'indexForStudent']);
         Route::get('/{id}', [SimulationController::class, 'showForStudent'])->whereNumber('id');
         Route::post('/{id}/attempts', [SimulationController::class, 'start'])->whereNumber('id');
         Route::post('/attempts/{attempt}/complete', [SimulationController::class, 'complete'])->whereNumber('attempt');

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { studentGameService } from '../services/StudentGameService'
 import { GameMissionList } from '../components/GameMissionList'
 import { GameGuide } from '../components/GameGuide'
-import { GameBoard } from '../components/GameBoard'
+import { GameActivityBoard } from '../components/GameActivityBoard'
 import { GameAdaStage } from '../components/GameAdaStage'
 import { GameStageNav, GameStageDock, GameStageHelp, GameStageXpToast } from '../components/GameStageControls'
 import { useGameHud } from '../hooks/useGameHud'
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { MotionConfig } from 'framer-motion'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShieldAlert, Target } from 'lucide-react'
-import type { GameRoomDetails, GameMission, AICompanionGuide } from '../types/game.types'
+import type { GameRoomDetails, GameMission, GameActivity, AICompanionGuide } from '../types/game.types'
 
 export const GameRoomPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>()
@@ -75,6 +75,16 @@ export const GameRoomPage: React.FC = () => {
     })
   }
 
+  const handleStartActivity = (activity: GameActivity) => {
+    const target = activity.target
+    if (!activity.available || !target) return
+    if (target.type === 'SIMULATION') {
+      navigate(`/student/simulations/${target.idSimulation}`)
+    } else {
+      navigate('/student/challenges', { state: { challengeId: target.idDefi } })
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[60vh] space-y-4">
@@ -110,6 +120,9 @@ export const GameRoomPage: React.FC = () => {
     )
   }
 
+  const activitySubtitle = room.coursAssocie
+    ? `Cours : ${room.coursAssocie.titreCours}${room.chapitreAssocie ? ` · Chapitre : ${room.chapitreAssocie.titreChapitre}` : ''}`
+    : room.descriptionSalle
   const lastCompleted = [...room.missions].reverse().find((m) => m.statut === 'COMPLETED' && m.recompenseXp)
   const adaMessage = companion
     ? companion.messagesContextuels[room.idSalle] ?? companion.conseilSalleCourante
@@ -133,7 +146,13 @@ export const GameRoomPage: React.FC = () => {
 
           {/* Le HUD n'est affiché qu'à partir de lg ; en dessous, la section pédagogique prend le relais */}
           <div className="absolute inset-0 hidden lg:block" style={{ fontSize: 'max(9px, 1.05cqw)' }}>
-            <GameBoard title={room.titreSalle} missions={room.missions} onSelectMission={handleSelectMission} />
+            <GameActivityBoard
+              variant="stage"
+              title={room.titreSalle}
+              subtitle={activitySubtitle}
+              activities={room.activites ?? []}
+              onStart={handleStartActivity}
+            />
 
             {companion && <GameAdaStage name={companion.nom} message={adaMessage} open={adaOpen} />}
 
@@ -179,9 +198,28 @@ export const GameRoomPage: React.FC = () => {
           <p className="text-sm !text-gray-300 italic max-w-3xl">« {room.introductionNarrative} »</p>
         </header>
 
+        {/* Petit écran : le HUD de la scène est masqué, les trois activités passent sous la salle */}
         <div className="lg:hidden">
-          <GameMissionList missions={room.missions} onSelectMission={handleSelectMission} />
+          <GameActivityBoard
+            variant="stacked"
+            title={room.titreSalle}
+            subtitle={activitySubtitle}
+            activities={room.activites ?? []}
+            onStart={handleStartActivity}
+          />
         </div>
+
+        <section aria-label="Missions de la salle" className="space-y-3">
+          <h2 className="text-base font-bold !text-white flex items-center gap-2">
+            <Target className="w-5 h-5 text-cyan-400" />
+            Missions de la salle
+          </h2>
+          {room.missions.length > 0 ? (
+            <GameMissionList missions={room.missions} onSelectMission={handleSelectMission} />
+          ) : (
+            <p className="gl-card p-5 text-sm !text-gray-300">Aucun défi publié pour cette salle pour le moment.</p>
+          )}
+        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           <section className="gl-card p-5 space-y-4">

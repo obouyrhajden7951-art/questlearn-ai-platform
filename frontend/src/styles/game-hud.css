@@ -63,3 +63,69 @@
   border-radius: 1rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
+
+/* Cartes d'activités d'une salle : QCM, vidéo interactive, jeu de simulation.
+   Chaque variante définit sa couleur d'accent via --act-* ; tailles en `em`
+   pour suivre la taille de la scène. */
+.gl-act {
+  --act-border: 56, 189, 248;
+  --act-from: #0b3a8c;
+  --act-to: #071a45;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(165deg, var(--act-from), var(--act-to));
+  border: 2px solid rgba(var(--act-border), 0.85);
+  border-radius: 1.6em;
+  box-shadow:
+    0 0 1.6em rgba(var(--act-border), 0.35),
+    0 0.8em 1.8em rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.gl-act--blue { --act-border: 56, 189, 248; --act-from: #0b3a8c; --act-to: #071a45; }
+.gl-act--violet { --act-border: 167, 139, 250; --act-from: #4c1d95; --act-to: #1e1050; }
+.gl-act--green { --act-border: 45, 212, 191; --act-from: #0b5f58; --act-to: #06302e; }
+.gl-act--off { opacity: 0.6; filter: saturate(0.6); }
+.gl-act:not(.gl-act--off):hover {
+  transform: translateY(-0.3em);
+  box-shadow:
+    0 0 2.2em rgba(var(--act-border), 0.55),
+    0 1em 2em rgba(0, 0, 0, 0.5);
+}
+
+.gl-act-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.9em;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #1a1204;
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+.gl-act-chip--green { color: #04201b; background: linear-gradient(90deg, #34d399, #10b981); }
+
+.gl-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  padding: 0.7em 1em;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1em;
+  color: #fff;
+  cursor: pointer;
+  border: 0;
+  background: linear-gradient(90deg, #7c3aed, #6d28d9);
+  transition: filter 0.2s, transform 0.2s;
+}
+.gl-act-btn--amber { color: #1a1204; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.gl-act-btn--green { color: #04201b; background: linear-gradient(90deg, #4ade80, #22c55e); }
+.gl-act-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.gl-act-btn:disabled { cursor: not-allowed; color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.12); }

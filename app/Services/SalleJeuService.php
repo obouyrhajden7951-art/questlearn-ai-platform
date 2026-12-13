@@ -107,7 +107,7 @@ class SalleJeuService
      */
     public function getSalles(array $filters = []): LengthAwarePaginator
     {
-        $query = SalleJeu::with(['chapitre:idChapitre,titreChapitre,idCours']);
+        $query = SalleJeu::with(['chapitre:idChapitre,titreChapitre,idCours', 'defis:idDefi,idSalle,typeDefi,statutValidation,dateRetrait']);
 
         if (!empty($filters['typeSalle'])) {
             $query->where('typeSalle', $filters['typeSalle']);

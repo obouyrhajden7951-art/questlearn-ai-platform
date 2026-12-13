@@ -56,4 +56,25 @@ class SimulationTest extends TestCase
         $this->postJson('/api/admin/simulations/generate', ['idChapitre' => $chapitre->idChapitre])->assertJsonPath('data.status', 'FAILED');
         $this->assertSame(1, Simulation::count());
     }
+
+    public function test_etudiant_liste_seulement_les_simulations_publiees(): void
+    {
+        $this->seed(\Database\Seeders\ChatbotDemoSeeder::class);
+        $chapitre = $this->fixtures();
+        $base = [
+            'idCours' => $chapitre->idCours,
+            'idChapitre' => $chapitre->idChapitre,
+            'idCreateur' => 1,
+            'template_id' => 'binary_lab',
+            'configuration' => ['template' => 'binary_lab', 'bits' => 8, 'targets' => [1, 2, 3]],
+        ];
+        Simulation::create($base + ['titre' => 'Publiée', 'status' => 'PUBLISHED']);
+        Simulation::create($base + ['titre' => 'Brouillon', 'status' => 'NEEDS_REVIEW']);
+
+        Sanctum::actingAs(Utilisateur::find(2));
+        $this->getJson("/api/etudiant/simulations?idChapitre={$chapitre->idChapitre}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.titre', 'Publiée');
+    }
 }

@@ -27,6 +27,12 @@ class SalleJeuResource extends JsonResource
                     'idCours' => $this->chapitre->idCours,
                 ];
             }),
+            // Types de défis réellement visibles par l'étudiant (validés et non retirés).
+            'typesDefisActifs' => $this->whenLoaded('defis', fn () => $this->defis
+                ->where('statutValidation', 'VALIDE')
+                ->whereNull('dateRetrait')
+                ->pluck('typeDefi')
+                ->values()),
         ];
     }
 }

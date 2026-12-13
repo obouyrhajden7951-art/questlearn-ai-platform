@@ -78,4 +78,10 @@ class Tentative extends Model
     {
         return $this->hasMany(ReponseEtudiant::class, 'idTentative', 'idTentative');
     }
+
+    /** Note sur 5 étoiles à partir du score sur 10. */
+    public static function etoilesPourScore(float $scoreSur10): int
+    {
+        return (int) max(0, min(5, floor($scoreSur10 / 2)));
+    }
 }

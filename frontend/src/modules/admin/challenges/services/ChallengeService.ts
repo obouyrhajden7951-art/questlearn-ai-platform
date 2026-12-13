@@ -3,14 +3,26 @@
  * Phase 8 — Intégration API PHP (/api/admin/defis) avec fallback Mock isolé
  */
 
+import { adminFetch } from '@/services/adminFetch'
+import { storageService } from '@/services/storage.service'
 import type { Challenge, ChallengeFormData, ChallengeStatus } from '../types/challenges.types'
 import { mockChallengeService } from './MockChallengeService'
+import { APP_CONFIG } from '@/lib/constants'
+
+/** En mode API réelle, on ne masque jamais une erreur par des données fictives. */
+const isMockMode = (): boolean => APP_CONFIG.USE_MOCK_DATA
+
+async function readError(res: Response): Promise<Error> {
+  const json = await res.json().catch(() => null)
+  const details = json?.errors ? Object.values(json.errors).flat().join(' ') : ''
+  return new Error(json?.message ? `${json.message} ${details}`.trim() : `Erreur HTTP ${res.status}`)
+}
 
 class ChallengeService {
   private baseUrl = '/api/admin/defis'
 
   private getHeaders(): HeadersInit {
-    const token = localStorage.getItem('questlearn_token') || localStorage.getItem('token') || ''
+    const token = storageService.getToken() || ''
     return {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -64,11 +76,14 @@ class ChallengeService {
 
   async getAll(): Promise<{ data: Challenge[]; source: 'api' | 'mock' }> {
     try {
-      const res = await fetch(`${this.baseUrl}?per_page=100`, { headers: this.getHeaders() })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const res = await adminFetch(`${this.baseUrl}?per_page=100`, { headers: this.getHeaders() })
+      if (!res.ok) throw await readError(res)
       const json = await res.json()
       const items = json?.data?.data || json?.data || []
-      if (!Array.isArray(items) || items.length === 0) {
+      if (!Array.isArray(items)) {
+        return { data: [], source: 'api' }
+      }
+      if (items.length === 0 && isMockMode()) {
         return { data: await mockChallengeService.getAll(), source: 'mock' }
       }
       const mapped: Challenge[] = items.map((d: any) => ({
@@ -101,15 +116,16 @@ class ChallengeService {
         contenuConfiguration: d.contenuConfiguration,
       }))
       return { data: mapped, source: 'api' }
-    } catch {
+    } catch (error) {
+      if (!isMockMode()) throw error
       return { data: await mockChallengeService.getAll(), source: 'mock' }
     }
   }
 
   async getById(id: number): Promise<Challenge | null> {
     try {
-      const res = await fetch(`${this.baseUrl}/${id}`, { headers: this.getHeaders() })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const res = await adminFetch(`${this.baseUrl}/${id}`, { headers: this.getHeaders() })
+      if (!res.ok) throw await readError(res)
       const json = await res.json()
       const d = json?.data
       if (!d) return null
@@ -142,7 +158,8 @@ class ChallengeService {
         indices: d.indices || [],
         contenuConfiguration: d.contenuConfiguration,
       }
-    } catch {
+    } catch (error) {
+      if (!isMockMode()) throw error
       return mockChallengeService.getById(id)
     }
   }
@@ -167,15 +184,19 @@ class ChallengeService {
         }),
         scoreMinimum: data.scoreMinimum,
       }
-      const res = await fetch(this.baseUrl, {
+      const res = await adminFetch(this.baseUrl, {
         method: 'POST',
         headers: this.getHeaders(),
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw await readError(res)
       const json = await res.json()
-      return (await this.getById(json.data.idDefi)) || (await mockChallengeService.create(data))
-    } catch {
+      const created = await this.getById(json.data.idDefi)
+      if (created) return created
+      if (!isMockMode()) throw new Error('Défi créé mais impossible à relire.')
+      return mockChallengeService.create(data)
+    } catch (error) {
+      if (!isMockMode()) throw error
       return mockChallengeService.create(data)
     }
   }
@@ -189,14 +210,18 @@ class ChallengeService {
       if (data.typeDefi !== undefined) payload.typeDefi = this.mapToBackendType(data.typeDefi)
       if (data.scoreMinimum !== undefined) payload.scoreMinimum = data.scoreMinimum
 
-      const res = await fetch(`${this.baseUrl}/${id}`, {
+      const res = await adminFetch(`${this.baseUrl}/${id}`, {
         method: 'PUT',
         headers: this.getHeaders(),
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return (await this.getById(id)) || (await mockChallengeService.update(id, data))
-    } catch {
+      if (!res.ok) throw await readError(res)
+      const updated = await this.getById(id)
+      if (updated) return updated
+      if (!isMockMode()) throw new Error('Défi modifié mais impossible à relire.')
+      return mockChallengeService.update(id, data)
+    } catch (error) {
+      if (!isMockMode()) throw error
       return mockChallengeService.update(id, data)
     }
   }
@@ -204,34 +229,69 @@ class ChallengeService {
   async updateStatus(id: number, statut: ChallengeStatus): Promise<Challenge> {
     try {
       if (statut === 'PUBLIE') {
-        const res = await fetch(`${this.baseUrl}/${id}/valider`, {
+        const res = await adminFetch(`${this.baseUrl}/${id}/valider`, {
           method: 'POST',
           headers: this.getHeaders(),
         })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        if (!res.ok) throw await readError(res)
       } else if (statut === 'REFUSE') {
-        const res = await fetch(`${this.baseUrl}/${id}/refuser`, {
+        const res = await adminFetch(`${this.baseUrl}/${id}/refuser`, {
           method: 'POST',
           headers: this.getHeaders(),
         })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        if (!res.ok) throw await readError(res)
+      }
+      if (!isMockMode()) {
+        const fresh = await this.getById(id)
+        if (fresh) return fresh
+        throw new Error('Statut modifié mais défi introuvable.')
       }
       return mockChallengeService.updateStatus(id, statut)
-    } catch {
+    } catch (error) {
+      if (!isMockMode()) throw error
       return mockChallengeService.updateStatus(id, statut)
     }
   }
 
   async remove(id: number): Promise<void> {
     try {
-      const res = await fetch(`${this.baseUrl}/${id}`, {
+      const res = await adminFetch(`${this.baseUrl}/${id}`, {
         method: 'DELETE',
         headers: this.getHeaders(),
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    } catch {
+      if (!res.ok) throw await readError(res)
+    } catch (error) {
+      if (!isMockMode()) throw error
       await mockChallengeService.remove(id)
     }
+  }
+
+  /**
+   * Génère un brouillon de défi QCM par IA (POST /admin/defis/generer).
+   * Le défi est créé avec le statut A_VALIDER ; il faut ensuite le valider.
+   */
+  async generate(params: {
+    idSalle: number
+    nombreQuestions?: number
+    difficulte?: 'FACILE' | 'MOYENNE' | 'DIFFICILE'
+    idLecon?: number
+  }): Promise<Challenge | null> {
+    const res = await adminFetch(`${this.baseUrl}/generer`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ ...params, typeDefi: 'QCM' }),
+    })
+    if (!res.ok) {
+      const base = await readError(res)
+      const hint: Record<number, string> = {
+        503: 'Le fournisseur IA est indisponible ou non configuré (vérifie AI_API_KEY et AI_MODEL dans le .env).',
+        502: 'L’IA a renvoyé une réponse inexploitable. Réessaie.',
+        409: 'Cette salle possède déjà un défi.',
+      }
+      throw new Error(hint[res.status] ?? base.message)
+    }
+    const json = await res.json()
+    return this.getById(json.data.idDefi)
   }
 }
 

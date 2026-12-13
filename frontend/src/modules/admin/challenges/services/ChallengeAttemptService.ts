@@ -3,6 +3,8 @@
  * Phase 8 — Consultation en lecture seule des tentatives (/api/admin/tentatives)
  */
 
+import { adminFetch } from '@/services/adminFetch'
+import { storageService } from '@/services/storage.service'
 import type { ChallengeAttempt } from '../types/challenges.types'
 import { mockChallengeService } from './MockChallengeService'
 
@@ -10,7 +12,7 @@ class ChallengeAttemptService {
   private baseUrl = '/api/admin/tentatives'
 
   private getHeaders(): HeadersInit {
-    const token = localStorage.getItem('questlearn_token') || localStorage.getItem('token') || ''
+    const token = storageService.getToken() || ''
     return {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -20,7 +22,7 @@ class ChallengeAttemptService {
 
   async getAttempts(): Promise<{ data: ChallengeAttempt[]; source: 'api' | 'mock' }> {
     try {
-      const res = await fetch(`${this.baseUrl}?per_page=100`, { headers: this.getHeaders() })
+      const res = await adminFetch(`${this.baseUrl}?per_page=100`, { headers: this.getHeaders() })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = await res.json()
       const items = json?.data?.data || json?.data || []
@@ -65,7 +67,7 @@ class ChallengeAttemptService {
 
   async getAttemptById(id: number): Promise<ChallengeAttempt | null> {
     try {
-      const res = await fetch(`${this.baseUrl}/${id}`, { headers: this.getHeaders() })
+      const res = await adminFetch(`${this.baseUrl}/${id}`, { headers: this.getHeaders() })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = await res.json()
       const t = json?.data

@@ -102,7 +102,7 @@ PROMPT;
             $raw = $this->aiService->generateResponse($systemPrompt, [[
                 'role' => 'user',
                 'content' => "Contenu pédagogique JSON :\n" . $sourceText,
-            ]]);
+            ]], ['json' => true]);
         } catch (Throwable $e) {
             if ($e instanceof \App\Exceptions\AIProviderException) {
                 throw $e;
@@ -148,6 +148,13 @@ PROMPT;
     /** @return array{titreDefi: string, consigne: string, questions: array<int, array{enonceQuestionDefi: string, options: array<int, array{texteOptionReponse: string, estCorrecteOptionReponse: bool}>}>} */
     private function parseAndValidateResponse(string $raw, int $expectedQuestionCount): array
     {
+        // Certains fournisseurs entourent le JSON de balises ```json ... ``` : on les retire
+        // avant décodage. Le contenu des champs reste validé strictement par plainText().
+        $raw = trim($raw);
+        if (preg_match('/\A```(?:json)?\s*(.*?)\s*```\z/is', $raw, $fence)) {
+            $raw = $fence[1];
+        }
+
         try {
             $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (Throwable) {

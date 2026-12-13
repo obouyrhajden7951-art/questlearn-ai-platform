@@ -4,7 +4,7 @@
 
 Le backend PHP sélectionne dynamiquement l'adaptateur IA approprié via `App\Services\AI\Analysis\AIAnalysisService` en fonction des variables d'environnement définies dans le fichier `.env` à la racine du projet Laravel :
 
-1. **Google Gemini** (`GeminiAnalysisAdapter`) — recommandé par défaut (`gemini-1.5-flash`).
+1. **Google Gemini** (`GeminiAnalysisAdapter`) — recommandé par défaut (`gemini-3.5-flash`).
 2. **OpenAI** (`OpenAIAnalysisAdapter`) — alternative compatible (`gpt-4o-mini`, `gpt-4o`).
 3. **Simulateur Déterministe** (`MockAnalysisProvider`) — activé automatiquement si aucune clé API valide n'est configurée ou si `forceMock: true` est demandé.
 
@@ -20,7 +20,7 @@ AI_PROVIDER=gemini
 AI_API_KEY=votre_cle_api_secrete_ici
 
 # Modèle utilisé
-AI_MODEL=gemini-1.5-flash
+AI_MODEL=gemini-3.5-flash
 ```
 
 ### Exemples de configuration
@@ -29,7 +29,7 @@ AI_MODEL=gemini-1.5-flash
 ```env
 AI_PROVIDER=gemini
 AI_API_KEY=AIzaSy...
-AI_MODEL=gemini-1.5-flash
+AI_MODEL=gemini-3.5-flash
 ```
 
 **Pour OpenAI :**

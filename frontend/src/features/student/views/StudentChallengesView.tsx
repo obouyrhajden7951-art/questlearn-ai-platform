@@ -12,6 +12,8 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
+import { StarRating } from '@/components/gamification/StarRating'
+import { MatchGame } from '@/modules/student/challenges/components/MatchGame'
 import { Alert } from '@/components/ui/Alert'
 import { StudentLoadingScreen } from '@/components/characters/StudentLoadingScreen'
 import { studentChallengeService } from '@/modules/student/challenges/services/StudentChallengeService'
@@ -257,7 +259,24 @@ export const StudentChallengesView: React.FC = () => {
       {/* Questions interactives */}
       {attempt && !isSubmitted && (
         <div className="space-y-4">
-          {challenge.questions.map((q) => {
+          {challenge.contenuConfiguration?.jeu === 'association' ? (
+            <MatchGame
+              key={challenge.idDefi}
+              challenge={challenge}
+              answers={selectedAnswers}
+              onMatch={(idQuestion, idOption) => {
+                // Une définition ne sert qu'une fois : on la retire des autres concepts.
+                const text = challenge.questions.find((q) => q.idQuestion === idQuestion)?.options.find((o) => o.idOption === idOption)?.texteOptionReponse
+                challenge.questions.forEach((q) => {
+                  const used = q.options.find((o) => o.texteOptionReponse === text)?.idOption
+                  if (q.idQuestion !== idQuestion && used && selectedAnswers[q.idQuestion]?.includes(used)) {
+                    handleToggleOption(q.idQuestion, used, true)
+                  }
+                })
+                handleToggleOption(idQuestion, idOption, false)
+              }}
+            />
+          ) : challenge.questions.map((q) => {
             const isMultiple = q.typeQuestionDefi === 'QCM_MULTIPLE'
             const chosen = selectedAnswers[q.idQuestion] || []
 
@@ -346,6 +365,8 @@ export const StudentChallengesView: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <StarRating stars={attempt.etoilesObtenues ?? 0} size="lg" />
 
           <div className="flex flex-wrap gap-3">
             {attempt.statutTentative === 'ECHOUEE' && (

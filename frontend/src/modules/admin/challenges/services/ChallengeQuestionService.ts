@@ -3,12 +3,14 @@
  * Phase 8 — Gestion des questions QCM (/api/admin/defis/{id}/questions) et indices (règle des 3 indices)
  */
 
+import { adminFetch } from '@/services/adminFetch'
+import { storageService } from '@/services/storage.service'
 import type { ChallengeHint, ChallengeQuestion } from '../types/challenges.types'
 import { mockChallengeService } from './MockChallengeService'
 
 class ChallengeQuestionService {
   private getHeaders(): HeadersInit {
-    const token = localStorage.getItem('questlearn_token') || localStorage.getItem('token') || ''
+    const token = storageService.getToken() || ''
     return {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -26,7 +28,7 @@ class ChallengeQuestionService {
   }
 
   async addHintToBackend(defiId: number, hint: Omit<ChallengeHint, 'idIndice' | 'idDefi'>): Promise<void> {
-    const res = await fetch(`/api/admin/defis/${defiId}/indices`, {
+    const res = await adminFetch(`/api/admin/defis/${defiId}/indices`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({

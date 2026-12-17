@@ -22,6 +22,10 @@ class StoreDefiRequest extends FormRequest
             'contenuConfiguration' => 'required',
             'scoreMinimum' => 'nullable|numeric|between:0,10',
             'idAnalyse' => 'nullable|integer|exists:analyse_ia,idAnalyse',
+            'niveauDifficulte' => 'nullable|string|in:DEBUTANT,INTERMEDIAIRE,AVANCE,EXPERT',
+            'dureeIndicativeMinutes' => 'nullable|integer|between:1,180',
+            'explicationPedagogique' => 'nullable|string',
+            'objectifsLies' => 'nullable|array',
         ];
     }
 }

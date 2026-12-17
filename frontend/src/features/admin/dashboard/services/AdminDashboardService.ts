@@ -69,7 +69,7 @@ class AdminDashboardService {
         totalCours: Number(stats.cours_publies ?? 0),
         totalDefis: Number(stats.defis_valides ?? 0),
         etudiantsActifs: Number(stats.etudiants_actifs ?? 0),
-        notificationsEnAttente: Number(stats.notifications_en_attente ?? 0),
+        notificationsEnAttente: Number(stats.notifications_en_attente ?? 0) + Number(stats.demandes_inscription_attente ?? 0),
         tauxProgressionMoyen: tauxReussite,
         // Pas d'endpoint de période précédente côté backend : mêmes valeurs courantes.
         previousPeriod: {

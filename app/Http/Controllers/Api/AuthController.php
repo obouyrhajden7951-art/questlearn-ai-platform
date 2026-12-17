@@ -31,7 +31,7 @@ class AuthController extends Controller
         $user = $this->authService->register($request->validated());
 
         return response()->json([
-            'message' => 'Inscription réussie',
+            'message' => 'Inscription enregistrée. Votre compte est en attente de validation par un administrateur.',
             'user' => new UtilisateurResource($user),
         ], 201);
     }

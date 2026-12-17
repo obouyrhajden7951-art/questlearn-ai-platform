@@ -31,10 +31,24 @@ class EtudiantEspaceController extends Controller
             ], 200);
         }
 
-        $groupeActif->load('etudiantsActifs');
+        $groupeActif->load(['etudiantsActifs', 'coursAssocies']);
 
         return response()->json([
             'groupe' => new MonGroupeResource($groupeActif),
+        ], 200);
+    }
+
+    /**
+     * Liste de tous les groupes actifs de l'étudiant (support multi-groupes).
+     * GET /api/etudiant/mes-groupes
+     */
+    public function mesGroupes(Request $request): JsonResponse
+    {
+        $groupes = $this->groupeAccesService->getGroupesActifsCoherents($request->user());
+        $groupes->load(['etudiantsActifs', 'coursAssocies']);
+
+        return response()->json([
+            'groupes' => MonGroupeResource::collection($groupes),
         ], 200);
     }
 

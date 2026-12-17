@@ -18,6 +18,18 @@ class Utilisateur extends Authenticatable
     public const ROLE_ADMIN = 'ADMIN';
     public const ROLE_ETUDIANT = 'ETUDIANT';
 
+    public const STATUT_EN_ATTENTE = 'EN_ATTENTE';
+    public const STATUT_VALIDE = 'VALIDE';
+    public const STATUT_REFUSE = 'REFUSE';
+    public const STATUT_SUSPENDU = 'SUSPENDU';
+
+    public const STATUTS_COMPTE = [
+        self::STATUT_EN_ATTENTE,
+        self::STATUT_VALIDE,
+        self::STATUT_REFUSE,
+        self::STATUT_SUSPENDU,
+    ];
+
     protected $table = 'utilisateur';
     protected $primaryKey = 'idUtilisateur';
     public $incrementing = true;
@@ -28,9 +40,16 @@ class Utilisateur extends Authenticatable
         'nomUtilisateur',
         'prenomUtilisateur',
         'email',
+        'telephone',
+        'niveauEtude',
+        'etablissement',
         'motDePasse',
         'role',
         'statutUtilisateur',
+        'statutCompte',
+        'motifDecision',
+        'dateDecisionStatut',
+        'idAdminDecision',
         'dateChoixPersonnage',
     ];
 
@@ -39,11 +58,25 @@ class Utilisateur extends Authenticatable
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Utilisateur $user): void {
+            if ($user->statutCompte !== null) {
+                $user->statutUtilisateur = $user->statutCompte === self::STATUT_VALIDE ? 1 : 0;
+            } else {
+                $active = (bool) ($user->statutUtilisateur ?? true);
+                $user->statutUtilisateur = $active ? 1 : 0;
+                $user->statutCompte = $active ? self::STATUT_VALIDE : self::STATUT_SUSPENDU;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'statutUtilisateur' => 'boolean',
             'dateCreationUtilisateur' => 'datetime',
+            'dateDecisionStatut' => 'datetime',
             'dateChoixPersonnage' => 'datetime',
             'motDePasse' => 'hashed',
         ];
@@ -76,7 +109,23 @@ class Utilisateur extends Authenticatable
 
     public function isActive(): bool
     {
+        $statutCompte = $this->statutCompte;
+        if ($statutCompte !== null && $statutCompte !== '') {
+            return (bool) $this->statutUtilisateur && $statutCompte === self::STATUT_VALIDE;
+        }
+
         return (bool) $this->statutUtilisateur;
+    }
+
+    public function decisionsCompte(): HasMany
+    {
+        return $this->hasMany(DecisionCompte::class, 'idUtilisateur', 'idUtilisateur')->orderByDesc('idDecisionCompte');
+    }
+
+    public function notificationsUtilisateur(): HasMany
+    {
+        return $this->hasMany(NotificationUtilisateur::class, 'idUtilisateurDestinataire', 'idUtilisateur')
+            ->orderByDesc('idNotificationUser');
     }
 
     public function cours(): HasMany

@@ -21,6 +21,10 @@ class UpdateDefiRequest extends FormRequest
             'typeDefi' => 'sometimes|required|in:' . implode(',', Defi::TYPES),
             'contenuConfiguration' => 'sometimes|required',
             'scoreMinimum' => 'sometimes|required|numeric|between:0,10',
+            'niveauDifficulte' => 'sometimes|nullable|string|in:DEBUTANT,INTERMEDIAIRE,AVANCE,EXPERT',
+            'dureeIndicativeMinutes' => 'sometimes|nullable|integer|between:1,180',
+            'explicationPedagogique' => 'sometimes|nullable|string',
+            'objectifsLies' => 'sometimes|nullable|array',
         ];
     }
 }

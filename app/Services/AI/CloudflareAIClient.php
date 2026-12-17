@@ -65,6 +65,82 @@ class CloudflareAIClient
     }
 
     /**
+     * Liste les modèles de génération de texte réellement disponibles dans le compte Cloudflare,
+     * avec repli propre sur le catalogue vérifié lorsque le compte n'est pas interrogé.
+     *
+     * @return array{source: string, configured: bool, activeModel: string, models: list<array{name: string, description: string, jsonMode: bool}>}
+     */
+    public function listAvailableModels(): array
+    {
+        $fallbackCatalog = [
+            ['name' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'description' => 'Meta Llama 3.3 70B FP8 Fast (JSON Mode natif)', 'jsonMode' => true],
+            ['name' => '@cf/meta/llama-3.1-8b-instruct', 'description' => 'Meta Llama 3.1 8B Instruct (rapide, JSON Mode natif)', 'jsonMode' => true],
+            ['name' => '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b', 'description' => 'DeepSeek R1 Distill Qwen 32B (JSON Mode)', 'jsonMode' => true],
+            ['name' => '@hf/thebloke/deepseek-coder-6.7b-instruct-awq', 'description' => 'DeepSeek Coder 6.7B Instruct (défis code)', 'jsonMode' => true],
+            ['name' => '@cf/meta/llama-3.2-3b-instruct', 'description' => 'Meta Llama 3.2 3B Instruct', 'jsonMode' => false],
+        ];
+
+        if (! $this->isConfigured()) {
+            return [
+                'source' => 'catalog_offline',
+                'configured' => false,
+                'activeModel' => $this->model,
+                'models' => $fallbackCatalog,
+            ];
+        }
+
+        try {
+            $url = $this->baseUrl.'/accounts/'.rawurlencode((string) $this->accountId).'/ai/models/search?task=Text%20Generation';
+            $response = Http::acceptJson()
+                ->withToken((string) $this->apiToken)
+                ->timeout(min(15, $this->timeout))
+                ->get($url);
+
+            if ($response->successful()) {
+                $rows = (array) ($response->json('result') ?? []);
+                if ($rows !== []) {
+                    $models = [];
+                    foreach (array_slice($rows, 0, 30) as $row) {
+                        if (! is_array($row) || empty($row['name'])) {
+                            continue;
+                        }
+                        $models[] = [
+                            'name' => (string) $row['name'],
+                            'description' => (string) ($row['description'] ?? $row['name']),
+                            'jsonMode' => in_array((string) $row['name'], [
+                                '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+                                '@cf/meta/llama-3.1-8b-instruct',
+                                '@cf/meta/llama-3-8b-instruct',
+                                '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b',
+                                '@hf/nousresearch/hermes-2-pro-mistral-7b',
+                                '@hf/thebloke/deepseek-coder-6.7b-instruct-awq',
+                            ], true),
+                        ];
+                    }
+
+                    if ($models !== []) {
+                        return [
+                            'source' => 'cloudflare_account_api',
+                            'configured' => true,
+                            'activeModel' => $this->model,
+                            'models' => $models,
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Repli sur le catalogue vérifié sans interrompre l'interface
+        }
+
+        return [
+            'source' => 'catalog_fallback',
+            'configured' => true,
+            'activeModel' => $this->model,
+            'models' => $fallbackCatalog,
+        ];
+    }
+
+    /**
      * Appel simple (sans outils).
      *
      * @param  array<int, array{role: string, content: mixed}>  $messages
@@ -88,6 +164,115 @@ class CloudflareAIClient
     public function chatWithTools(array $messages, array $tools, array $options = []): array
     {
         return $this->send($messages, $tools, $options);
+    }
+
+    /**
+     * Génération structurée unique : demande un JSON conforme au schéma,
+     * le décode et le valide (JsonSchemaValidator). Un seul retry en cas de
+     * JSON illisible, de schéma non respecté ou d'erreur fournisseur
+     * transitoire (réseau, 429, 5xx) ; aucun retry pour les erreurs de
+     * configuration/authentification/requête invalide.
+     *
+     * @param  array<string, mixed>  $schema   Sous-ensemble JSON Schema (type, required, properties, items, enum, bornes)
+     * @param  array<string, mixed>  $options  system, temperature, max_completion_tokens
+     * @throws CloudflareAIException configuration/auth (relancée immédiate) ou fournisseur après retry
+     * @throws RuntimeException       JSON/schéma invalide après retry
+     */
+    public function generateJSON(string $prompt, array $schema, array $options = []): array
+    {
+        $messages = [
+            [
+                'role' => 'system',
+                'content' => (string) ($options['system'] ?? "Tu réponds UNIQUEMENT avec un JSON valide conforme au schéma demandé, sans Markdown ni texte autour.\nSchéma JSON : ".json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
+            ],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+        $chatOptions = [
+            'temperature' => $options['temperature'] ?? 0.3,
+            'max_completion_tokens' => $options['max_completion_tokens'] ?? 2048,
+        ];
+        if (! empty($options['model'])) {
+            $chatOptions['model'] = (string) $options['model'];
+        }
+        if (! empty($options['use_response_format'])) {
+            $chatOptions['response_format'] = [
+                'type' => 'json_schema',
+                'json_schema' => $schema,
+            ];
+        }
+
+        $lastError = null;
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            try {
+                $result = $this->chat($messages, $chatOptions);
+                [$ok, $decoded] = $this->decodeJsonContent((string) ($result['content'] ?? ''));
+
+                if (! $ok || ! is_array($decoded)) {
+                    throw new RuntimeException('La réponse IA est inexploitable (JSON invalide).');
+                }
+
+                $errors = $this->schemaValidator->validate($decoded, $schema);
+                if ($errors !== []) {
+                    throw new RuntimeException('La réponse IA ne respecte pas le schéma ('.implode(' ; ', array_slice($errors, 0, 5)).').');
+                }
+
+                return $decoded;
+            } catch (CloudflareAIException $exception) {
+                $lastError = $exception;
+
+                $retryable = in_array($exception->category, [
+                    CloudflareAIException::CATEGORY_NETWORK,
+                    CloudflareAIException::CATEGORY_PROVIDER_UNAVAILABLE,
+                    CloudflareAIException::CATEGORY_RATE_LIMIT,
+                    CloudflareAIException::CATEGORY_INVALID_RESPONSE,
+                ], true);
+
+                if (! $retryable || $attempt === 2) {
+                    throw $exception;
+                }
+            } catch (RuntimeException $exception) {
+                $lastError = $exception;
+
+                if ($attempt === 2) {
+                    throw $exception;
+                }
+
+                $messages[] = ['role' => 'user', 'content' => 'Ta réponse précédente était invalide ('.$exception->getMessage().'). Réessaie en répondant uniquement avec le JSON conforme au schéma.'];
+            }
+        }
+
+        throw $lastError ?? new RuntimeException('La génération JSON a échoué.');
+    }
+
+    /** @return array{0: bool, 1: mixed} [succès, valeur décodée] */
+    private function decodeJsonContent(string $content): array
+    {
+        $content = trim($content);
+        $content = preg_replace('/^```(?:json)?\s*/i', '', $content) ?? $content;
+        $content = preg_replace('/\s*```$/', '', $content) ?? $content;
+
+        $candidates = [$content];
+        $start = min(
+            array_filter([
+                strpos($content, '{') !== false ? strpos($content, '{') : null,
+                strpos($content, '[') !== false ? strpos($content, '[') : null,
+            ]) ?: [null]
+        );
+        $endBrace = strrpos($content, '}');
+        $endBracket = strrpos($content, ']');
+        $end = max($endBrace !== false ? $endBrace : -1, $endBracket !== false ? $endBracket : -1);
+        if ($start !== null && $end >= $start) {
+            $candidates[] = substr($content, $start, $end - $start + 1);
+        }
+
+        foreach ($candidates as $candidate) {
+            $decoded = json_decode($candidate, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return [true, $decoded];
+            }
+        }
+
+        return [false, null];
     }
 
     /**
@@ -126,11 +311,15 @@ class CloudflareAIClient
         }
 
         $payload = [
-            'model' => $this->model,
+            'model' => (string) ($options['model'] ?? $this->model),
             'messages' => $messages,
             'stream' => false,
             'temperature' => $options['temperature'] ?? 0.2,
         ];
+
+        if (! empty($options['response_format']) && is_array($options['response_format'])) {
+            $payload['response_format'] = $options['response_format'];
+        }
 
         $reasoningEffort = $options['reasoning_effort'] ?? $this->reasoningEffort;
         if (is_string($reasoningEffort) && $reasoningEffort !== '') {

@@ -12,6 +12,9 @@ export interface RegisterData {
   email: string
   motDePasse: string
   motDePasseConfirmation: string
+  telephone?: string
+  niveauEtude?: string
+  etablissement?: string
   role?: UserRole
 }
 
@@ -19,6 +22,12 @@ export interface AuthResponse {
   token: string
   utilisateur: User
   message?: string
+}
+
+export interface RegisterResponse {
+  message: string
+  utilisateur: User
+  token?: string
 }
 
 export interface AuthError {

@@ -64,6 +64,14 @@ export interface CurrentTestResponse {
   test: StudentPositioningTest
 }
 
+export interface CourseGateStatus {
+  requis: boolean
+  dejaPasse: boolean
+  titreTest?: string
+  niveau?: string
+  statutValidation?: string
+}
+
 export interface SubmitAnswer {
   idQuestionTest: number
   idOptionTest?: number | null

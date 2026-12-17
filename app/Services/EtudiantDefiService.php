@@ -22,31 +22,55 @@ class EtudiantDefiService
      */
     public function getSallesAutoriseesIds(Utilisateur $etudiant): array
     {
+        $ids = [];
+
         $groupe = $this->groupeAccesService->getGroupeActifCoherent($etudiant);
-        if (! $groupe || ! $groupe->parcours) {
-            return [];
+        if ($groupe && $groupe->parcours) {
+            $parcours = $groupe->parcours;
+            $idSallesParcours = $parcours->salles->pluck('idSalle')->map(fn ($id) => (int) $id)->all();
+            if ($idSallesParcours !== []) {
+                // Initialiser les lignes manquantes avant toute décision d'accès.
+                $this->etudiantJeuService->getMonParcours($etudiant);
+
+                $ids = ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
+                    ->whereIn('idSalle', $idSallesParcours)
+                    ->whereIn('statutProgressionEtudiant', [
+                        ProgressionEtudiant::STATUT_DEBLOQUEE,
+                        ProgressionEtudiant::STATUT_EN_COURS,
+                        ProgressionEtudiant::STATUT_TERMINEE,
+                    ])
+                    ->pluck('idSalle')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+            }
         }
 
-        $parcours = $groupe->parcours;
+        // Inclure aussi les salles Escape Game débloquées par la progression de chapitre
+        $coursAutorises = $this->groupeAccesService->getCoursAutorisesIds($etudiant);
+        if ($coursAutorises !== []) {
+            $sallesChapitreDebloquees = SalleJeu::whereHas('chapitre', function ($q) use ($coursAutorises, $etudiant): void {
+                $q->whereIn('idCours', $coursAutorises)
+                    ->whereHas('progressions', function ($p) use ($etudiant): void {
+                        $p->where('idUtilisateur', $etudiant->idUtilisateur)
+                            ->where('escapeGameDebloque', true);
+                    });
+            })->pluck('idSalle')->map(fn ($id) => (int) $id)->all();
 
-        $idSallesParcours = $parcours->salles->pluck('idSalle')->map(fn ($id) => (int) $id)->all();
-        if ($idSallesParcours === []) {
-            return [];
+            $ids = array_values(array_unique(array_merge($ids, $sallesChapitreDebloquees)));
         }
 
-        // Initialiser les lignes manquantes avant toute décision d'accès.
-        $this->etudiantJeuService->getMonParcours($etudiant);
+        // Filtrer toute salle liée à un chapitre dont les prérequis ou le chapitre précédent sont verrouillés
+        $sallesChapitres = SalleJeu::whereIn('idSalle', $ids)->whereNotNull('idChapitre')->get();
+        $parcoursService = app(ParcoursPedagogiqueService::class);
+        foreach ($sallesChapitres as $sc) {
+            try {
+                $parcoursService->assertSalleChapitreAccessible($etudiant, $sc);
+            } catch (\Throwable) {
+                $ids = array_values(array_diff($ids, [(int) $sc->idSalle]));
+            }
+        }
 
-        return ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
-            ->whereIn('idSalle', $idSallesParcours)
-            ->whereIn('statutProgressionEtudiant', [
-                ProgressionEtudiant::STATUT_DEBLOQUEE,
-                ProgressionEtudiant::STATUT_EN_COURS,
-                ProgressionEtudiant::STATUT_TERMINEE,
-            ])
-            ->pluck('idSalle')
-            ->map(fn ($id) => (int) $id)
-            ->all();
+        return $ids;
     }
 
     /**

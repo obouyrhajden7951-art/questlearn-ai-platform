@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { isMockEnabled } from '@/services/api'
+import { isMockEnabled, apiClient } from '@/services/api'
 import {
   Swords,
   Lightbulb,
@@ -10,10 +10,16 @@ import {
   ArrowLeft,
   Send,
   ShieldAlert,
+  Bot,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { StarRating } from '@/components/gamification/StarRating'
 import { MatchGame } from '@/modules/student/challenges/components/MatchGame'
+import { TrueFalseQuestion } from '@/modules/student/challenges/components/QuestionTypes/TrueFalseQuestion'
+import { OpenQuestion } from '@/modules/student/challenges/components/QuestionTypes/OpenQuestion'
+import { InteractiveMatchGame } from '@/modules/student/challenges/components/QuestionTypes/InteractiveMatchGame'
+import { InteractiveVideoChallenge } from '@/modules/student/challenges/components/QuestionTypes/InteractiveVideoChallenge'
+import { CodeChallenge } from '@/modules/student/challenges/components/QuestionTypes/CodeChallenge'
 import { Alert } from '@/components/ui/Alert'
 import { StudentLoadingScreen } from '@/components/characters/StudentLoadingScreen'
 import { studentChallengeService } from '@/modules/student/challenges/services/StudentChallengeService'
@@ -31,7 +37,12 @@ export const StudentChallengesView: React.FC = () => {
   const [attempt, setAttempt] = useState<StudentAttempt | null>(null)
   const [hintsState, setHintsState] = useState<StudentHintsState | null>(null)
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number[]>>({})
+  const [textAnswers, setTextAnswers] = useState<Record<number, string>>({})
+  const [pairAnswers, setPairAnswers] = useState<Record<number, Array<{ gauche: string; droite: string }>>>({})
   const [revealedHints, setRevealedHints] = useState<Record<number, string>>({})
+  const [ragHelpPrompt, setRagHelpPrompt] = useState('')
+  const [ragHelpReply, setRagHelpReply] = useState<string | null>(null)
+  const [ragHelpLoading, setRagHelpLoading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -108,15 +119,44 @@ export const StudentChallengesView: React.FC = () => {
     }
   }
 
+  const handleAskChallengeRag = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!challenge || !ragHelpPrompt.trim() || ragHelpLoading) return
+    setRagHelpLoading(true)
+    try {
+      const res = await apiClient.post('/etudiant/ai/challenge-help', {
+        idDefi: challenge.idDefi,
+        question: ragHelpPrompt.trim(),
+      })
+      setRagHelpReply(res.data?.data?.answer ?? 'Consultez les notions clés du chapitre.')
+    } catch {
+      setRagHelpReply('Assistant RAG temporairement indisponible.')
+    } finally {
+      setRagHelpLoading(false)
+    }
+  }
+
   const handleSubmit = async () => {
-    if (!challenge || !attempt) return
+    if (!challenge || !attempt || submitting) return
     setSubmitting(true)
     setErrorMsg(null)
     try {
-      const payload = challenge.questions.map((q) => ({
-        idQuestion: q.idQuestion,
-        selectedOptionIds: selectedAnswers[q.idQuestion] || [],
-      }))
+      const payload = challenge.questions.map((q) => {
+        const isAssociation = q.typeQuestionDefi === 'ASSOCIATION'
+        const isCode = q.typeQuestionDefi === 'DEBUG'
+        let texteLibre = textAnswers[q.idQuestion]
+        if (isAssociation) {
+          texteLibre = JSON.stringify({ paires: pairAnswers[q.idQuestion] ?? [] })
+        } else if (isCode && !texteLibre && q.codeInitial) {
+          texteLibre = q.codeInitial
+        }
+
+        return {
+          idQuestion: q.idQuestion,
+          selectedOptionIds: selectedAnswers[q.idQuestion] || [],
+          texteLibre,
+        }
+      })
       const result = await studentChallengeService.submitAttempt(attempt.idTentative, payload)
       setAttempt(result)
     } catch (err) {
@@ -276,7 +316,61 @@ export const StudentChallengesView: React.FC = () => {
                 handleToggleOption(idQuestion, idOption, false)
               }}
             />
+          ) : challenge.typeDefi === 'VIDEO_INTERACTIVE' ? (
+            <InteractiveVideoChallenge
+              videoUrl={(challenge.contenuConfiguration?.urlVideo as string | undefined) || (challenge.contenuConfiguration?.cheminVideo as string | undefined)}
+              questions={challenge.questions}
+              selectedAnswers={selectedAnswers}
+              textAnswers={textAnswers}
+              onSelectOption={(idQ, idOpt) => handleToggleOption(idQ, idOpt, false)}
+              onChangeText={(idQ, val) => setTextAnswers((prev) => ({ ...prev, [idQ]: val }))}
+            />
           ) : challenge.questions.map((q) => {
+            if (q.typeQuestionDefi === 'VRAI_FAUX') {
+              return (
+                <TrueFalseQuestion
+                  key={q.idQuestion}
+                  question={q}
+                  selectedOptionId={selectedAnswers[q.idQuestion]?.[0]}
+                  textValue={textAnswers[q.idQuestion]}
+                  onSelectOption={(idOpt) => handleToggleOption(q.idQuestion, idOpt, false)}
+                  onSelectText={(val) => setTextAnswers((prev) => ({ ...prev, [q.idQuestion]: val }))}
+                />
+              )
+            }
+            if (q.typeQuestionDefi === 'TEXTE' || q.typeQuestionDefi === 'AUTRE') {
+              return (
+                <OpenQuestion
+                  key={q.idQuestion}
+                  question={q}
+                  value={textAnswers[q.idQuestion] ?? ''}
+                  onChange={(val) => setTextAnswers((prev) => ({ ...prev, [q.idQuestion]: val }))}
+                />
+              )
+            }
+            if (q.typeQuestionDefi === 'ASSOCIATION') {
+              return (
+                <InteractiveMatchGame
+                  key={q.idQuestion}
+                  question={q}
+                  elementsGauche={challenge.contenuConfiguration?.elementsGauche as string[] | undefined}
+                  elementsDroite={challenge.contenuConfiguration?.elementsDroite as string[] | undefined}
+                  value={pairAnswers[q.idQuestion] ?? []}
+                  onChange={(pairs) => setPairAnswers((prev) => ({ ...prev, [q.idQuestion]: pairs }))}
+                />
+              )
+            }
+            if (q.typeQuestionDefi === 'DEBUG') {
+              return (
+                <CodeChallenge
+                  key={q.idQuestion}
+                  question={q}
+                  value={textAnswers[q.idQuestion] ?? q.codeInitial ?? ''}
+                  onChange={(code) => setTextAnswers((prev) => ({ ...prev, [q.idQuestion]: code }))}
+                />
+              )
+            }
+
             const isMultiple = q.typeQuestionDefi === 'QCM_MULTIPLE'
             const chosen = selectedAnswers[q.idQuestion] || []
 
@@ -336,6 +430,33 @@ export const StudentChallengesView: React.FC = () => {
               <span>{submitting ? 'Correction en cours...' : 'Soumettre mes réponses'}</span>
             </button>
           </div>
+
+          <form onSubmit={(e) => void handleAskChallengeRag(e)} className="p-5 rounded-3xl ql-card space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#A78BFA] flex items-center gap-2">
+              <Bot className="w-4 h-4 text-[#22D3EE]" /> Aide RAG guidée (sans donner la solution)
+            </h4>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={ragHelpPrompt}
+                onChange={(e) => setRagHelpPrompt(e.target.value)}
+                placeholder="Besoin d'un rappel de cours pour ce défi ?"
+                className="flex-1 rounded-xl border border-white/15 bg-black/30 px-3.5 py-2 text-xs text-white"
+              />
+              <button
+                type="submit"
+                disabled={ragHelpLoading || !ragHelpPrompt.trim()}
+                className="px-4 py-2 rounded-xl bg-[#8B5CF6]/25 border border-[#A78BFA]/40 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+              >
+                {ragHelpLoading ? 'Analyse...' : 'Demander un rappel'}
+              </button>
+            </div>
+            {ragHelpReply && (
+              <div className="p-3 rounded-xl bg-black/30 border border-white/10 text-xs text-slate-200 whitespace-pre-line">
+                {ragHelpReply}
+              </div>
+            )}
+          </form>
         </div>
       )}
 
@@ -367,6 +488,13 @@ export const StudentChallengesView: React.FC = () => {
           </div>
 
           <StarRating stars={attempt.etoilesObtenues ?? 0} size="lg" />
+
+          {attempt.defi?.explicationPedagogique && (
+            <div className="p-4 rounded-2xl bg-black/25 border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <strong className="text-[#22D3EE] block mb-1">Explication pédagogique :</strong>
+              {attempt.defi.explicationPedagogique}
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-3">
             {attempt.statutTentative === 'ECHOUEE' && (

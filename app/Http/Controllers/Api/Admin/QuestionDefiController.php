@@ -41,6 +41,12 @@ class QuestionDefiController extends Controller
             'typeQuestionDefi' => ['sometimes', 'required', 'in:' . implode(',', QuestionDefi::TYPES)],
             'baremeQuestionDefi' => ['sometimes', 'required', 'numeric', 'gt:0'],
             'ordreQuestionDefi' => ['sometimes', 'required', 'integer', 'min:1'],
+            'criteresCorrection' => ['sometimes', 'nullable', 'array'],
+            'explicationReponse' => ['sometimes', 'nullable', 'string'],
+            'timestampVideoSecondes' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'langageCode' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'codeInitial' => ['sometimes', 'nullable', 'string'],
+            'casTests' => ['sometimes', 'nullable', 'array'],
         ]);
         $question = $this->questionService->updateQuestion($questionId, $data);
 

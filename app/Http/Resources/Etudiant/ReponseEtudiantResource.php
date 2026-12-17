@@ -26,6 +26,7 @@ class ReponseEtudiantResource extends JsonResource
         if ($isClosed) {
             $data['pointsObtenus'] = (float) $this->pointsObtenus;
             $data['estCorrecteReponseEtudiant'] = (bool) $this->estCorrecteReponseEtudiant;
+            $data['explicationReponse'] = $this->question?->explicationReponse;
         }
 
         return $data;

@@ -30,7 +30,7 @@ class DefiController extends Controller
     {
         $filters = $request->validate([
             'idSalle' => ['sometimes', 'integer', 'exists:salle_jeu,idSalle'],
-            'typeDefi' => ['sometimes', 'string', 'in:QCM,ASSOCIATION,VIDEO_INTERACTIVE,GLISSER_DEPOSER,DEBUG,ENIGME,AUTRE'],
+            'typeDefi' => ['sometimes', 'string', 'in:' . implode(',', \App\Models\Defi::TYPES)],
             'statutValidation' => ['sometimes', 'string', 'in:A_VALIDER,VALIDE,REFUSE'],
             'recherche' => ['sometimes', 'string', 'max:100'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],

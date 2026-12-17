@@ -36,7 +36,16 @@ class DefiService
         // Valider selon le type de défi
         switch ($typeDefi) {
             case Defi::TYPE_QCM:
-                // Optionnel ou structure QCM : peut spécifier randomize, displayMode, timer, etc.
+                break;
+            case Defi::TYPE_VRAI_FAUX:
+                if (isset($config['affirmations']) && !is_array($config['affirmations'])) {
+                    throw new DefiValidationException("La configuration d'un défi VRAI_FAUX doit contenir un tableau d'affirmations.");
+                }
+                break;
+            case Defi::TYPE_OUVERT:
+                if (isset($config['criteres']) && !is_array($config['criteres'])) {
+                    throw new DefiValidationException("La configuration d'un défi OUVERT doit contenir des critères explicites de correction.");
+                }
                 break;
             case Defi::TYPE_ASSOCIATION:
                 if (isset($config['paires']) && !is_array($config['paires'])) {
@@ -44,7 +53,7 @@ class DefiService
                 }
                 break;
             case Defi::TYPE_VIDEO_INTERACTIVE:
-                if (empty($config['urlVideo']) && empty($config['cheminVideo']) && empty($config['pointsInteraction'])) {
+                if (empty($config['urlVideo']) && empty($config['cheminVideo']) && empty($config['pointsInteraction']) && empty($config['idRessourceVideo'])) {
                     throw new DefiValidationException("La configuration d'un défi VIDEO_INTERACTIVE doit spécifier des points d'interaction ou une vidéo.");
                 }
                 break;
@@ -59,9 +68,6 @@ class DefiService
                 }
                 break;
             case Defi::TYPE_ENIGME:
-                if (empty($config['indicesVisuels']) && empty($config['formatAttendu']) && empty($config['texteEnigme'])) {
-                    // Libre
-                }
                 break;
         }
 
@@ -112,6 +118,12 @@ class DefiService
             'statutValidation' => Defi::STATUT_A_VALIDER,
             'dateGeneration' => now(),
             'dateValidation' => null,
+            'niveauDifficulte' => $data['niveauDifficulte'] ?? 'INTERMEDIAIRE',
+            'dureeIndicativeMinutes' => (int) ($data['dureeIndicativeMinutes'] ?? 10),
+            'explicationPedagogique' => $data['explicationPedagogique'] ?? null,
+            'objectifsLies' => $data['objectifsLies'] ?? null,
+            'versionDefi' => (int) ($data['versionDefi'] ?? 1),
+            'sourceGeneration' => $data['sourceGeneration'] ?? 'MANUEL',
         ])->load(['salle.chapitre']);
     }
 
@@ -205,6 +217,19 @@ class DefiService
             if (isset($data['consigne'])) {
                 $defi->consigne = $data['consigne'];
             }
+            if (array_key_exists('niveauDifficulte', $data)) {
+                $defi->niveauDifficulte = $data['niveauDifficulte'];
+            }
+            if (array_key_exists('dureeIndicativeMinutes', $data)) {
+                $defi->dureeIndicativeMinutes = (int) $data['dureeIndicativeMinutes'];
+            }
+            if (array_key_exists('explicationPedagogique', $data)) {
+                $defi->explicationPedagogique = $data['explicationPedagogique'];
+            }
+            if (array_key_exists('objectifsLies', $data)) {
+                $defi->objectifsLies = $data['objectifsLies'];
+            }
+            $defi->versionDefi = max(1, (int) $defi->versionDefi) + 1;
 
             $defi->typeDefi = $typeDefi;
             if ($defi->statutValidation !== Defi::STATUT_A_VALIDER) {

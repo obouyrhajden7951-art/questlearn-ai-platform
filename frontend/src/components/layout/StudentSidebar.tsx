@@ -12,6 +12,7 @@ import {
   Trophy,
   Award,
   User,
+  Users,
   LogOut,
   X,
   Star,
@@ -26,7 +27,8 @@ export interface StudentSidebarProps {
 const STUDENT_NAV_ITEMS = [
   { to: '/student/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/student/learning-path', label: 'Mon parcours', icon: Compass },
-  { to: '/student/courses', label: 'Mes cours', icon: BookOpen },
+  { to: '/student/courses', label: 'Catalogue & Cours', icon: BookOpen },
+  { to: '/student/groups', label: 'Mes groupes', icon: Users },
   { to: '/student/missions', label: 'Mes missions', icon: Swords },
   { to: '/student/ai-assistant', label: 'Assistant IA', icon: Bot, badge: 'RAG' },
   { to: '/student/rewards', label: 'Mes récompenses', icon: Trophy },

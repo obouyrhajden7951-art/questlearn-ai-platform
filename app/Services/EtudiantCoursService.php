@@ -12,39 +12,113 @@ use Illuminate\Support\Collection;
 
 class EtudiantCoursService
 {
-    public function __construct(protected EtudiantGroupeAccesService $groupeAccesService) {}
+    public function __construct(
+        protected EtudiantGroupeAccesService $groupeAccesService,
+        protected AccessCodeService $accessCodeService,
+    ) {}
 
     /**
-     * Get accessible courses for the authenticated student.
-     * Accessible only if:
-     * - The student has an active group (appartenance_groupe -> groupe -> cours).
-     * - The course is PUBLIE.
+     * Liste des cours publiés accessibles à l'étudiant connecté
+     * (appartenance à un groupe autorisé + code d'accès validé si exigé).
      */
     public function getCoursAccessibles(Utilisateur $etudiant): Collection
     {
-        $activeGroup = $this->groupeAccesService->getGroupeActifCoherent($etudiant);
+        $groupes = $this->groupeAccesService->getGroupesActifsCoherents($etudiant);
+        $groupIds = $groupes->pluck('idGroupe')->map(fn ($id) => (int) $id)->all();
+        $allowedCourseIds = $this->groupeAccesService->getCoursAutorisesIds($etudiant);
 
-        if (! $activeGroup) {
+        if ($allowedCourseIds === []) {
             return collect();
         }
 
-        return Cours::where('idCours', $activeGroup->idCours)
+        return Cours::whereIn('idCours', $allowedCourseIds)
             ->where('statutCours', Cours::STATUT_PUBLIE)
             ->withCount('chapitres')
-            ->get();
+            ->get()
+            ->filter(function (Cours $cours) use ($etudiant, $groupIds): bool {
+                if (! $this->accessCodeService->coursExigeCode($cours, $groupIds)) {
+                    return true;
+                }
+
+                return $this->accessCodeService->etudiantAValideCode((int) $cours->idCours, (int) $etudiant->idUtilisateur);
+            })
+            ->values();
     }
 
     /**
-     * Verify that student has access to course and course is published.
+     * Catalogue global : affiche tous les cours publiés à tout étudiant validé,
+     * en distinguant explicitement cours accessibles et cours verrouillés.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getCatalogueGlobal(Utilisateur $etudiant): array
+    {
+        if (! $etudiant->isEtudiant() || ! $etudiant->isActive()) {
+            throw new CourseNotAccessibleException('Votre compte doit être validé pour consulter le catalogue.');
+        }
+
+        $groupes = $this->groupeAccesService->getGroupesActifsCoherents($etudiant);
+        $groupIds = $groupes->pluck('idGroupe')->map(fn ($id) => (int) $id)->all();
+        $allowedCourseIds = $this->groupeAccesService->getCoursAutorisesIds($etudiant);
+
+        $courses = Cours::where('statutCours', Cours::STATUT_PUBLIE)
+            ->withCount('chapitres')
+            ->with([
+                'chapitres' => fn ($q) => $q->orderBy('ordreChapitre')->with('objectifsPedagogiques'),
+            ])
+            ->orderByDesc('idCours')
+            ->get();
+
+        return $courses->map(function (Cours $cours) use ($etudiant, $groupIds, $allowedCourseIds): array {
+            return $this->buildCatalogEntry($cours, $etudiant, $groupIds, $allowedCourseIds);
+        })->values()->all();
+    }
+
+    /**
+     * Fiche de présentation d'un cours publié depuis le catalogue global
+     * (accessible à tout étudiant validé même si le contenu complet est verrouillé).
+     *
+     * @return array<string, mixed>
+     */
+    public function getCoursPresentation(int $idCours, Utilisateur $etudiant): array
+    {
+        if (! $etudiant->isEtudiant() || ! $etudiant->isActive()) {
+            throw new CourseNotAccessibleException('Votre compte doit être validé pour consulter cette fiche de cours.');
+        }
+
+        $cours = Cours::where('idCours', $idCours)
+            ->where('statutCours', Cours::STATUT_PUBLIE)
+            ->withCount('chapitres')
+            ->with([
+                'chapitres' => fn ($q) => $q->orderBy('ordreChapitre')->with(['objectifsPedagogiques', 'ressources']),
+            ])
+            ->firstOrFail();
+
+        $groupes = $this->groupeAccesService->getGroupesActifsCoherents($etudiant);
+        $groupIds = $groupes->pluck('idGroupe')->map(fn ($id) => (int) $id)->all();
+        $allowedCourseIds = $this->groupeAccesService->getCoursAutorisesIds($etudiant);
+
+        return $this->buildCatalogEntry($cours, $etudiant, $groupIds, $allowedCourseIds, includePresentationChapters: true);
+    }
+
+    /**
+     * Vérifie les 5 conditions obligatoires d'accès au cours :
+     * 1. Compte validé, 2. Non suspendu, 3. Groupe autorisé, 4. Code valide si exigé, 5. Cours publié.
      *
      * @throws CourseNotAccessibleException
      */
     public function verifyCourseAccess(int $idCours, Utilisateur $etudiant): Cours
     {
-        $activeGroup = $this->groupeAccesService->getGroupeActifCoherent($etudiant);
+        if (! $etudiant->isEtudiant() || ! $etudiant->isActive()) {
+            throw new CourseNotAccessibleException('Votre compte n’est pas validé ou est suspendu.');
+        }
 
-        if (! $activeGroup || (int) $activeGroup->idCours !== $idCours) {
-            throw new CourseNotAccessibleException();
+        $groupes = $this->groupeAccesService->getGroupesActifsCoherents($etudiant);
+        $groupIds = $groupes->pluck('idGroupe')->map(fn ($id) => (int) $id)->all();
+        $allowedCourseIds = $this->groupeAccesService->getCoursAutorisesIds($etudiant);
+
+        if (! in_array($idCours, $allowedCourseIds, true)) {
+            throw new CourseNotAccessibleException("Ce cours n'est pas autorisé pour votre groupe.");
         }
 
         $cours = Cours::where('idCours', $idCours)
@@ -52,58 +126,157 @@ class EtudiantCoursService
             ->first();
 
         if (! $cours) {
-            throw new CourseNotAccessibleException();
+            throw new CourseNotAccessibleException("Ce cours n'est pas publié.");
+        }
+
+        if ($this->accessCodeService->coursExigeCode($cours, $groupIds)
+            && ! $this->accessCodeService->etudiantAValideCode($idCours, (int) $etudiant->idUtilisateur)) {
+            throw new CourseNotAccessibleException("Un code d'accès valide est requis pour ouvrir ce cours.");
         }
 
         return $cours;
     }
 
-    /**
-     * Detailed view of a course for an authorized student.
-     */
     public function getCoursDetails(int $idCours, Utilisateur $etudiant): Cours
     {
         $this->verifyCourseAccess($idCours, $etudiant);
 
         return Cours::with([
-            'chapitres' => fn ($q) => $q->orderBy('ordreChapitre', 'asc')->withCount('lecons'),
+            'chapitres' => fn ($q) => $q->orderBy('ordreChapitre', 'asc')
+                ->where(function ($sub): void {
+                    $sub->whereNull('statutPublication')->orWhere('statutPublication', 'PUBLIE');
+                })
+                ->withCount('lecons'),
         ])->findOrFail($idCours);
     }
 
-    /**
-     * View chapter details for an authorized student.
-     */
     public function getChapitreDetails(int $idChapitre, Utilisateur $etudiant): Chapitre
     {
-        $chapitre = Chapitre::with(['cours', 'objectifsPedagogiques', 'lecons' => fn ($q) => $q->orderBy('ordreLecon', 'asc')->withCount('ressources')])
-            ->findOrFail($idChapitre);
+        $chapitre = Chapitre::with([
+            'cours',
+            'objectifsPedagogiques',
+            'ressources',
+            'ressourcesDirectes',
+            'lecons' => fn ($q) => $q->orderBy('ordreLecon', 'asc')
+                ->where(function ($sub): void {
+                    $sub->whereNull('statutPublication')->orWhere('statutPublication', 'PUBLIE');
+                })
+                ->withCount('ressources'),
+        ])->findOrFail($idChapitre);
+
+        if ($chapitre->statutPublication === Chapitre::STATUT_BROUILLON) {
+            throw new CourseNotAccessibleException('Ce chapitre n’est pas encore publié.');
+        }
 
         $this->verifyCourseAccess($chapitre->idCours, $etudiant);
+        app(ParcoursPedagogiqueService::class)->assertChapitreDebloque($etudiant, $chapitre);
 
         return $chapitre;
     }
 
-    /**
-     * View lesson details for an authorized student.
-     */
     public function getLeconDetails(int $idLecon, Utilisateur $etudiant): Lecon
     {
         $lecon = Lecon::with(['chapitre.cours', 'ressources'])->findOrFail($idLecon);
 
+        if ($lecon->chapitre?->statutPublication === Chapitre::STATUT_BROUILLON
+            || $lecon->statutPublication === Lecon::STATUT_BROUILLON) {
+            throw new CourseNotAccessibleException('Cette leçon n’est pas encore publiée.');
+        }
+
         $this->verifyCourseAccess($lecon->chapitre->idCours, $etudiant);
+        app(ParcoursPedagogiqueService::class)->assertChapitreDebloque($etudiant, $lecon->chapitre);
 
         return $lecon;
     }
 
-    /**
-     * Verify access and get resource for file download.
-     */
     public function getRessourceAccessible(int $idRessource, Utilisateur $etudiant): Ressource
     {
-        $ressource = Ressource::with('lecon.chapitre.cours')->findOrFail($idRessource);
+        $ressource = Ressource::with(['lecon.chapitre.cours', 'chapitre.cours'])->findOrFail($idRessource);
+        $courseId = $ressource->lecon?->chapitre?->idCours ?? $ressource->chapitre?->idCours;
 
-        $this->verifyCourseAccess($ressource->lecon->chapitre->idCours, $etudiant);
+        if (! $courseId) {
+            throw new CourseNotAccessibleException();
+        }
+
+        $this->verifyCourseAccess((int) $courseId, $etudiant);
 
         return $ressource;
+    }
+
+    /**
+     * @param  list<int>  $groupIds
+     * @param  list<int>  $allowedCourseIds
+     * @return array<string, mixed>
+     */
+    private function buildCatalogEntry(
+        Cours $cours,
+        Utilisateur $etudiant,
+        array $groupIds,
+        array $allowedCourseIds,
+        bool $includePresentationChapters = false
+    ): array {
+        $estDansGroupe = in_array((int) $cours->idCours, $allowedCourseIds, true);
+        $codeRequis = $this->accessCodeService->coursExigeCode($cours, $groupIds);
+        $codeValide = $codeRequis
+            ? $this->accessCodeService->etudiantAValideCode((int) $cours->idCours, (int) $etudiant->idUtilisateur)
+            : true;
+
+        $estAccessible = $estDansGroupe && (! $codeRequis || $codeValide);
+        $motifVerrouillage = null;
+        if (! $estDansGroupe) {
+            $motifVerrouillage = "Ce cours n'est pas associé à votre groupe actif.";
+        } elseif ($codeRequis && ! $codeValide) {
+            $motifVerrouillage = "Un code d'accès est exigé pour ouvrir les chapitres de ce cours.";
+        }
+
+        $objectifs = is_array($cours->objectifsResume) && $cours->objectifsResume !== []
+            ? $cours->objectifsResume
+            : $cours->chapitres
+                ->flatMap(fn (Chapitre $ch) => $ch->objectifsPedagogiques->pluck('libelle'))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+        $entry = [
+            'idCours' => $cours->idCours,
+            'titreCours' => $cours->titreCours,
+            'descriptionCours' => $cours->descriptionCours,
+            'categorie' => $cours->categorie ?? 'Informatique',
+            'niveauDifficulte' => $cours->niveauDifficulte ?? 'INTERMEDIAIRE',
+            'dureeEstimeeHeures' => $cours->dureeEstimeeHeures ?? max(2, $cours->chapitres_count * 2),
+            'nombreChapitres' => $cours->chapitres_count ?? $cours->chapitres->count(),
+            'objectifsPedagogiques' => $objectifs,
+            'estDansGroupe' => $estDansGroupe,
+            'codeRequis' => $codeRequis,
+            'codeValide' => $codeValide,
+            'estAccessible' => $estAccessible,
+            'verrouille' => ! $estAccessible,
+            'motifVerrouillage' => $motifVerrouillage,
+        ];
+
+        if ($includePresentationChapters) {
+            $entry['chapitresApercu'] = $cours->chapitres->map(fn (Chapitre $ch) => [
+                'idChapitre' => $ch->idChapitre,
+                'titreChapitre' => $ch->titreChapitre,
+                'descriptionChapitre' => $ch->descriptionChapitre,
+                'ordreChapitre' => $ch->ordreChapitre,
+                'objectifsPedagogiques' => $ch->objectifsPedagogiques->pluck('libelle')->values()->all(),
+            ])->values()->all();
+
+            $entry['ressourcesPresentation'] = $cours->chapitres
+                ->flatMap(fn (Chapitre $ch) => $ch->ressources)
+                ->filter(fn (Ressource $r) => (bool) ($r->estPresentation ?? false))
+                ->map(fn (Ressource $r) => [
+                    'idRessource' => $r->idRessource,
+                    'titreRessource' => $r->titreRessource,
+                    'typeRessource' => $r->typeRessource,
+                    'descriptionRessource' => $r->descriptionRessource,
+                ])
+                ->values()
+                ->all();
+        }
+
+        return $entry;
     }
 }

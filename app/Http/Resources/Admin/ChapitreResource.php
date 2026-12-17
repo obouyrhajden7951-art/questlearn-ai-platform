@@ -15,6 +15,7 @@ class ChapitreResource extends JsonResource
             'titreChapitre' => $this->titreChapitre,
             'descriptionChapitre' => $this->descriptionChapitre,
             'ordreChapitre' => $this->ordreChapitre,
+            'statutPublication' => $this->statutPublication ?? 'PUBLIE',
             'nombreLecons' => $this->lecons_count ?? ($this->relationLoaded('lecons') ? $this->lecons->count() : null),
             'lecons' => LeconResource::collection($this->whenLoaded('lecons')),
             'objectifsPedagogiques' => ObjectifPedagogiqueResource::collection($this->whenLoaded('objectifsPedagogiques')),

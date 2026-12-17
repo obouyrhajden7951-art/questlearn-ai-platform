@@ -27,6 +27,7 @@ class TentativeResource extends JsonResource
                     'consigne' => $this->defi->consigne,
                     'typeDefi' => $this->defi->typeDefi,
                     'scoreMinimum' => (float) $this->defi->scoreMinimum,
+                    'explicationPedagogique' => $this->when($this->isTerminee(), $this->defi->explicationPedagogique),
                     'salle' => $this->defi->salle ? [
                         'idSalle' => $this->defi->salle->idSalle,
                         'nomSalle' => $this->defi->salle->nomSalle,

@@ -44,11 +44,22 @@ class AdminStatisticsService
             ->where('statutNotificationAdmin', 'NON_LUE')
             ->count();
 
+        $demandesInscription = DB::table('utilisateur')
+            ->where('role', 'ETUDIANT')
+            ->where('statutCompte', 'EN_ATTENTE')
+            ->count();
+
+        $defisAValider = DB::table('defi')
+            ->where('statutValidation', 'A_VALIDER')
+            ->count();
+
         return [
             'etudiants_actifs' => $etudiants,
             'groupes' => $groupes,
             'cours_publies' => $coursPub,
             'defis_valides' => $defisValides,
+            'defis_a_valider' => $defisAValider,
+            'demandes_inscription_attente' => $demandesInscription,
             'tentatives_total' => $totalTentatives,
             'defis_reussis' => $defisReussis,
             'defis_echoues' => $defisEchoues,

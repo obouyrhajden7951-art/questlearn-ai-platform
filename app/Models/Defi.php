@@ -12,6 +12,8 @@ class Defi extends Model
     use HasFactory;
 
     public const TYPE_QCM = 'QCM';
+    public const TYPE_VRAI_FAUX = 'VRAI_FAUX';
+    public const TYPE_OUVERT = 'OUVERT';
     public const TYPE_ASSOCIATION = 'ASSOCIATION';
     public const TYPE_VIDEO_INTERACTIVE = 'VIDEO_INTERACTIVE';
     public const TYPE_GLISSER_DEPOSER = 'GLISSER_DEPOSER';
@@ -21,6 +23,8 @@ class Defi extends Model
 
     public const TYPES = [
         self::TYPE_QCM,
+        self::TYPE_VRAI_FAUX,
+        self::TYPE_OUVERT,
         self::TYPE_ASSOCIATION,
         self::TYPE_VIDEO_INTERACTIVE,
         self::TYPE_GLISSER_DEPOSER,
@@ -58,12 +62,21 @@ class Defi extends Model
         'dateGeneration',
         'dateValidation',
         'dateRetrait',
+        'niveauDifficulte',
+        'dureeIndicativeMinutes',
+        'explicationPedagogique',
+        'objectifsLies',
+        'versionDefi',
+        'sourceGeneration',
     ];
 
     protected function casts(): array
     {
         return [
             'scoreMinimum' => 'float',
+            'dureeIndicativeMinutes' => 'integer',
+            'versionDefi' => 'integer',
+            'objectifsLies' => 'array',
             'dateGeneration' => 'datetime',
             'dateValidation' => 'datetime',
             'dateRetrait' => 'datetime',

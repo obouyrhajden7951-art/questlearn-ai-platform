@@ -3,6 +3,8 @@
  * Phase 10 — QuestLearn AI
  */
 
+import type { LessonBlock } from '@/types/lessonBlocks.types'
+
 export type CourseStatus = 'NON_COMMENCE' | 'EN_COURS' | 'TERMINE' | 'VERROUILLE'
 export type LessonStatus = 'NON_COMMENCE' | 'EN_COURS' | 'TERMINE'
 export type CourseDifficulty = 'DEBUTANT' | 'INTERMEDIAIRE' | 'AVANCE' | 'EXPERT'
@@ -14,6 +16,7 @@ export interface StudentResource {
   description?: string
   typeRessource: ResourceType
   urlOuFichier: string
+  urlExterne?: string | null
   tailleOctets?: number
   telechargeable: boolean
 }
@@ -31,6 +34,16 @@ export interface StudentLesson {
   videoUrl?: string
   ressources: StudentResource[]
   notions: string[]
+  pagesLecon?: StudentLessonPage[]
+  blocsInteractifs?: LessonBlock[]
+}
+
+export interface StudentLessonPage {
+  titre: string
+  sections: Array<{ titre: string; contenu: string }>
+  exemples?: string[]
+  pointsCles?: string[]
+  resume?: string
 }
 
 export interface StudentChapter {
@@ -63,6 +76,13 @@ export interface StudentCourse {
   objectifsPedagogiques: string[]
   prerequis: string[]
   derniereLeconId?: number
+  estDansGroupe?: boolean
+  codeRequis?: boolean
+  codeValide?: boolean
+  estAccessible?: boolean
+  verrouille?: boolean
+  motifVerrouillage?: string | null
+  ressourcesPresentation?: StudentResource[]
   chapitres: StudentChapter[]
 }
 

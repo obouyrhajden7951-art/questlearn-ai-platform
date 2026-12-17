@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AccessCodeController;
 use App\Http\Controllers\Api\Admin\AdminAIDifficultyController;
 use App\Http\Controllers\Api\Admin\AgentController;
 use App\Http\Controllers\Api\Admin\AIAnalysisController;
@@ -11,28 +12,35 @@ use App\Http\Controllers\Api\Admin\AdminPositionnementController;
 use App\Http\Controllers\Api\Admin\AdminTentativeController;
 use App\Http\Controllers\Api\Admin\ChapitreController;
 use App\Http\Controllers\Api\Admin\CoursController;
+use App\Http\Controllers\Api\Admin\CourseChapterGenerationController;
 use App\Http\Controllers\Api\Admin\DefiController;
 use App\Http\Controllers\Api\Admin\EtapeParcoursController;
 use App\Http\Controllers\Api\Admin\EtudiantController;
+use App\Http\Controllers\Api\Admin\EvaluationChapitreController;
 use App\Http\Controllers\Api\Admin\GroupeController;
 use App\Http\Controllers\Api\Admin\IndiceController;
 use App\Http\Controllers\Api\Admin\LeconController;
 use App\Http\Controllers\Api\Admin\NotificationAdminController;
 use App\Http\Controllers\Api\Admin\ObjectifPedagogiqueController;
 use App\Http\Controllers\Api\Admin\ParcoursController;
+use App\Http\Controllers\Api\Admin\PedagogicalAIController;
 use App\Http\Controllers\Api\Admin\PersonnageIAController;
 use App\Http\Controllers\Api\Admin\QuestionDefiController;
 use App\Http\Controllers\Api\Admin\RessourceController;
 use App\Http\Controllers\Api\Admin\SalleJeuController;
+use App\Http\Controllers\Api\Admin\SupabaseStorageController;
 use App\Http\Controllers\Api\ActivityHistoryController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GamificationController;
 use App\Http\Controllers\Api\Etudiant\ChatbotController;
+use App\Http\Controllers\Api\Etudiant\CommentaireController;
 use App\Http\Controllers\Api\Etudiant\CompanionController;
 use App\Http\Controllers\Api\Etudiant\DifficultyMasteryController;
 use App\Http\Controllers\Api\Etudiant\EtudiantCoursController;
 use App\Http\Controllers\Api\Etudiant\EtudiantDefiController;
 use App\Http\Controllers\Api\Etudiant\EtudiantEspaceController;
+use App\Http\Controllers\Api\Etudiant\ParcoursChapitreController;
+use App\Http\Controllers\Api\Etudiant\RagStudentHelpController;
 use App\Http\Controllers\Api\Etudiant\EtudiantJeuController;
 use App\Http\Controllers\Api\Etudiant\HintController;
 use App\Http\Controllers\Api\Etudiant\ProgressionController;
@@ -41,6 +49,8 @@ use App\Http\Controllers\Api\Etudiant\StudentDashboardController;
 use App\Http\Controllers\Api\Etudiant\StudentExamController;
 use App\Http\Controllers\Api\Etudiant\StudentPositionnementController;
 use App\Http\Controllers\Api\Etudiant\TentativeController;
+use App\Http\Controllers\Api\UserFeedbackController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\UtilisateurController;
 use App\Http\Controllers\Api\SimulationController;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +80,12 @@ Route::prefix('auth')->group(function (): void {
 
 Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::get('/utilisateur/me', [UtilisateurController::class, 'me']);
+
+    Route::prefix('notifications')->group(function (): void {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::post('/read-all', [NotificationController::class, 'markAllAsRead']);
+    });
 });
 
 // =========================================================================
@@ -83,13 +99,19 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::post('/{simulation}/approve', [SimulationController::class, 'approve'])->whereNumber('simulation');
         Route::post('/{simulation}/publish', [SimulationController::class, 'publish'])->whereNumber('simulation');
     });
-    // --- Phase 2: Gestion des étudiants ---
+    // --- Phase 2: Gestion des étudiants & validation des inscriptions ---
+    Route::get('/inscriptions', [EtudiantController::class, 'inscriptions']);
     Route::prefix('etudiants')->group(function (): void {
         Route::post('/', [EtudiantController::class, 'store']);
         Route::get('/', [EtudiantController::class, 'index']);
         Route::get('/{id}', [EtudiantController::class, 'show'])->whereNumber('id');
         Route::put('/{id}', [EtudiantController::class, 'update'])->whereNumber('id');
         Route::patch('/{id}/statut', [EtudiantController::class, 'updateStatut'])->whereNumber('id');
+        Route::post('/{id}/valider', [EtudiantController::class, 'valider'])->whereNumber('id');
+        Route::post('/{id}/refuser', [EtudiantController::class, 'refuser'])->whereNumber('id');
+        Route::post('/{id}/suspendre', [EtudiantController::class, 'suspendre'])->whereNumber('id');
+        Route::post('/{id}/reactiver', [EtudiantController::class, 'reactiver'])->whereNumber('id');
+        Route::get('/{id}/decisions', [EtudiantController::class, 'decisions'])->whereNumber('id');
         Route::post('/{id}/changer-groupe', [EtudiantController::class, 'changerGroupe'])->whereNumber('id');
     });
 
@@ -99,6 +121,17 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/', [GroupeController::class, 'index']);
         Route::get('/{id}', [GroupeController::class, 'show'])->whereNumber('id');
         Route::put('/{id}', [GroupeController::class, 'update'])->whereNumber('id');
+        Route::patch('/{id}/archiver', [GroupeController::class, 'archiver'])->whereNumber('id');
+
+        Route::get('/{id}/cours', [GroupeController::class, 'coursAssocies'])->whereNumber('id');
+        Route::post('/{id}/cours', [GroupeController::class, 'associerCours'])->whereNumber('id');
+        Route::delete('/{idGroupe}/cours/{idCours}', [GroupeController::class, 'retirerCours'])
+            ->whereNumber('idGroupe')
+            ->whereNumber('idCours');
+
+        Route::get('/{id}/etudiants', [GroupeController::class, 'etudiants'])->whereNumber('id');
+        Route::get('/{id}/progressions', [GroupeController::class, 'progressions'])->whereNumber('id');
+        Route::get('/{id}/statistiques', [GroupeController::class, 'statistiques'])->whereNumber('id');
 
         Route::post('/{idGroupe}/etudiants', [GroupeController::class, 'affecterEtudiant'])->whereNumber('idGroupe');
         Route::delete('/{idGroupe}/etudiants/{idUtilisateur}', [GroupeController::class, 'retirerEtudiant'])
@@ -121,26 +154,49 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         // Chapitres imbriqués dans un cours
         Route::post('/{idCours}/chapitres', [ChapitreController::class, 'store'])->whereNumber('idCours');
         Route::get('/{idCours}/chapitres', [ChapitreController::class, 'index'])->whereNumber('idCours');
+
+        // Brouillons de chapitres générés par Cloudflare depuis un PDF (tranches de 10 pages)
+        Route::post('/{idCours}/generate-chapters-from-pdf', [CourseChapterGenerationController::class, 'generate'])->whereNumber('idCours');
+    });
+
+    // --- Phase 4B: Codes d'accès sécurisés aux cours ---
+    Route::prefix('codes-acces')->group(function (): void {
+        Route::get('/', [AccessCodeController::class, 'index']);
+        Route::post('/', [AccessCodeController::class, 'store']);
+        Route::put('/{id}', [AccessCodeController::class, 'update'])->whereNumber('id');
+        Route::post('/{id}/renouveler', [AccessCodeController::class, 'renew'])->whereNumber('id');
+        Route::patch('/{id}/desactiver', [AccessCodeController::class, 'deactivate'])->whereNumber('id');
+        Route::get('/{id}/utilisations', [AccessCodeController::class, 'usages'])->whereNumber('id');
     });
 
     // --- Phase 3: Gestion des chapitres ---
     Route::prefix('chapitres')->group(function (): void {
         Route::get('/{id}', [ChapitreController::class, 'show'])->whereNumber('id');
         Route::put('/{id}', [ChapitreController::class, 'update'])->whereNumber('id');
+        Route::patch('/{id}/publication', [ChapitreController::class, 'updatePublication'])->whereNumber('id');
         Route::delete('/{id}', [ChapitreController::class, 'destroy'])->whereNumber('id');
 
         // Leçons et objectifs imbriqués dans un chapitre
         Route::post('/{idChapitre}/lecons', [LeconController::class, 'store'])->whereNumber('idChapitre');
         Route::get('/{idChapitre}/lecons', [LeconController::class, 'index'])->whereNumber('idChapitre');
+        Route::post('/{idChapitre}/generate-lesson', [ChapitreController::class, 'generateLesson'])->whereNumber('idChapitre');
+        Route::post('/{idChapitre}/generate-lessons-from-pdf', [ChapitreController::class, 'generateLessonsFromPdf'])->whereNumber('idChapitre');
         Route::post('/{idChapitre}/objectifs', [ObjectifPedagogiqueController::class, 'store'])->whereNumber('idChapitre');
         Route::get('/{idChapitre}/objectifs', [ObjectifPedagogiqueController::class, 'index'])->whereNumber('idChapitre');
+        Route::post('/{idChapitre}/ressources', [\App\Http\Controllers\Api\Admin\RessourceController::class, 'storeForChapter'])->whereNumber('idChapitre');
+        Route::get('/{idChapitre}/ressources', [\App\Http\Controllers\Api\Admin\RessourceController::class, 'indexForChapter'])->whereNumber('idChapitre');
+        Route::get('/{idChapitre}/evaluation', [EvaluationChapitreController::class, 'show'])->whereNumber('idChapitre');
+        Route::put('/{idChapitre}/evaluation', [EvaluationChapitreController::class, 'upsert'])->whereNumber('idChapitre');
     });
 
     // --- Phase 3: Gestion des leçons ---
     Route::prefix('lecons')->group(function (): void {
         Route::get('/{id}', [LeconController::class, 'show'])->whereNumber('id');
+        Route::get('/{id}/preview', [LeconController::class, 'preview'])->whereNumber('id');
         Route::put('/{id}', [LeconController::class, 'update'])->whereNumber('id');
+        Route::patch('/{id}/publication', [LeconController::class, 'updatePublication'])->whereNumber('id');
         Route::delete('/{id}', [LeconController::class, 'destroy'])->whereNumber('id');
+        Route::post('/{id}/generate-content', [LeconController::class, 'generateContent'])->whereNumber('id');
 
         // Ressources d'une leçon
         Route::post('/{idLecon}/ressources', [RessourceController::class, 'store'])->whereNumber('idLecon');
@@ -263,7 +319,19 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/analyses/{id}', [AIAnalysisController::class, 'showAnalysis'])->whereNumber('id');
 
         // Agent IA administrateur (orchestration Cloudflare, lecture seule à ce stade)
-        Route::post('/agent/run', [AgentController::class, 'run'])->name('admin.ai.agent.run');
+        Route::post('/agent/run', [AgentController::class, 'run'])->name('admin.ai.agent.run')->middleware('throttle:ai-admin');
+
+        // Cloudflare Workers AI + RAG : génération pédagogique structurée (brouillons à valider)
+        Route::get('/capabilities', [PedagogicalAIController::class, 'capabilities']);
+        Route::post('/generate-activity', [PedagogicalAIController::class, 'generateActivity'])->middleware('throttle:ai-admin');
+        Route::post('/defis/{idDefi}/regenerate', [PedagogicalAIController::class, 'regenerateDefi'])->whereNumber('idDefi')->middleware('throttle:ai-admin');
+        Route::get('/generation-history', [PedagogicalAIController::class, 'history']);
+    });
+
+    // Supabase Storage — bucket des PDF de cours (copies serveur via clé secrète)
+    Route::prefix('supabase')->group(function (): void {
+        Route::get('/storage', [SupabaseStorageController::class, 'index']);
+        Route::post('/storage/copy', [SupabaseStorageController::class, 'copy']);
     });
 
     // Phase 9: Module de test de positionnement initial
@@ -348,14 +416,34 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
     });
     // Phase 2: Groupe & Profil
     Route::get('/mon-groupe', [EtudiantEspaceController::class, 'monGroupe']);
+    Route::get('/mes-groupes', [EtudiantEspaceController::class, 'mesGroupes']);
     Route::get('/profil', [EtudiantEspaceController::class, 'profil']);
 
-    // Phase 3: Consultation Pédagogique (Cours autorisés uniquement)
+    // Barre de commentaires des utilisateurs (fin de page étudiant)
+    Route::get('/commentaires', [CommentaireController::class, 'index']);
+    Route::post('/commentaires', [CommentaireController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/feedback', [UserFeedbackController::class, 'store'])->middleware('throttle:feedback');
+
+    // Phase 3 & 4B: Catalogue global & Consultation Pédagogique
+    Route::get('/cours/catalogue', [EtudiantCoursController::class, 'catalogue']);
     Route::get('/cours', [EtudiantCoursController::class, 'index']);
+    Route::get('/cours/{id}/presentation', [EtudiantCoursController::class, 'presentation'])->whereNumber('id');
+    Route::post('/cours/{id}/code-acces', [EtudiantCoursController::class, 'validerCodeAcces'])
+        ->whereNumber('id')
+        ->middleware('throttle:10,1');
     Route::get('/cours/{id}', [EtudiantCoursController::class, 'show'])->whereNumber('id');
+    Route::get('/cours/{idCours}/parcours', [ParcoursChapitreController::class, 'parcoursCours'])->whereNumber('idCours');
     Route::get('/chapitres/{id}', [EtudiantCoursController::class, 'showChapitre'])->whereNumber('id');
+    Route::post('/chapitres/{idChapitre}/terminer', [ParcoursChapitreController::class, 'terminerChapitre'])->whereNumber('idChapitre');
+    Route::get('/chapitres/{idChapitre}/evaluation', [ParcoursChapitreController::class, 'showEvaluation'])->whereNumber('idChapitre');
+    Route::post('/chapitres/{idChapitre}/evaluation/soumettre', [ParcoursChapitreController::class, 'soumettreEvaluation'])->whereNumber('idChapitre');
+    Route::get('/chapitres/{idChapitre}/escape-game', [ParcoursChapitreController::class, 'escapeGame'])->whereNumber('idChapitre');
     Route::get('/lecons/{id}', [EtudiantCoursController::class, 'showLecon'])->whereNumber('id');
+    Route::post('/lecons/{id}/progression', [EtudiantCoursController::class, 'updateProgressionLecon'])->whereNumber('id');
+    Route::post('/lecons/{id}/verifier-activite', [EtudiantCoursController::class, 'verifierActiviteLecon'])->whereNumber('id');
     Route::get('/ressources/{id}/fichier', [EtudiantCoursController::class, 'downloadRessource'])->whereNumber('id');
+    Route::get('/ressources/{id}/progression-pdf', [EtudiantCoursController::class, 'getProgressionPdf'])->whereNumber('id');
+    Route::put('/ressources/{id}/progression-pdf', [EtudiantCoursController::class, 'updateProgressionPdf'])->whereNumber('id');
 
     // Phase 4: Parcours de Jeu & Choix Personnage IA
     Route::get('/mon-parcours', [EtudiantJeuController::class, 'monParcours']);
@@ -407,7 +495,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
         Route::get('/companion-conversations/{id}', [CompanionController::class, 'show'])->whereNumber('id');
         Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id');
 
-        // Difficultés et Maîtrise
+        // Difficultés et Maîtrise & aide contextuelle RAG
+        Route::post('/lesson-help', [RagStudentHelpController::class, 'lessonHelp'])->middleware('throttle:ai-chat');
+        Route::post('/challenge-help', [RagStudentHelpController::class, 'challengeHelp'])->middleware('throttle:ai-chat');
         Route::get('/difficulties', [DifficultyMasteryController::class, 'getDifficulties']);
         Route::get('/mastery', [DifficultyMasteryController::class, 'getMastery']);
         Route::get('/mastery/{notionId}', [DifficultyMasteryController::class, 'getMasteryForNotion'])->whereNumber('notionId');
@@ -440,6 +530,11 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
 
 // Alias /student pour compatibilité avec l'énoncé du prompt
 Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('student')->group(function (): void {
+    Route::get('/cours/{idCours}/parcours', [ParcoursChapitreController::class, 'parcoursCours'])->whereNumber('idCours');
+    Route::post('/chapitres/{idChapitre}/terminer', [ParcoursChapitreController::class, 'terminerChapitre'])->whereNumber('idChapitre');
+    Route::get('/chapitres/{idChapitre}/evaluation', [ParcoursChapitreController::class, 'showEvaluation'])->whereNumber('idChapitre');
+    Route::post('/chapitres/{idChapitre}/evaluation/soumettre', [ParcoursChapitreController::class, 'soumettreEvaluation'])->whereNumber('idChapitre');
+    Route::get('/chapitres/{idChapitre}/escape-game', [ParcoursChapitreController::class, 'escapeGame'])->whereNumber('idChapitre');
     Route::get('/defis', [EtudiantDefiController::class, 'index']);
     Route::get('/defis/{id}', [EtudiantDefiController::class, 'show'])->whereNumber('id');
     Route::post('/defis/{idDefi}/start', [TentativeController::class, 'start'])->whereNumber('idDefi');
@@ -480,6 +575,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('student'
         Route::get('/companion-conversations', [CompanionController::class, 'index']);
         Route::get('/companion-conversations/{id}', [CompanionController::class, 'show'])->whereNumber('id');
         Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id');
+
+        Route::post('/lesson-help', [RagStudentHelpController::class, 'lessonHelp'])->middleware('throttle:ai-chat');
+        Route::post('/challenge-help', [RagStudentHelpController::class, 'challengeHelp'])->middleware('throttle:ai-chat');
 
         Route::get('/difficulties', [DifficultyMasteryController::class, 'getDifficulties']);
         Route::get('/mastery', [DifficultyMasteryController::class, 'getMastery']);

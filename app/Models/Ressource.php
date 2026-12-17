@@ -37,12 +37,19 @@ class Ressource extends Model
         'typeRessource',
         'cheminFichier',
         'descriptionRessource',
+        'tailleOctets',
+        'mimeTypeReel',
+        'estTelechargeable',
+        'estPresentation',
     ];
 
     protected function casts(): array
     {
         return [
             'dateAjout' => 'datetime',
+            'tailleOctets' => 'integer',
+            'estTelechargeable' => 'boolean',
+            'estPresentation' => 'boolean',
         ];
     }
 

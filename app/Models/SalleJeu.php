@@ -29,12 +29,18 @@ class SalleJeu extends Model
         'typeSalle',
         'cheminImage3d',
         'cheminScene3d',
+        'scoreMinimumSalle',
+        'nbActivitesObligatoires',
+        'activitesIndispensablesJson',
     ];
 
     protected function casts(): array
     {
         return [
             'ordreSalleJeu' => 'integer',
+            'scoreMinimumSalle' => 'float',
+            'nbActivitesObligatoires' => 'integer',
+            'activitesIndispensablesJson' => 'array',
         ];
     }
 

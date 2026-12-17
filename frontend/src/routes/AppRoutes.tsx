@@ -56,6 +56,8 @@ import { StudentGameView } from '@/features/student/views/StudentGameView'
 import { StudentChallengesView } from '@/features/student/views/StudentChallengesView'
 import { StudentResultsView } from '@/features/student/views/StudentResultsView'
 import { StudentProfileView } from '@/features/student/views/StudentProfileView'
+import { StudentGroupsView } from '@/features/student/views/StudentGroupsView'
+import { StudentPositioningPage } from '@/modules/student/positioning/pages/StudentPositioningPage'
 import { StudentAIAssistantPage } from '@/modules/student/ai/pages/StudentAIAssistantPage'
 import { StudentRewardsPage } from '@/modules/student/rewards/pages/StudentRewardsPage'
 
@@ -132,6 +134,7 @@ export const AppRoutes = () => {
             <Route path="/student/ai-assistant" element={<StudentAIAssistantPage />} />
             <Route path="/student/rewards" element={<StudentRewardsPage />} />
             <Route path="/student/results" element={<StudentResultsView />} />
+            <Route path="/student/groups" element={<StudentGroupsView />} />
             <Route path="/student/profile" element={<StudentProfileView />} />
           </Route>
 

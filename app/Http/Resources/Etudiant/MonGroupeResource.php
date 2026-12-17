@@ -20,12 +20,20 @@ class MonGroupeResource extends JsonResource
                 'titreCours' => $this->cours->titreCours,
                 'descriptionCours' => $this->cours->descriptionCours,
             ]),
+            'coursAssocies' => $this->when(
+                $this->relationLoaded('coursAssocies'),
+                fn () => $this->coursAssocies->map(fn ($c) => [
+                    'idCours' => $c->idCours,
+                    'titreCours' => $c->titreCours,
+                    'statutCours' => $c->statutCours,
+                    'dateAssociation' => $c->pivot?->dateAssociation,
+                ])->values()
+            ),
             'parcours' => $this->when($this->relationLoaded('parcours') && $this->parcours, fn () => [
                 'idParcours' => $this->parcours->idParcours,
                 'nomParcours' => $this->parcours->nomParcours,
                 'descriptionParcours' => $this->parcours->descriptionParcours,
             ]),
-            // Never expose private info of fellow students (only public identifiers)
             'membres' => $this->when(
                 $this->relationLoaded('etudiantsActifs'),
                 fn () => $this->etudiantsActifs->map(fn ($m) => [

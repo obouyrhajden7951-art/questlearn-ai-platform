@@ -14,6 +14,7 @@ class Groupe extends Model
 
     public const STATUT_ACTIF = 'ACTIF';
     public const STATUT_INACTIF = 'INACTIF';
+    public const STATUT_ARCHIVE = 'ARCHIVE';
 
     protected $table = 'groupe';
     protected $primaryKey = 'idGroupe';
@@ -27,12 +28,14 @@ class Groupe extends Model
         'nomGroupe',
         'descriptionGroupe',
         'statutGroupe',
+        'dateArchivage',
     ];
 
     protected function casts(): array
     {
         return [
             'dateCreationGroupe' => 'datetime',
+            'dateArchivage' => 'datetime',
         ];
     }
 
@@ -41,9 +44,20 @@ class Groupe extends Model
         return $this->statutGroupe === self::STATUT_ACTIF;
     }
 
+    public function isArchive(): bool
+    {
+        return $this->statutGroupe === self::STATUT_ARCHIVE;
+    }
+
     public function cours(): BelongsTo
     {
         return $this->belongsTo(Cours::class, 'idCours', 'idCours');
+    }
+
+    public function coursAssocies(): BelongsToMany
+    {
+        return $this->belongsToMany(Cours::class, 'groupe_cours', 'idGroupe', 'idCours')
+            ->withPivot(['idGroupeCours', 'idParcours', 'estPrincipal', 'dateAssociation']);
     }
 
     public function parcours(): BelongsTo

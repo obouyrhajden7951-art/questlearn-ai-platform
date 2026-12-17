@@ -15,6 +15,7 @@ class AffecterEtudiantRequest extends FormRequest
     {
         return [
             'idUtilisateur' => ['required', 'integer', 'exists:utilisateur,idUtilisateur'],
+            'autoriserMultiGroupes' => ['sometimes', 'boolean'],
         ];
     }
 

@@ -36,6 +36,10 @@ class LeconService
             'titreLecon' => $data['titreLecon'],
             'contenuLecon' => $data['contenuLecon'] ?? null,
             'ordreLecon' => $ordre,
+            'statutPublication' => $data['statutPublication'] ?? Lecon::STATUT_PUBLIE,
+            'dureeEstimeeMinutes' => $data['dureeEstimeeMinutes'] ?? 15,
+            'blocsInteractifs' => $data['blocsInteractifs'] ?? null,
+            'pagesLecon' => $data['pagesLecon'] ?? null,
         ]);
     }
 
@@ -91,6 +95,22 @@ class LeconService
 
         if (array_key_exists('contenuLecon', $data)) {
             $lecon->contenuLecon = $data['contenuLecon'];
+        }
+
+        if (isset($data['statutPublication'])) {
+            $lecon->statutPublication = $data['statutPublication'];
+        }
+
+        if (isset($data['dureeEstimeeMinutes'])) {
+            $lecon->dureeEstimeeMinutes = (int) $data['dureeEstimeeMinutes'];
+        }
+
+        if (array_key_exists('blocsInteractifs', $data)) {
+            $lecon->blocsInteractifs = $data['blocsInteractifs'];
+        }
+
+        if (array_key_exists('pagesLecon', $data)) {
+            $lecon->pagesLecon = $data['pagesLecon'];
         }
 
         $lecon->save();

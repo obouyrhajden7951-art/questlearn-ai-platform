@@ -94,6 +94,10 @@ class ChapitreService
             $chapitre->descriptionChapitre = $data['descriptionChapitre'];
         }
 
+        if (isset($data['statutPublication'])) {
+            $chapitre->statutPublication = $data['statutPublication'];
+        }
+
         $chapitre->save();
 
         return $chapitre->fresh(['cours', 'lecons', 'objectifsPedagogiques']);

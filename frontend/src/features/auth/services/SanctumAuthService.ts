@@ -11,9 +11,14 @@ interface LaravelUserPayload {
   prenomUtilisateur?: string
   prenom?: string
   email: string
+  telephone?: string | null
+  niveauEtude?: string | null
+  etablissement?: string | null
   role: 'ADMIN' | 'ETUDIANT'
-  statut?: 'ACTIF' | 'INACTIF' | 'SUSPENDU'
+  statut?: 'ACTIF' | 'INACTIF' | 'SUSPENDU' | 'EN_ATTENTE' | 'VALIDE' | 'REFUSE'
+  statutCompte?: 'EN_ATTENTE' | 'VALIDE' | 'REFUSE' | 'SUSPENDU'
   dateCreation?: string
+  dateCreationUtilisateur?: string
   derniereConnexion?: string | null
   soldeEtoiles?: number
   idGroupe?: number | null
@@ -26,9 +31,13 @@ export function mapSanctumUser(payload: LaravelUserPayload): User {
     nom: payload.nomUtilisateur ?? payload.nom ?? '',
     prenom: payload.prenomUtilisateur ?? payload.prenom ?? '',
     email: payload.email,
+    telephone: payload.telephone ?? null,
+    niveauEtude: payload.niveauEtude ?? null,
+    etablissement: payload.etablissement ?? null,
     role: payload.role,
-    statut: payload.statut ?? 'ACTIF',
-    dateCreation: payload.dateCreation,
+    statut: payload.statutCompte ?? payload.statut ?? 'ACTIF',
+    statutCompte: payload.statutCompte,
+    dateCreation: payload.dateCreation ?? payload.dateCreationUtilisateur,
     derniereConnexion: payload.derniereConnexion ?? null,
     soldeEtoiles: payload.soldeEtoiles,
     idGroupe: payload.idGroupe ?? null,

@@ -12,14 +12,20 @@ class QuestionDefi extends Model
     use HasFactory;
 
     public const TYPE_QCM = 'QCM';
+    public const TYPE_VRAI_FAUX = 'VRAI_FAUX';
     public const TYPE_TEXTE = 'TEXTE';
     public const TYPE_ASSOCIATION = 'ASSOCIATION';
+    public const TYPE_VIDEO_INTERACTIVE = 'VIDEO_INTERACTIVE';
+    public const TYPE_DEBUG = 'DEBUG';
     public const TYPE_AUTRE = 'AUTRE';
 
     public const TYPES = [
         self::TYPE_QCM,
+        self::TYPE_VRAI_FAUX,
         self::TYPE_TEXTE,
         self::TYPE_ASSOCIATION,
+        self::TYPE_VIDEO_INTERACTIVE,
+        self::TYPE_DEBUG,
         self::TYPE_AUTRE,
     ];
 
@@ -35,6 +41,12 @@ class QuestionDefi extends Model
         'typeQuestionDefi',
         'baremeQuestionDefi',
         'ordreQuestionDefi',
+        'criteresCorrection',
+        'explicationReponse',
+        'timestampVideoSecondes',
+        'langageCode',
+        'codeInitial',
+        'casTests',
     ];
 
     protected function casts(): array
@@ -42,6 +54,9 @@ class QuestionDefi extends Model
         return [
             'baremeQuestionDefi' => 'float',
             'ordreQuestionDefi' => 'integer',
+            'criteresCorrection' => 'array',
+            'timestampVideoSecondes' => 'integer',
+            'casTests' => 'array',
         ];
     }
 

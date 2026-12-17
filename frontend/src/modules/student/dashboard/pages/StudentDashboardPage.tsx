@@ -85,6 +85,30 @@ export const StudentDashboardPage: React.FC = () => {
         overallProgressPercent={overallProgress}
       />
 
+      {/* Prochaines activités à réaliser */}
+      {data.nextActivities && data.nextActivities.length > 0 && (
+        <div className="p-6 rounded-3xl ql-card-cyan space-y-4">
+          <h2 className="text-base font-black text-white">Prochaines activités recommandées</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {data.nextActivities.map((act, idx) => (
+              <button
+                key={`${act.route}-${idx}`}
+                type="button"
+                onClick={() => navigate(act.route)}
+                className="text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-[#22D3EE] transition-all flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div>
+                  <div className="text-[11px] font-bold uppercase text-[#22D3EE]">{act.type.replace('_', ' ')}</div>
+                  <div className="text-sm font-bold text-white">{act.titre}</div>
+                  <div className="text-xs text-slate-400">{act.sousTitre}</div>
+                </div>
+                <span className="text-xs font-extrabold text-[#FBBF24]">{act.pourcentage}%</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 3. Section importante : Ta prochaine aventure t'attend + Missions */}
       <ChallengesSection
         recommandes={data.challenges.recommandes}

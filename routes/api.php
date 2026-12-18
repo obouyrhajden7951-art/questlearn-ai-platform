@@ -77,8 +77,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 // =========================================================================
 Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->group(function (): void {
     Route::prefix('simulations')->group(function (): void {
+        Route::get('/', [SimulationController::class, 'index']);
+        Route::get('/templates', [SimulationController::class, 'templates']);
         Route::get('/chapitres', [SimulationController::class, 'chapitres']);
         Route::post('/generate', [SimulationController::class, 'generate'])->middleware('throttle:5,1');
+        Route::post('/suggest', [SimulationController::class, 'suggest'])->middleware('throttle:10,1');
+        Route::post('/', [SimulationController::class, 'store']);
+        Route::put('/{simulation}', [SimulationController::class, 'update'])->whereNumber('simulation');
         Route::get('/{simulation}', [SimulationController::class, 'show'])->whereNumber('simulation');
         Route::post('/{simulation}/approve', [SimulationController::class, 'approve'])->whereNumber('simulation');
         Route::post('/{simulation}/publish', [SimulationController::class, 'publish'])->whereNumber('simulation');

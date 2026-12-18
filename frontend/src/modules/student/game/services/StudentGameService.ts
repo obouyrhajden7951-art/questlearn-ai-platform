@@ -19,12 +19,17 @@ import type {
  */
 export const buildRoomActivities = (
   challenges: Array<{ idDefi: number; typeDefi?: string }>,
-  simulations: Array<{ id: number; idChapitre?: number }>,
+  simulations: Array<{ id: number; idChapitre?: number; idSalle?: number | null }>,
   idChapitre?: number,
+  idSalle?: number,
 ): GameActivity[] => {
   const qcm = challenges.find((c) => c.typeDefi === 'QCM')
   const video = challenges.find((c) => c.typeDefi === 'VIDEO_INTERACTIVE')
-  const simulation = (idChapitre ? simulations.find((s) => s.idChapitre === idChapitre) : undefined) ?? (idChapitre ? undefined : simulations[0])
+  // Un jeu lié à cette salle passe en premier ; sinon un jeu du chapitre qui n'est lié à aucune salle.
+  const simulation =
+    (idSalle ? simulations.find((s) => s.idSalle === idSalle) : undefined) ??
+    (idChapitre ? simulations.find((s) => !s.idSalle && s.idChapitre === idChapitre) : undefined) ??
+    (idChapitre ? undefined : simulations[0])
 
   return [
     {
@@ -159,7 +164,7 @@ export const studentGameService = {
     }
 
     // 3. Les simulations publiées pour le cours de l'étudiant
-    let simulations: Array<{ id: number; idChapitre?: number }> = []
+    let simulations: Array<{ id: number; idChapitre?: number; idSalle?: number | null }> = []
     try {
       const res = await apiClient.get('/etudiant/simulations')
       simulations = Array.isArray(res.data?.data) ? res.data.data : []
@@ -187,7 +192,7 @@ export const studentGameService = {
 
     return {
       ...room,
-      activites: buildRoomActivities(roomChallenges, simulations, room.chapitreAssocie?.idChapitre),
+      activites: buildRoomActivities(roomChallenges, simulations, room.chapitreAssocie?.idChapitre, roomId),
     }
   },
 

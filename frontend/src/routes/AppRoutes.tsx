@@ -46,7 +46,7 @@ import { StudentCoursesCatalogPage } from '@/modules/student/learning/pages/Stud
 import { StudentCourseDetailPage } from '@/modules/student/learning/pages/StudentCourseDetailPage'
 import { StudentChapterDetailPage } from '@/modules/student/learning/pages/StudentChapterDetailPage'
 import { LessonLearningPage } from '@/modules/student/learning/pages/LessonLearningPage'
-import { SimulationStudioPage } from '@/features/simulation-studio/SimulationStudioPage'
+import { GameStudioPage } from '@/features/simulation-studio/GameStudioPage'
 import { StudentSimulationPage } from '@/features/simulation-studio/StudentSimulationPage'
 import { GameWorldPage } from '@/modules/student/game/pages/GameWorldPage'
 import { GameRoomPage } from '@/modules/student/game/pages/GameRoomPage'
@@ -100,7 +100,7 @@ export const AppRoutes = () => {
             <Route path="/admin/resources" element={<ResourcesPage />} />
             <Route path="/admin/ai-analysis" element={<AdminAiAnalysisPage />} />
             <Route path="/admin/agent" element={<AgentIAPage />} />
-            <Route path="/admin/simulation-studio" element={<SimulationStudioPage />} />
+            <Route path="/admin/game-studio" element={<GameStudioPage />} />
             <Route path="/admin/challenges" element={<ChallengesListPage />} />
             <Route path="/admin/rooms" element={<RoomsPage />} />
             <Route path="/admin/challenges/new" element={<ChallengeFormPage />} />

@@ -105,7 +105,7 @@ export const ChallengeAttemptsPage: React.FC = () => {
       </div>
 
       {/* Filtres */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <SearchInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -116,7 +116,7 @@ export const ChallengeAttemptsPage: React.FC = () => {
         <select
           value={groupFilter}
           onChange={(e) => setGroupFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs"
+          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs"
         >
           <option value="ALL">Tous les groupes</option>
           {groups.map((g) => (
@@ -129,7 +129,7 @@ export const ChallengeAttemptsPage: React.FC = () => {
         <select
           value={challengeFilter}
           onChange={(e) => setChallengeFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs"
+          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs"
         >
           <option value="ALL">Tous les défis</option>
           {challenges.map((ch) => (
@@ -142,7 +142,7 @@ export const ChallengeAttemptsPage: React.FC = () => {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs"
+          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs"
         >
           <option value="ALL">Tous les résultats</option>
           <option value="REUSSIE">Réussie</option>
@@ -152,7 +152,7 @@ export const ChallengeAttemptsPage: React.FC = () => {
       </div>
 
       {/* Tableau */}
-      <div className="rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
+      <div className="rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
         {loading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3].map((i) => (

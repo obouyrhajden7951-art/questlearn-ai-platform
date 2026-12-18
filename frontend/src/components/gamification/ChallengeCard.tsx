@@ -38,7 +38,7 @@ export const ChallengeCard = ({
         </p>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-[#E2E6F0] dark:border-[#252D4A]">
+      <div className="flex items-center justify-between pt-2 border-t border-[#E2E6F0] dark:border-[#1F3068]">
         <span className="text-[11px] text-gray-400 flex items-center gap-1">
           <HelpCircle className="w-3 h-3" /> Indices dispo
         </span>

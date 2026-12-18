@@ -1,9 +1,10 @@
 import React from 'react'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useStudentLevelStore } from '@/stores/useStudentLevelStore'
 import { cn } from '@/lib/utils'
+import { BrandMark } from './BrandMark'
 import {
-  Gamepad2,
   LayoutDashboard,
   Compass,
   BookOpen,
@@ -16,6 +17,7 @@ import {
   X,
   Star,
   Sparkles,
+  BarChart3,
 } from 'lucide-react'
 
 export interface StudentSidebarProps {
@@ -24,13 +26,13 @@ export interface StudentSidebarProps {
 }
 
 const STUDENT_NAV_ITEMS = [
-  { to: '/student/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
-  { to: '/student/learning-path', label: 'Mon parcours', icon: Compass },
+  { to: '/student/dashboard', label: 'Accueil', icon: LayoutDashboard, end: true },
   { to: '/student/courses', label: 'Mes cours', icon: BookOpen },
-  { to: '/student/missions', label: 'Mes missions', icon: Swords },
-  { to: '/student/ai-assistant', label: 'Assistant IA', icon: Bot, badge: 'RAG' },
+  { to: '/student/learning-path', label: 'Mon parcours', icon: Compass },
+  { to: '/student/missions', label: 'Défis & QCM', icon: Swords },
+  { to: '/student/ai-assistant', label: 'Compagnon IA', icon: Bot, badge: 'RAG' },
+  { to: '/student/results', label: 'Ma progression', icon: BarChart3 },
   { to: '/student/rewards', label: 'Mes récompenses', icon: Trophy },
-  { to: '/student/results', label: 'Mes résultats', icon: Award },
   { to: '/student/profile', label: 'Mon profil', icon: User },
 ]
 
@@ -39,40 +41,32 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
   onCloseMobile,
 }) => {
   const { user, logout } = useAuthStore()
+  const level = useStudentLevelStore((s) => s.level)
   const navigate = useNavigate()
 
   const handleLogout = () => {
     onCloseMobile()
+    useStudentLevelStore.getState().reset()
     logout()
     navigate('/login', { replace: true })
   }
 
+  // La sidebar reste bleu nuit dans les deux thèmes (comme la maquette)
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#080D21]/95 backdrop-blur-2xl border-r border-white/10 text-slate-100 select-none">
+    <div className="ql-dark-zone flex flex-col h-full bg-[image:var(--ql-sidebar-bg)] border-r border-[var(--ql-sidebar-border)] text-slate-100 select-none">
       {/* 1. Logo QuestLearn AI */}
-      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div className="h-20 px-5 flex items-center justify-between shrink-0">
         <Link
           to="/student/dashboard"
           onClick={onCloseMobile}
           className="flex items-center gap-3 group"
         >
-          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6366F1] via-[#8B5CF6] to-[#06B6D4] p-[1px] shadow-lg shadow-[#06B6D4]/20 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full rounded-[11px] bg-[#080D21] flex items-center justify-center">
-              <Gamepad2 className="w-5 h-5 text-[#22D3EE]" />
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="font-black text-base text-white tracking-tight">
-                Quest<span className="text-[#22D3EE]">Learn</span>
-              </span>
-              <span className="text-[9px] font-extrabold tracking-widest uppercase px-1.5 py-0.5 rounded bg-gradient-to-r from-[#F59E0B]/20 to-[#8B5CF6]/20 border border-[#F59E0B]/40 text-[#FBBF24]">
-                AI
-              </span>
-            </div>
-            <span className="text-[10px] font-semibold text-slate-400 tracking-wide">
-              Espace Apprenant
+          <BrandMark />
+          <div className="flex flex-col leading-tight">
+            <span className="font-black text-lg text-white tracking-tight">
+              QuestLearn <span className="font-semibold text-[#7FB0FF]">AI</span>
             </span>
+            <span className="text-[10px] font-semibold text-slate-400 tracking-wide">Espace Apprenant</span>
           </div>
         </Link>
 
@@ -88,10 +82,10 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
 
       {/* 2. Mini carte joueur */}
       {user && (
-        <div className="px-4 pt-4 pb-2 shrink-0">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-[#0E1736]/90 to-[#090E24]/90 border border-white/10 flex items-center justify-between gap-2.5">
+        <div className="px-4 pb-2 shrink-0">
+          <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#06B6D4] to-[#8B5CF6] flex items-center justify-center text-xs font-black text-white shrink-0 shadow-md shadow-[#06B6D4]/20">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2F6BFF] to-[#8B5CF6] flex items-center justify-center text-xs font-black text-white shrink-0 shadow-md shadow-[#2F6BFF]/25">
                 {user.prenom?.[0]}
                 {user.nom?.[0]}
               </div>
@@ -99,12 +93,12 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
                 <p className="text-xs font-bold text-white truncate">
                   {user.prenom} {user.nom}
                 </p>
-                <p className="text-[10px] text-[#22D3EE] font-semibold truncate">
-                  {user.nomGroupe || 'Académie QuestLearn'}
+                <p className="text-[10px] text-[#7FB0FF] font-semibold truncate">
+                  {level ? `Niveau ${level.level} · ${level.title}` : user.nomGroupe || 'Académie QuestLearn'}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#FBBF24] text-[11px] font-extrabold shrink-0">
+            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5B83D]/15 border border-[#F5B83D]/30 text-[#FBBF24] text-[11px] font-extrabold shrink-0">
               <Star className="w-3 h-3 fill-[#FBBF24]" />
               <span>{user.soldeEtoiles ?? 5}</span>
             </div>
@@ -113,11 +107,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
       )}
 
       {/* 3. Navigation principale */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1" aria-label="Navigation étudiant">
-        <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-          Navigation
-        </p>
-
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5" aria-label="Navigation étudiant">
         {STUDENT_NAV_ITEMS.map((item) => {
           const Icon = item.icon
           return (
@@ -128,10 +118,10 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
               onClick={onCloseMobile}
               className={({ isActive }) =>
                 cn(
-                  'group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 border',
+                  'group flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all duration-150 border',
                   isActive
-                    ? 'bg-gradient-to-r from-[#06B6D4]/20 via-[#6366F1]/15 to-transparent text-white border-[#22D3EE]/35 shadow-sm shadow-[#06B6D4]/10'
-                    : 'text-slate-300 border-transparent hover:text-white hover:bg-white/5'
+                    ? 'bg-gradient-to-r from-[#F5B83D]/18 to-[#2F6BFF]/10 text-white border-[#F5B83D]/55 shadow-[0_0_0_1px_rgba(245,184,61,0.15),0_8px_24px_-10px_rgba(245,184,61,0.35)]'
+                    : 'text-slate-300 border-transparent hover:text-white hover:bg-white/[0.06]'
                 )
               }
             >
@@ -140,14 +130,14 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={cn(
-                        'w-4 h-4 shrink-0 transition-colors',
-                        isActive ? 'text-[#22D3EE]' : 'text-slate-400 group-hover:text-[#22D3EE]'
+                        'w-[18px] h-[18px] shrink-0 transition-colors',
+                        isActive ? 'text-[#F5B83D]' : 'text-[#7FB0FF] group-hover:text-white'
                       )}
                     />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#8B5CF6]/20 text-[#C4B5FD] border border-[#8B5CF6]/35">
+                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#8B5CF6]/25 text-[#C4B5FD] border border-[#8B5CF6]/40">
                       {item.badge}
                     </span>
                   )}
@@ -158,14 +148,14 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
         })}
 
         {/* Raccourci Escape Game 3D */}
-        <div className="pt-4 mt-4 border-t border-white/10">
+        <div className="pt-3 mt-3 border-t border-white/10">
           <Link
             to="/student/game"
             onClick={onCloseMobile}
-            className="flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-[#F59E0B]/15 via-[#8B5CF6]/15 to-[#06B6D4]/15 border border-[#F59E0B]/35 hover:border-[#FBBF24]/70 text-white transition-all group"
+            className="flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-[#F5B83D]/15 via-[#8B5CF6]/15 to-[#2F6BFF]/15 border border-[#F5B83D]/35 hover:border-[#FBBF24]/70 text-white transition-all"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-[#F59E0B]/20 text-[#FBBF24] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#F5B83D]/20 text-[#FBBF24] flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -177,12 +167,20 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
         </div>
       </nav>
 
-      {/* 4. Déconnexion */}
-      <div className="p-3 border-t border-white/10 shrink-0">
+      {/* 4. Slogan + déconnexion */}
+      <div className="p-3 shrink-0 space-y-2">
+        <div className="rounded-2xl border border-[#F5B83D]/30 bg-gradient-to-br from-white/[0.07] to-[#2F6BFF]/10 px-4 py-3 text-center">
+          <Award className="w-5 h-5 text-[#F5B83D] mx-auto mb-1" />
+          <p className="text-[13px] italic font-semibold text-slate-100 leading-snug">
+            Apprendre aujourd'hui,
+            <br />
+            <span className="text-[#F5B83D]">Réussir demain</span>
+          </p>
+        </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition-all cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition-all cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span>Déconnexion</span>
@@ -194,7 +192,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
   return (
     <>
       {/* Sidebar fixe Desktop (lg+) */}
-      <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen z-30">
+      <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen z-30">
         {sidebarContent}
       </aside>
 

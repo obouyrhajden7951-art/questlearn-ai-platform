@@ -46,7 +46,7 @@ export const StarRating = ({
                 sizeStyles[size],
                 isFilled
                   ? 'fill-[#F59E0B] text-[#F59E0B] drop-shadow-sm'
-                  : 'text-gray-300 dark:text-[#252D4A]'
+                  : 'text-gray-300 dark:text-[#1F3068]'
               )}
             />
           </button>

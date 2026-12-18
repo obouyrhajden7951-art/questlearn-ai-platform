@@ -148,7 +148,7 @@ export const ResourcesPage: React.FC = () => {
       <ConfirmationDialog isOpen={deleting !== null} onClose={() => setDeleting(null)} onConfirm={() => void remove()} title="Supprimer cette ressource ?" message="La suppression est effectuée par le service de cours." confirmText="Supprimer" cancelText="Annuler" variant="danger" isLoading={busy} />
 
       {importOpen && (
-        <section className="space-y-3 rounded-2xl border border-[#6C63FF]/30 bg-[#6C63FF]/5 p-4">
+        <section className="space-y-3 rounded-2xl border border-[#2F6BFF]/30 bg-[#2F6BFF]/5 p-4">
           <h2 className="text-sm font-bold">Importer un fichier depuis votre ordinateur</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-xs">Cours
@@ -182,7 +182,7 @@ export const ResourcesPage: React.FC = () => {
         </section>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-[#191F35] md:flex-row">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-[#101D45] md:flex-row">
         <div className="flex-1"><SearchInput value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery('')} placeholder="Rechercher une ressource, un cours ou une leçon" /></div>
         <div className="md:w-56"><Select options={options} value={type} onChange={(e) => setType(e.target.value)} /></div>
         <span className="self-center text-xs text-gray-500"><Filter className="mr-1 inline h-3 w-3" />{visible.length} résultat(s)</span>
@@ -195,7 +195,7 @@ export const ResourcesPage: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {visible.map((r) => (
-            <article key={r.idRessource} className="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-[#191F35] md:flex-row md:items-center md:justify-between">
+            <article key={r.idRessource} className="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-[#101D45] md:flex-row md:items-center md:justify-between">
               <div className="flex items-start gap-3">
                 {icon(r)}
                 <div>

@@ -218,7 +218,7 @@ export const ChallengesListPage: React.FC = () => {
             <select
               value={genRoomId}
               onChange={(e) => setGenRoomId(e.target.value)}
-              className="sm:col-span-2 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              className="sm:col-span-2 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs font-medium"
               aria-label="Salle"
             >
               <option value="">— Choisir une salle —</option>
@@ -229,7 +229,7 @@ export const ChallengesListPage: React.FC = () => {
             <select
               value={genCount}
               onChange={(e) => setGenCount(Number(e.target.value))}
-              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs font-medium"
               aria-label="Nombre de questions"
             >
               {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
@@ -239,7 +239,7 @@ export const ChallengesListPage: React.FC = () => {
             <select
               value={genDifficulty}
               onChange={(e) => setGenDifficulty(e.target.value as 'FACILE' | 'MOYENNE' | 'DIFFICILE')}
-              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+              className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs font-medium"
               aria-label="Difficulté"
             >
               <option value="FACILE">Facile</option>
@@ -261,7 +261,7 @@ export const ChallengesListPage: React.FC = () => {
       <ChallengeStatsCards stats={stats} />
 
       {/* Barre de filtres */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="lg:col-span-2">
           <SearchInput
             value={search}
@@ -274,7 +274,7 @@ export const ChallengesListPage: React.FC = () => {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs font-medium"
         >
           <option value="ALL">Tous les types</option>
           <option value="QCM">QCM</option>
@@ -287,7 +287,7 @@ export const ChallengesListPage: React.FC = () => {
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-xs font-medium"
+          className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs font-medium"
         >
           <option value="ALL">Tous les cours</option>
           {coursesList.map(([id, title]) => (
@@ -301,7 +301,7 @@ export const ChallengesListPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="flex-1 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-2.5 py-2 text-xs font-medium"
+            className="flex-1 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-2.5 py-2 text-xs font-medium"
           >
             <option value="ALL">Tous statuts</option>
             <option value="PUBLIE">Publié</option>
@@ -313,7 +313,7 @@ export const ChallengesListPage: React.FC = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-2.5 py-2 text-xs font-medium"
+            className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-2.5 py-2 text-xs font-medium"
           >
             <option value="date_desc">Plus récents</option>
             <option value="date_asc">Plus anciens</option>
@@ -323,7 +323,7 @@ export const ChallengesListPage: React.FC = () => {
       </div>
 
       {/* Tableau des défis */}
-      <div className="rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3].map((i) => (

@@ -157,7 +157,7 @@ export const ChatbotWidget: React.FC = () => {
     <>
       {/* Panneau de conversation */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 flex h-[min(560px,calc(100vh-8rem))] w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-cyan-400/25 bg-[#0B1026]/95 shadow-2xl shadow-black/60 backdrop-blur">
+        <div className="fixed bottom-24 right-4 sm:right-6 z-50 flex h-[min(560px,calc(100vh-8rem))] w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-cyan-400/25 bg-[var(--ql-panel)] shadow-2xl shadow-black/60 backdrop-blur">
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6366F1]/25 text-[#A5B4FC]">

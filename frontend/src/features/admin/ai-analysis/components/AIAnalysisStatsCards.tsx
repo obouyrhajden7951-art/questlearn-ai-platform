@@ -30,7 +30,7 @@ export const AIAnalysisStatsCards: React.FC<AIAnalysisStatsCardsProps> = ({ stat
                 title="Analyses IA Effectuées"
                 value={stats ? stats.total_analyses.toString() : '0'}
                 subtitle="Rapports pédagogiques archivés"
-                icon={<Brain className="w-5 h-5 text-[#6366F1]" />}
+                icon={<Brain className="w-5 h-5 text-[#2F6BFF]" />}
                 glow="primary"
             />
             <StatCard
@@ -52,7 +52,7 @@ export const AIAnalysisStatsCards: React.FC<AIAnalysisStatsCardsProps> = ({ stat
                     <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Moteur IA Déployé
                     </span>
-                    <div className="p-2 rounded-xl bg-[#6366F1]/10 text-[#6366F1]">
+                    <div className="p-2 rounded-xl bg-[#2F6BFF]/10 text-[#2F6BFF]">
                         <Cpu className="w-5 h-5" />
                     </div>
                 </div>

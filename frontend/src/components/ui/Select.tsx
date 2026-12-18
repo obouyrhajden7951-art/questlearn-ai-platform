@@ -35,15 +35,15 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             className={cn(
               'w-full appearance-none rounded-xl pl-4 pr-10 py-2.5 text-sm transition-all duration-200 outline-none cursor-pointer',
-              'bg-white text-[#20243A] border border-[#E2E6F0] focus:border-[#6C63FF] focus:ring-2 focus:ring-[#6C63FF]/20',
-              'dark:bg-[#151A2E] dark:text-[#F1F3F9] dark:border-[#252D4A] dark:focus:border-[#6C63FF] dark:focus:ring-[#6C63FF]/25',
+              'bg-white text-[#20243A] border border-[#E2E6F0] focus:border-[#2F6BFF] focus:ring-2 focus:ring-[#2F6BFF]/20',
+              'dark:bg-[#0F1B42] dark:text-[#F1F3F9] dark:border-[#1F3068] dark:focus:border-[#2F6BFF] dark:focus:ring-[#2F6BFF]/25',
               error && 'border-[#EF4444] focus:border-[#EF4444] dark:border-[#EF4444]',
               className
             )}
             {...props}
           >
             {options.map((opt) => (
-              <option key={String(opt.value)} value={opt.value} disabled={opt.disabled} className="dark:bg-[#191F35]">
+              <option key={String(opt.value)} value={opt.value} disabled={opt.disabled} className="dark:bg-[#101D45]">
                 {opt.label}
               </option>
             ))}

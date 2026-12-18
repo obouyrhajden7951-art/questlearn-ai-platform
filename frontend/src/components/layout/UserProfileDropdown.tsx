@@ -35,7 +35,7 @@ export const UserProfileDropdown = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1F2937] transition-colors cursor-pointer select-none"
+        className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1B2B5E] transition-colors cursor-pointer select-none"
       >
         <Avatar name={`${user.prenom} ${user.nom}`} size="sm" status="online" />
         <div className="hidden sm:flex flex-col text-left">
@@ -48,8 +48,8 @@ export const UserProfileDropdown = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-3 py-2.5 border-b border-[#E2E8F0] dark:border-[#1F2937]">
+        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#0C1739] border border-[#E2E8F0] dark:border-[#1B2B5E] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div className="px-3 py-2.5 border-b border-[#E2E8F0] dark:border-[#1B2B5E]">
             <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               {user.prenom} {user.nom}
             </p>
@@ -69,7 +69,7 @@ export const UserProfileDropdown = () => {
             <Link
               to={profileLink}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2937] rounded-xl transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1B2B5E] rounded-xl transition-colors"
             >
               <User className="w-4 h-4 text-gray-400" />
               <span>Mon Profil</span>
@@ -79,7 +79,7 @@ export const UserProfileDropdown = () => {
               <Link
                 to="/admin/settings"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2937] rounded-xl transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1B2B5E] rounded-xl transition-colors"
               >
                 <Settings className="w-4 h-4 text-gray-400" />
                 <span>Paramètres Plateforme</span>
@@ -87,7 +87,7 @@ export const UserProfileDropdown = () => {
             )}
           </div>
 
-          <div className="pt-1 border-t border-[#E2E8F0] dark:border-[#1F2937]">
+          <div className="pt-1 border-t border-[#E2E8F0] dark:border-[#1B2B5E]">
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#EF4444] hover:bg-[#EF4444]/10 rounded-xl transition-colors cursor-pointer"

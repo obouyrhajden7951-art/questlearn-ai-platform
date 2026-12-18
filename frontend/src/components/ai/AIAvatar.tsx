@@ -25,7 +25,7 @@ export const AIAvatar = ({
       <div
         className={cn(
           'rounded-2xl flex items-center justify-center text-white transition-all',
-          'bg-gradient-to-tr from-[#6C63FF] via-[#8B5CF6] to-[#22D3EE] shadow-md shadow-[#6C63FF]/30',
+          'bg-gradient-to-tr from-[#2F6BFF] via-[#8B5CF6] to-[#22D3EE] shadow-md shadow-[#2F6BFF]/30',
           isThinking && 'animate-pulse ring-2 ring-[#22D3EE]',
           sizeStyles[size]
         )}
@@ -35,7 +35,7 @@ export const AIAvatar = ({
 
       <span
         className={cn(
-          'absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-white dark:ring-[#101426]',
+          'absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-white dark:ring-[#050B24]',
           isThinking ? 'bg-[#22D3EE] animate-ping' : 'bg-[#22C55E]',
           size === 'sm' ? 'w-2 h-2' : 'w-2.5 h-2.5'
         )}

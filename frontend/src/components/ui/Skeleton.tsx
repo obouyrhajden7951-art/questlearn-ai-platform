@@ -18,7 +18,7 @@ export const Skeleton = ({
   return (
     <div
       className={cn(
-        'animate-pulse bg-gray-200 dark:bg-[#252D4A]',
+        'animate-pulse bg-gray-200 dark:bg-[#1F3068]',
         variantStyles[variant],
         className
       )}

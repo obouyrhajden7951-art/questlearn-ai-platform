@@ -51,11 +51,11 @@ export const Modal = ({
         className={cn(
           'w-full rounded-2xl border shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200',
           'bg-white border-[#E2E6F0] text-[#20243A]',
-          'dark:bg-[#191F35] dark:border-[#252D4A] dark:text-[#F1F3F9]',
+          'dark:bg-[#101D45] dark:border-[#1F3068] dark:text-[#F1F3F9]',
           sizeClasses[size]
         )}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E6F0] dark:border-[#252D4A]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E6F0] dark:border-[#1F3068]">
           <div>
             {title && <h3 className="text-lg font-bold tracking-tight">{title}</h3>}
             {description && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{description}</p>}
@@ -74,7 +74,7 @@ export const Modal = ({
         </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-[#151A2E] border-t border-[#E2E6F0] dark:border-[#252D4A]">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-[#0F1B42] border-t border-[#E2E6F0] dark:border-[#1F3068]">
             {footer}
           </div>
         )}

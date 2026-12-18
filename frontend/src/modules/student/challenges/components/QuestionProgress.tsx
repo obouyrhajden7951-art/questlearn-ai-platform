@@ -20,7 +20,7 @@ const QuestionProgress: React.FC<QuestionProgressProps> = ({
   const percent = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
 
   return (
-    <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/60 px-5 py-4">
+    <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] px-5 py-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className="text-sm font-mono text-slate-400">Question</span>

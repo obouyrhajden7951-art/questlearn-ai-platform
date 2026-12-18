@@ -108,7 +108,7 @@ const MOCK_STUDENT_PROGRESSION: StudentProgressionData = {
   niveaux: [
     { label: 'Débutant (0–25%)', min: 0, max: 25, count: 38, color: '#EF4444' },
     { label: 'En cours (26–50%)', min: 26, max: 50, count: 62, color: '#F59E0B' },
-    { label: 'Avancé (51–75%)', min: 51, max: 75, count: 89, color: '#6C63FF' },
+    { label: 'Avancé (51–75%)', min: 51, max: 75, count: 89, color: '#2F6BFF' },
     { label: 'Expert (76–99%)', min: 76, max: 99, count: 17, color: '#22D3EE' },
     { label: 'Terminé (100%)', min: 100, max: 100, count: 41, color: '#22C55E' },
   ],

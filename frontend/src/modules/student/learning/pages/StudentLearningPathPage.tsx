@@ -247,7 +247,7 @@ export const StudentLearningPathPage: React.FC = () => {
                 key={room.id}
                 className={`rounded-3xl p-5 transition-all flex flex-col justify-between gap-4 border ${
                   isLocked
-                    ? 'bg-[#0A0F22]/60 border-white/10 opacity-85'
+                    ? 'bg-[var(--ql-panel)] border-white/10 opacity-85'
                     : isActive
                       ? 'ql-card-cyan border-[#22D3EE]/50'
                       : isDone

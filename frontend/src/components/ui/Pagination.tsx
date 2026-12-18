@@ -24,7 +24,7 @@ export const Pagination = ({
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
-        className="p-2 rounded-lg border border-[#E2E6F0] dark:border-[#252D4A] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#191F35] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+        className="p-2 rounded-lg border border-[#E2E6F0] dark:border-[#1F3068] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#101D45] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
         aria-label="Page précédente"
       >
         <ChevronLeft className="w-4 h-4" />
@@ -40,8 +40,8 @@ export const Pagination = ({
             className={cn(
               'w-8 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer',
               isActive
-                ? 'bg-[#6C63FF] text-white shadow-sm'
-                : 'border border-[#E2E6F0] dark:border-[#252D4A] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#191F35]'
+                ? 'bg-[#2F6BFF] text-white shadow-sm'
+                : 'border border-[#E2E6F0] dark:border-[#1F3068] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#101D45]'
             )}
           >
             {p}
@@ -53,7 +53,7 @@ export const Pagination = ({
         type="button"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
-        className="p-2 rounded-lg border border-[#E2E6F0] dark:border-[#252D4A] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#191F35] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+        className="p-2 rounded-lg border border-[#E2E6F0] dark:border-[#1F3068] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#101D45] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
         aria-label="Page suivante"
       >
         <ChevronRight className="w-4 h-4" />

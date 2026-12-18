@@ -42,7 +42,7 @@ const ChallengeSubmitBar: React.FC<ChallengeSubmitBarProps> = ({
 
   return (
     <>
-      <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/80 backdrop-blur-sm px-5 py-4">
+      <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] backdrop-blur-sm px-5 py-4">
         <div className="flex items-center justify-between gap-4">
           {/* Navigation */}
           <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ const ChallengeSubmitBar: React.FC<ChallengeSubmitBarProps> = ({
       {/* Dialogue de confirmation */}
       {showConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-sm border border-cyan-500/30 rounded-2xl bg-[#0A0F1E] shadow-2xl shadow-black/60 p-6">
+          <div className="w-full max-w-sm border border-cyan-500/30 rounded-2xl bg-[var(--ql-panel)] shadow-2xl shadow-black/60 p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
                 <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

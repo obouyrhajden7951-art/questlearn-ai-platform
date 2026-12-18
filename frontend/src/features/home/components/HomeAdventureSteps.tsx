@@ -74,7 +74,7 @@ export const HomeAdventureSteps: React.FC = () => {
   return (
     <section
       id="experience"
-      className="relative py-20 sm:py-24 bg-[#070B1D] border-t border-white/5 overflow-hidden"
+      className="relative py-20 sm:py-24 bg-[var(--hp-surface)] border-t border-white/5 overflow-hidden"
     >
       <div className="absolute inset-0 ql-moroccan-lattice opacity-35 pointer-events-none" />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -85,7 +85,7 @@ export const HomeAdventureSteps: React.FC = () => {
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
             Les 5 étapes de ton{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#22D3EE] to-[#FBBF24]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0A7FC4] dark:from-[#22D3EE] to-[#D97706] dark:to-[#FBBF24]">
               aventure pédagogique
             </span>
           </h2>
@@ -103,7 +103,7 @@ export const HomeAdventureSteps: React.FC = () => {
               <article
                 key={step.number}
                 style={{ transitionDelay: `${index * 70}ms` }}
-                className={`ql-reveal group relative rounded-3xl bg-gradient-to-b from-[#101838]/90 to-[#0A0F24]/95 border border-white/10 p-6 flex flex-col justify-between shadow-lg transition-all duration-300 hover:-translate-y-1.5 ${step.borderHoverClass}`}
+                className={`ql-reveal group relative rounded-3xl bg-gradient-to-b from-[var(--hp-surface)]/90 to-[var(--hp-surface)]/95 border border-white/10 p-6 flex flex-col justify-between shadow-lg transition-all duration-300 hover:-translate-y-1.5 ${step.borderHoverClass}`}
               >
                 <div>
                   {/* En-tête quête */}

@@ -16,7 +16,7 @@ const getInitialTheme = (): Theme => {
     if (saved === 'light' || saved === 'dark') {
       return saved
     }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'dark'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   } catch {
     return 'dark'
   }

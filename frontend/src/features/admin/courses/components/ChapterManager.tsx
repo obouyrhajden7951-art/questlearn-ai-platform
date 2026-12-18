@@ -115,12 +115,12 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
 
       {errorMessage && !isModalOpen && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errorMessage}</p>}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2"><Layers className="h-5 w-5 text-[#6C63FF]" /><h3 className="text-base font-bold text-[#20243A] dark:text-[#F1F3F9]">Programme & chapitres ({chapters.length})</h3></div>
+        <div className="flex items-center gap-2"><Layers className="h-5 w-5 text-[#2F6BFF]" /><h3 className="text-base font-bold text-[#20243A] dark:text-[#F1F3F9]">Programme & chapitres ({chapters.length})</h3></div>
         <Button variant="primary" size="sm" onClick={openCreate} leftIcon={<Plus className="h-4 w-4" />}>Ajouter un chapitre</Button>
       </div>
 
       {chapters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E2E6F0] bg-white p-8 text-center dark:border-[#252D4A] dark:bg-[#191F35]">
+        <div className="rounded-2xl border border-dashed border-[#E2E6F0] bg-white p-8 text-center dark:border-[#1F3068] dark:bg-[#101D45]">
           <h4 className="text-sm font-bold text-[#20243A] dark:text-[#F1F3F9]">Aucun chapitre créé</h4>
           <p className="mx-auto mt-1 max-w-sm text-xs text-gray-500 dark:text-gray-400">Ajoutez un chapitre pour structurer les leçons du cours.</p>
           <Button variant="outline" size="sm" onClick={openCreate} leftIcon={<Plus className="h-4 w-4" />} className="mt-4">Créer le premier chapitre</Button>
@@ -128,14 +128,14 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
       ) : chapters.map((chapter, index) => {
         const expanded = expandedIds.includes(chapter.idChapitre)
         return (
-          <section key={chapter.idChapitre} className="overflow-hidden rounded-2xl border border-[#E2E6F0] bg-white shadow-xs dark:border-[#252D4A] dark:bg-[#191F35]">
-            <div className="flex flex-col gap-3 bg-gray-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-[#151A2E]/50">
+          <section key={chapter.idChapitre} className="overflow-hidden rounded-2xl border border-[#E2E6F0] bg-white shadow-xs dark:border-[#1F3068] dark:bg-[#101D45]">
+            <div className="flex flex-col gap-3 bg-gray-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-[#0F1B42]/50">
               <div className="flex items-center gap-3">
                 <div className="flex flex-col gap-0.5">
                   <button type="button" onClick={() => void moveChapter(index, 'up')} disabled={index === 0 || isSaving} aria-label="Monter le chapitre" className="cursor-pointer rounded p-1 text-gray-500 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-20"><ArrowUp className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => void moveChapter(index, 'down')} disabled={index === chapters.length - 1 || isSaving} aria-label="Descendre le chapitre" className="cursor-pointer rounded p-1 text-gray-500 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-20"><ArrowDown className="h-3.5 w-3.5" /></button>
                 </div>
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#6C63FF]/15 text-xs font-bold text-[#6C63FF]">{chapter.ordreChapitre}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#2F6BFF]/15 text-xs font-bold text-[#2F6BFF]">{chapter.ordreChapitre}</span>
                 <button type="button" onClick={() => toggleExpand(chapter.idChapitre)} className="text-left">
                   <span className="flex items-center gap-2"><strong className="text-sm text-[#20243A] dark:text-[#F1F3F9]">{chapter.titreChapitre}</strong><Badge variant="accent" size="sm">{chapter.totalLecons} leçons</Badge></span>
                 </button>
@@ -146,7 +146,7 @@ export const ChapterManager: React.FC<ChapterManagerProps> = ({ courseId, chapte
                 <button type="button" onClick={() => toggleExpand(chapter.idChapitre)} aria-label={expanded ? 'Réduire' : 'Déplier'} className="rounded-lg p-2 text-gray-500">{expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>
               </div>
             </div>
-            {expanded && <div className="space-y-4 border-t border-[#E2E6F0] p-4 dark:border-[#252D4A]">
+            {expanded && <div className="space-y-4 border-t border-[#E2E6F0] p-4 dark:border-[#1F3068]">
               {chapter.descriptionChapitre && <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{chapter.descriptionChapitre}</p>}
               {chapter.objectifsPedagogiques && chapter.objectifsPedagogiques.length > 0 && <ul className="list-disc space-y-1 pl-5 text-xs text-gray-700 dark:text-gray-300">{chapter.objectifsPedagogiques.map((objective, objectiveIndex) => <li key={`${chapter.idChapitre}-${objectiveIndex}`}>{objective}</li>)}</ul>}
               <LessonManager chapterId={chapter.idChapitre} lessons={chapter.lecons ?? []} onUpdate={onUpdate} />

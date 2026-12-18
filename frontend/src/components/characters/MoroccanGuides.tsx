@@ -196,9 +196,9 @@ export const MoroccanGuideCharacter: React.FC<MoroccanGuideCharacterProps> = ({
             'mt-3 w-full max-w-[165px] sm:max-w-[210px] px-2.5 sm:px-3 py-1.5 rounded-xl border backdrop-blur-md text-center transition-all duration-300',
             active
               ? isCyan
-                ? 'bg-[#06B6D4]/15 border-[#22D3EE]/60 shadow-md shadow-[#06B6D4]/20'
-                : 'bg-[#8B5CF6]/15 border-[#A78BFA]/60 shadow-md shadow-[#8B5CF6]/20'
-              : 'bg-[#0B1124]/80 border-white/10 group-hover:border-white/25'
+                ? 'bg-[#0C152C]/95 border-[#22D3EE]/70 shadow-md shadow-[#06B6D4]/25'
+                : 'bg-[#170F2E]/95 border-[#A78BFA]/70 shadow-md shadow-[#8B5CF6]/25'
+              : 'bg-[#0B1124]/90 border-white/10 group-hover:border-white/25'
           )}
         >
           <div className="flex items-center justify-center gap-1.5">

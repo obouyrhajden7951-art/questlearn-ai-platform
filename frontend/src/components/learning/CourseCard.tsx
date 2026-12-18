@@ -32,7 +32,7 @@ export const CourseCard = ({
   return (
     <Card hoverEffect className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="p-2.5 rounded-xl bg-[#6C63FF]/15 text-[#6C63FF] dark:text-[#8B5CF6]">
+        <div className="p-2.5 rounded-xl bg-[#2F6BFF]/15 text-[#2F6BFF] dark:text-[#8B5CF6]">
           <BookOpen className="w-5 h-5" />
         </div>
         {statusBadges[status]}

@@ -19,13 +19,13 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
             ref={ref}
             className={cn(
               'peer h-4 w-4 appearance-none rounded-full border transition-all duration-200 cursor-pointer',
-              'border-[#E2E6F0] bg-white checked:border-[#6C63FF] focus:ring-2 focus:ring-[#6C63FF]/20',
-              'dark:border-[#252D4A] dark:bg-[#151A2E] dark:checked:border-[#6C63FF]',
+              'border-[#E2E6F0] bg-white checked:border-[#2F6BFF] focus:ring-2 focus:ring-[#2F6BFF]/20',
+              'dark:border-[#1F3068] dark:bg-[#0F1B42] dark:checked:border-[#2F6BFF]',
               className
             )}
             {...props}
           />
-          <div className="pointer-events-none absolute w-2 h-2 rounded-full bg-[#6C63FF] opacity-0 peer-checked:opacity-100 transition-opacity" />
+          <div className="pointer-events-none absolute w-2 h-2 rounded-full bg-[#2F6BFF] opacity-0 peer-checked:opacity-100 transition-opacity" />
         </div>
         {(label || description) && (
           <label htmlFor={radioId} className="cursor-pointer text-sm">

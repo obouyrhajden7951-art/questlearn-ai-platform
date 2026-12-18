@@ -121,7 +121,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Section 1 : Informations générales */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2 pb-3 border-b border-gray-100 dark:border-white/10">
           <Info className="w-4 h-4 text-indigo-500" /> 1. Informations générales
         </h3>
@@ -136,7 +136,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={form.titreDefi}
               onChange={(e) => handleFieldChange('titreDefi', e.target.value)}
               placeholder="Ex: Diagnostic des Failles XSS Réfléchies"
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             />
             {errors.titreDefi && <p className="text-xs text-rose-500 mt-1">{errors.titreDefi}</p>}
           </div>
@@ -148,7 +148,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
             <select
               value={form.typeDefi}
               onChange={(e) => handleFieldChange('typeDefi', e.target.value as ChallengeType)}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             >
               <option value="QCM">QCM</option>
               <option value="TEXTE_COURT">Question à réponse courte</option>
@@ -167,7 +167,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               onChange={(e) =>
                 handleFieldChange('difficulte', e.target.value as ChallengeDifficulty)
               }
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             >
               <option value="FACILE">Facile</option>
               <option value="MOYEN">Moyen</option>
@@ -185,7 +185,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={form.descriptionCourte}
               onChange={(e) => handleFieldChange('descriptionCourte', e.target.value)}
               placeholder="Résumé visible dans le catalogue des défis..."
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             />
             {errors.descriptionCourte && (
               <p className="text-xs text-rose-500 mt-1">{errors.descriptionCourte}</p>
@@ -201,7 +201,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={form.consigne}
               onChange={(e) => handleFieldChange('consigne', e.target.value)}
               placeholder="Instructions étape par étape destinées à l'étudiant..."
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] p-3.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] p-3.5 text-sm"
             />
             {errors.consigne && <p className="text-xs text-rose-500 mt-1">{errors.consigne}</p>}
           </div>
@@ -215,7 +215,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={form.objectifPedagogique}
               onChange={(e) => handleFieldChange('objectifPedagogique', e.target.value)}
               placeholder="Compétence visée à l'issue du défi..."
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             />
             {errors.objectifPedagogique && (
               <p className="text-xs text-rose-500 mt-1">{errors.objectifPedagogique}</p>
@@ -225,7 +225,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
       </div>
 
       {/* Section 2 : Association pédagogique */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2 pb-3 border-b border-gray-100 dark:border-white/10">
           <BookOpen className="w-4 h-4 text-cyan-500" /> 2. Association pédagogique
         </h3>
@@ -238,7 +238,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
             <select
               value={form.idCours}
               onChange={(e) => handleCourseChange(Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             >
               {COURSES_OPTIONS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -256,7 +256,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
             <select
               value={form.idChapitre}
               onChange={(e) => handleFieldChange('idChapitre', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             >
               {chapters.map((ch) => (
                 <option key={ch.id} value={ch.id}>
@@ -277,7 +277,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               required
               value={form.idSalle ?? ''}
               onChange={(e) => handleFieldChange('idSalle', e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             >
               <option value="">Sélectionner une salle</option>
               {rooms.map((room) => (
@@ -300,14 +300,14 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={notionsInput}
               onChange={(e) => setNotionsInput(e.target.value)}
               placeholder="Ex: XSS Réfléchie, CSP, Encodage HTML"
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm"
             />
           </div>
         </div>
       </div>
 
       {/* Section 3 : Paramètres & Publication */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2 pb-3 border-b border-gray-100 dark:border-white/10">
           <Sliders className="w-4 h-4 text-emerald-500" /> 3. Paramètres & Barème
         </h3>
@@ -322,7 +322,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               min={1}
               value={form.dureeEstimeeMinutes}
               onChange={(e) => handleFieldChange('dureeEstimeeMinutes', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             />
             {errors.dureeEstimeeMinutes && (
               <p className="text-xs text-rose-500 mt-1">{errors.dureeEstimeeMinutes}</p>
@@ -338,7 +338,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               min={1}
               value={form.dureeMaximaleMinutes}
               onChange={(e) => handleFieldChange('dureeMaximaleMinutes', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             />
             {errors.dureeMaximaleMinutes && (
               <p className="text-xs text-rose-500 mt-1">{errors.dureeMaximaleMinutes}</p>
@@ -354,7 +354,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               min={1}
               value={form.tentativesMax}
               onChange={(e) => handleFieldChange('tentativesMax', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             />
             {errors.tentativesMax && (
               <p className="text-xs text-rose-500 mt-1">{errors.tentativesMax}</p>
@@ -372,7 +372,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               step={0.5}
               value={form.scoreMinimum}
               onChange={(e) => handleFieldChange('scoreMinimum', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             />
             {errors.scoreMinimum && (
               <p className="text-xs text-rose-500 mt-1">{errors.scoreMinimum}</p>
@@ -389,7 +389,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               step={10}
               value={form.pointsRecompense}
               onChange={(e) => handleFieldChange('pointsRecompense', Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             />
           </div>
 
@@ -400,7 +400,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
             <select
               value={form.statut}
               onChange={(e) => handleFieldChange('statut', e.target.value as ChallengeStatus)}
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3 py-2 text-sm"
             >
               <option value="BROUILLON">Brouillon</option>
               <option value="A_VALIDER">En attente de validation</option>
@@ -418,7 +418,7 @@ export const ChallengeForm: React.FC<ChallengeFormProps> = ({
               value={form.criteresReussite}
               onChange={(e) => handleFieldChange('criteresReussite', e.target.value)}
               placeholder="Conditions d'obtention du défi..."
-              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2 text-sm"
             />
           </div>
         </div>

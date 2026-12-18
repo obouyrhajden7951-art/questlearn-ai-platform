@@ -24,8 +24,8 @@ export const LessonCard = ({
       className={cn(
         'flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer',
         isActive
-          ? 'bg-[#6C63FF]/10 border-[#6C63FF] text-[#6C63FF] dark:text-[#8B5CF6]'
-          : 'bg-white dark:bg-[#191F35] border-[#E2E6F0] dark:border-[#252D4A] text-[#20243A] dark:text-[#F1F3F9] hover:border-[#6C63FF]/50'
+          ? 'bg-[#2F6BFF]/10 border-[#2F6BFF] text-[#2F6BFF] dark:text-[#8B5CF6]'
+          : 'bg-white dark:bg-[#101D45] border-[#E2E6F0] dark:border-[#1F3068] text-[#20243A] dark:text-[#F1F3F9] hover:border-[#2F6BFF]/50'
       )}
     >
       <div className="flex items-center gap-3">
@@ -35,7 +35,7 @@ export const LessonCard = ({
         {isCompleted ? (
           <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />
         ) : (
-          <PlayCircle className="w-4 h-4 text-[#6C63FF]" />
+          <PlayCircle className="w-4 h-4 text-[#2F6BFF]" />
         )}
         <span className="text-xs font-semibold">{title}</span>
       </div>

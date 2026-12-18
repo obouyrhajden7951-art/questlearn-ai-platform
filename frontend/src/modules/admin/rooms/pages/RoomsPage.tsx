@@ -78,7 +78,7 @@ export const RoomsPage: React.FC = () => {
     catch (e) { setError(e instanceof Error ? e.message : 'Suppression impossible.') }
   }
 
-  const inputClass = 'w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] px-3.5 py-2.5 text-sm text-gray-900 dark:text-white'
+  const inputClass = 'w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] px-3.5 py-2.5 text-sm text-gray-900 dark:text-white'
   return <div className="max-w-6xl mx-auto space-y-6">
     <div className="flex items-center justify-between gap-3">
       <div><h1 className="text-2xl font-black text-gray-900 dark:text-white">Gestion des salles</h1>
@@ -86,7 +86,7 @@ export const RoomsPage: React.FC = () => {
       <Button variant="outline" onClick={() => void load()} leftIcon={<RefreshCw className="w-4 h-4" />}>Actualiser</Button>
     </div>
     {(error || success) && <div className={`rounded-xl p-3 text-sm ${error ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500'}`}>{error || success}</div>}
-    <form onSubmit={submit} className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1E293B]/70 p-6 space-y-4">
+    <form onSubmit={submit} className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] p-6 space-y-4">
       <h2 className="font-bold text-gray-900 dark:text-white">{editingId ? 'Modifier une salle' : 'Ajouter une salle'}</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Nom de la salle *
@@ -114,7 +114,7 @@ export const RoomsPage: React.FC = () => {
       <div className="flex gap-2"><Button type="submit" disabled={saving} leftIcon={<Plus className="w-4 h-4" />}>{saving ? 'Enregistrement...' : editingId ? 'Enregistrer les modifications' : 'Créer la salle'}</Button>
         {editingId && <Button type="button" variant="outline" onClick={() => {setEditingId(null);setForm(emptyForm);setCourseId('')}}>Annuler</Button>}</div>
     </form>
-    <section className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1E293B]/70 p-6">
+    <section className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] p-6">
       <h2 className="font-bold text-gray-900 dark:text-white mb-4">Salles enregistrées ({rooms.length})</h2>
       {loading ? <p className="text-sm text-gray-500">Chargement...</p> : rooms.length === 0 ? <p className="text-sm text-gray-500">Aucune salle enregistrée.</p> :
         <div className="space-y-3">{rooms.map(room => <div key={room.idSalle} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 dark:border-white/10 p-4">

@@ -263,7 +263,7 @@ export const StudentAIAssistantPage: React.FC = () => {
               onChange={(e) =>
                 setSelectedChapterId(e.target.value ? Number(e.target.value) : '')
               }
-              className="w-full rounded-xl border border-white/15 bg-[#070C1F] text-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#22D3EE] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/15 bg-[var(--ql-panel)] text-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#22D3EE] disabled:opacity-60"
             >
               <option value="">Tous les cours autorisés</option>
               {chapterOptions.map((opt) => (
@@ -339,7 +339,7 @@ export const StudentAIAssistantPage: React.FC = () => {
         {/* Colonne droite : Zone de chat */}
         <div className="lg:col-span-8 rounded-3xl ql-card-cyan flex flex-col min-h-[540px] max-h-[75vh] overflow-hidden">
           {/* Top bar du chat */}
-          <div className="px-5 py-3.5 border-b border-white/10 bg-[#080E24]/80 flex items-center justify-between gap-3">
+          <div className="px-5 py-3.5 border-b border-white/10 bg-[var(--ql-panel)] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6366F1] to-[#06B6D4] flex items-center justify-center text-white shrink-0">
                 <Bot className="w-5 h-5" />
@@ -413,7 +413,7 @@ export const StudentAIAssistantPage: React.FC = () => {
                         className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed space-y-2 ${
                           isUser
                             ? 'bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white font-medium'
-                            : 'bg-[#080E24]/90 border border-white/15 text-slate-100'
+                            : 'bg-[var(--ql-panel)] border border-white/15 text-slate-100'
                         }`}
                       >
                         <div className="whitespace-pre-line">{msg.contenuMessageIA}</div>
@@ -440,7 +440,7 @@ export const StudentAIAssistantPage: React.FC = () => {
 
                 {isSending && (
                   <div className="flex justify-start">
-                    <div className="rounded-2xl px-4 py-3 bg-[#080E24]/90 border border-[#22D3EE]/30 text-xs text-[#22D3EE] flex items-center gap-2">
+                    <div className="rounded-2xl px-4 py-3 bg-[var(--ql-panel)] border border-[#22D3EE]/30 text-xs text-[#22D3EE] flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Recherche RAG dans le cours et génération de l'explication...</span>
                     </div>
@@ -457,7 +457,7 @@ export const StudentAIAssistantPage: React.FC = () => {
               e.preventDefault()
               handleSendMessage()
             }}
-            className="p-4 border-t border-white/10 bg-[#080E24]/90 flex items-center gap-3"
+            className="p-4 border-t border-white/10 bg-[var(--ql-panel)] flex items-center gap-3"
           >
             <input
               type="text"
@@ -469,7 +469,7 @@ export const StudentAIAssistantPage: React.FC = () => {
                   ? 'Cette conversation est clôturée. Démarre une nouvelle conversation.'
                   : 'Pose ta question sur une notion, un chapitre ou un indice...'
               }
-              className="flex-1 rounded-xl bg-[#070C1F] border border-white/15 px-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE] disabled:opacity-50"
+              className="flex-1 rounded-xl bg-[var(--ql-panel)] border border-white/15 px-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-[#22D3EE] disabled:opacity-50"
             />
             <button
               type="submit"

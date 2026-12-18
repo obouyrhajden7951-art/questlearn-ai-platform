@@ -170,7 +170,7 @@ export const AdminAiAnalysisPage: React.FC = () => {
             {/* Header de la page */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#6366F1] dark:text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F6BFF]/15 border border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
                         <Sparkles className="w-3.5 h-3.5" /> Moteur d'Adaptabilité Pédagogique & IA
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-white tracking-tight">
@@ -251,7 +251,7 @@ export const AdminAiAnalysisPage: React.FC = () => {
                     <div className="lg:col-span-5 space-y-4">
                         <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
-                                <Users className="w-4 h-4 text-[#6366F1]" /> Étudiants de la Plateforme
+                                <Users className="w-4 h-4 text-[#2F6BFF]" /> Étudiants de la Plateforme
                             </h3>
                             <StudentAIList
                                 students={students}

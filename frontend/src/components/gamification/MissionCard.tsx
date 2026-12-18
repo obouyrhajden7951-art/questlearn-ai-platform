@@ -46,7 +46,7 @@ export const MissionCard = ({
 
       <ProgressBar value={progress} variant="accent" size="sm" />
 
-      <div className="flex items-center justify-between pt-2 border-t border-[#E2E6F0] dark:border-[#252D4A] text-xs">
+      <div className="flex items-center justify-between pt-2 border-t border-[#E2E6F0] dark:border-[#1F3068] text-xs">
         <div className="flex items-center gap-3 font-bold">
           <span className="text-[#F59E0B] inline-flex items-center gap-1">
             <Star className="w-3.5 h-3.5 fill-[#F59E0B]" /> +{rewardStars}

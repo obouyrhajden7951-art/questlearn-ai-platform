@@ -24,10 +24,10 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    <div className={cn('w-full overflow-x-auto rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A]', className)}>
+    <div className={cn('w-full overflow-x-auto rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068]', className)}>
       <table className="w-full text-left text-sm border-collapse">
         <thead>
-          <tr className="border-b border-[#E2E6F0] bg-gray-50/80 dark:border-[#252D4A] dark:bg-[#151A2E]">
+          <tr className="border-b border-[#E2E6F0] bg-gray-50/80 dark:border-[#1F3068] dark:bg-[#0F1B42]">
             {columns.map((col, idx) => (
               <th
                 key={idx}
@@ -43,7 +43,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E2E6F0] dark:divide-[#252D4A] bg-white dark:bg-[#191F35]">
+        <tbody className="divide-y divide-[#E2E6F0] dark:divide-[#1F3068] bg-white dark:bg-[#101D45]">
           {data.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-gray-400">

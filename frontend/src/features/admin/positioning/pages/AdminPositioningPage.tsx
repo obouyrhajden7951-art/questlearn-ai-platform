@@ -357,7 +357,7 @@ export const AdminPositioningPage: React.FC = () => {
       />
 
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#6366F1] dark:text-[#A5B4FC] text-xs font-bold mb-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F6BFF]/15 border border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-[#A5B4FC] text-xs font-bold mb-2">
           <ClipboardList className="w-3.5 h-3.5" />
           Positionnement
         </div>
@@ -446,7 +446,7 @@ export const AdminPositioningPage: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {tests.map((test) => (
-              <div key={test.idTest} className="rounded-xl border border-[#E2E6F0] dark:border-[#252D4A] p-4 space-y-3">
+              <div key={test.idTest} className="rounded-xl border border-[#E2E6F0] dark:border-[#1F3068] p-4 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-bold text-[#0F172A] dark:text-white">{test.titreTestPositionnement}</p>
@@ -475,12 +475,12 @@ export const AdminPositioningPage: React.FC = () => {
                 </div>
 
                 {questionsTestId === test.idTest && (
-                  <div className="rounded-xl bg-[#6C63FF]/5 border border-[#6C63FF]/20 p-3 space-y-3">
+                  <div className="rounded-xl bg-[#2F6BFF]/5 border border-[#2F6BFF]/20 p-3 space-y-3">
                     {(selectedQuestionsTest?.questions ?? []).length === 0 ? (
                       <p className="text-xs text-gray-500">Aucune question pour ce test.</p>
                     ) : (
                       (selectedQuestionsTest?.questions ?? []).map((q) => (
-                        <div key={q.idQuestionTest} className="rounded-lg bg-white dark:bg-[#151A2E] border border-[#E2E6F0] dark:border-[#252D4A] p-3 text-xs space-y-1.5">
+                        <div key={q.idQuestionTest} className="rounded-lg bg-white dark:bg-[#0F1B42] border border-[#E2E6F0] dark:border-[#1F3068] p-3 text-xs space-y-1.5">
                           <p className="font-semibold text-sm text-[#0F172A] dark:text-white">{q.enonceQuestionTest}</p>
                           <p className="text-gray-500">{q.typeQuestionTest} · barème {q.baremeQuestionTest}</p>
                           {q.options && q.options.length > 0 && (
@@ -510,7 +510,7 @@ export const AdminPositioningPage: React.FC = () => {
                         </div>
                       ))
                     )}
-                    <div className="space-y-2 rounded-lg border border-dashed border-[#6C63FF]/40 p-3">
+                    <div className="space-y-2 rounded-lg border border-dashed border-[#2F6BFF]/40 p-3">
                       <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
                         {editingQuestionId !== null ? 'Modifier la question' : 'Ajouter une question'}
                       </p>
@@ -582,7 +582,7 @@ export const AdminPositioningPage: React.FC = () => {
                           </thead>
                           <tbody>
                             {results.map((r) => (
-                              <tr key={r.idResultat} className="border-t border-[#E2E6F0] dark:border-[#252D4A]">
+                              <tr key={r.idResultat} className="border-t border-[#E2E6F0] dark:border-[#1F3068]">
                                 <td className="py-1.5 pr-2 font-medium">{r.utilisateur ? `${r.utilisateur.prenom} ${r.utilisateur.nom}` : `Étudiant #${r.idUtilisateur}`}</td>
                                 <td className="py-1.5 pr-2">{r.scoreResultatPositionnement}/{r.baremeTotal} ({r.pourcentage}%)</td>
                                 <td className="py-1.5 pr-2">{r.niveauEstime}</td>
@@ -597,7 +597,7 @@ export const AdminPositioningPage: React.FC = () => {
                     )}
 
                     {detailResultat && (
-                      <div className="rounded-lg bg-white dark:bg-[#151A2E] border border-[#E2E6F0] dark:border-[#252D4A] p-3 space-y-3 text-xs">
+                      <div className="rounded-lg bg-white dark:bg-[#0F1B42] border border-[#E2E6F0] dark:border-[#1F3068] p-3 space-y-3 text-xs">
                         <p className="font-bold text-sm text-[#0F172A] dark:text-white">
                           Diagnostic — {detailResultat.utilisateur ? `${detailResultat.utilisateur.prenom} ${detailResultat.utilisateur.nom}` : `Étudiant #${detailResultat.idUtilisateur}`}
                         </p>
@@ -614,7 +614,7 @@ export const AdminPositioningPage: React.FC = () => {
                         )}
                         <div className="space-y-2">
                           {(detailResultat.reponses ?? []).map((reponse) => (
-                            <div key={reponse.idReponseTest} className="rounded-lg border border-[#E2E6F0] dark:border-[#252D4A] p-2.5">
+                            <div key={reponse.idReponseTest} className="rounded-lg border border-[#E2E6F0] dark:border-[#1F3068] p-2.5">
                               <p className="font-semibold text-[#0F172A] dark:text-white">{reponse.question?.enonceQuestionTest ?? `Question #${reponse.idQuestionTest}`}</p>
                               <p className="mt-1 text-gray-600 dark:text-gray-300">
                                 Réponse : {reponse.option?.texteOptionTest ?? reponse.contenuReponseTest ?? '—'}

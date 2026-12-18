@@ -126,7 +126,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({
         >
           <Icon className="w-6 h-6" />
         </div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#060918]/75 border border-white/10 text-slate-200">
+        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--ql-panel)] border border-white/10 text-slate-200">
           <Sparkles className="w-2.5 h-2.5 text-[#FBBF24]" />
           {cfg.badgeLabel}
         </span>

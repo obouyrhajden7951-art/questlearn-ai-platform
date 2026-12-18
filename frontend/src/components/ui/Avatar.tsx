@@ -46,13 +46,13 @@ export const Avatar = ({
         <img
           src={src}
           alt={alt}
-          className={cn('rounded-full object-cover border border-[#E2E6F0] dark:border-[#252D4A]', sizeStyles[size])}
+          className={cn('rounded-full object-cover border border-[#E2E6F0] dark:border-[#1F3068]', sizeStyles[size])}
         />
       ) : (
         <div
           className={cn(
             'rounded-full flex items-center justify-center font-bold',
-            'bg-gradient-to-tr from-[#6C63FF] to-[#8B5CF6] text-white shadow-sm',
+            'bg-gradient-to-tr from-[#2F6BFF] to-[#8B5CF6] text-white shadow-sm',
             sizeStyles[size]
           )}
         >
@@ -63,7 +63,7 @@ export const Avatar = ({
       {status && (
         <span
           className={cn(
-            'absolute bottom-0 right-0 block rounded-full ring-2 ring-white dark:ring-[#191F35]',
+            'absolute bottom-0 right-0 block rounded-full ring-2 ring-white dark:ring-[#101D45]',
             statusStyles[status],
             size === 'sm' ? 'w-2 h-2' : 'w-3 h-3'
           )}

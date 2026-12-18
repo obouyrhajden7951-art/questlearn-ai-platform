@@ -62,7 +62,7 @@ export const LearningPathSection: React.FC<LearningPathSectionProps> = ({
         <ProgressBar value={coursEnCours.progressionPourcentage} variant="accent" size="md" />
 
         {/* Dernière leçon consultée */}
-        <div className="p-4 rounded-2xl bg-[#070C1F]/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[var(--ql-panel)] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">
               Dernière leçon consultée

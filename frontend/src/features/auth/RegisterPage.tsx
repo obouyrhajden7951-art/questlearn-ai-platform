@@ -61,7 +61,7 @@ export const RegisterPage = () => {
 
   return (
     <div className="flex items-center justify-center min-h-[75vh] px-4 py-8">
-      <Card className="max-w-md w-full p-6 sm:p-8 space-y-6 shadow-xl border-[#E2E8F0] dark:border-[#1F2937]">
+      <Card className="max-w-md w-full p-6 sm:p-8 space-y-6 shadow-xl border-[#E2E8F0] dark:border-[#1B2B5E]">
         <CardHeader className="text-center p-0">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6366F1] to-[#06B6D4] flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-[#6366F1]/20">
             <Sparkles className="w-6 h-6" />

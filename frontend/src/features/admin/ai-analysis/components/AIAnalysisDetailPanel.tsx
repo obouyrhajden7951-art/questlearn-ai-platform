@@ -90,7 +90,7 @@ export const AIAnalysisDetailPanel: React.FC<AIAnalysisDetailPanelProps> = ({
             <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-white/10">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6366F1] to-[#06B6D4] flex items-center justify-center text-white font-black text-lg shadow-md shadow-[#6366F1]/20">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2F6BFF] to-[#06B6D4] flex items-center justify-center text-white font-black text-lg shadow-md shadow-[#2F6BFF]/20">
                             {student_name ? student_name.slice(0, 2).toUpperCase() : 'ET'}
                         </div>
                         <div>
@@ -130,7 +130,7 @@ export const AIAnalysisDetailPanel: React.FC<AIAnalysisDetailPanelProps> = ({
                     <div className="p-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
                         <span className="text-[11px] text-gray-400 block">Fournisseur IA</span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                            <Sparkles className="w-3.5 h-3.5 text-[#6366F1]" />
+                            <Sparkles className="w-3.5 h-3.5 text-[#2F6BFF]" />
                             <span className="text-xs font-bold text-gray-900 dark:text-white truncate">
                                 {provider}
                             </span>
@@ -169,7 +169,7 @@ export const AIAnalysisDetailPanel: React.FC<AIAnalysisDetailPanelProps> = ({
             {/* Résumé exécutif */}
             <div className="p-5 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#6366F1]" /> Synthèse Pédagogique
+                    <BookOpen className="w-4 h-4 text-[#2F6BFF]" /> Synthèse Pédagogique
                 </h3>
                 <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed font-normal">
                     {analysis.summary}

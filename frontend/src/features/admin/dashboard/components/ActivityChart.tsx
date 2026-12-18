@@ -16,7 +16,8 @@ import {
   Legend,
 } from 'recharts'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
+import { BarChart3 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import type { ActivityChartData, ActivityPeriod } from '../types/dashboard.types'
 
 interface ActivityChartProps {
@@ -26,15 +27,15 @@ interface ActivityChartProps {
 }
 
 const SERIES = [
-  { key: 'connexions', label: 'Connexions', color: '#6C63FF' },
-  { key: 'coursConsultes', label: 'Cours consultés', color: '#22D3EE' },
-  { key: 'defisTermines', label: 'Défis terminés', color: '#22C55E' },
+  { key: 'connexions', label: 'Connexions', color: '#2F6BFF' },
+  { key: 'coursConsultes', label: 'Cours consultés', color: '#8B5CF6' },
+  { key: 'defisTermines', label: 'Défis terminés', color: '#14B8A6' },
 ]
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white dark:bg-[#191F35] border border-[#E2E6F0] dark:border-[#252D4A] rounded-xl p-3 shadow-lg text-xs">
+    <div className="bg-white dark:bg-[#101D45] border border-[#E2E6F0] dark:border-[#1F3068] rounded-xl p-3 shadow-lg text-xs">
       <p className="font-bold text-[#20243A] dark:text-white mb-2">{label}</p>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-2 mb-1">
@@ -64,29 +65,37 @@ export const ActivityChart = ({ data7d, data30d, onPeriodChange }: ActivityChart
   }
 
   return (
-    <Card className="p-0 overflow-hidden">
-      <CardHeader className="px-6 pt-5 pb-4 flex flex-row items-start justify-between gap-4">
-        <div>
-          <CardTitle>Activité des Étudiants</CardTitle>
-          <CardDescription>
-            Connexions, cours consultés et défis terminés
-          </CardDescription>
+    <Card className="p-0 overflow-hidden rounded-3xl h-full">
+      <CardHeader className="px-6 pt-5 pb-2 flex flex-row items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <BarChart3 className="w-5 h-5 mt-1 text-[#2F6BFF]" />
+          <div>
+            <CardTitle>Activité des Étudiants</CardTitle>
+            <CardDescription>Connexions, cours consultés et défis terminés</CardDescription>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <Button
-            variant={period === '7d' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => handlePeriod('7d')}
-          >
-            7 jours
-          </Button>
-          <Button
-            variant={period === '30d' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => handlePeriod('30d')}
-          >
-            30 jours
-          </Button>
+        <div
+          role="tablist"
+          aria-label="Période"
+          className="flex items-center p-1 rounded-full bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] shrink-0"
+        >
+          {(['7d', '30d'] as const).map((p) => (
+            <button
+              key={p}
+              role="tab"
+              aria-selected={period === p}
+              type="button"
+              onClick={() => handlePeriod(p)}
+              className={cn(
+                'px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer',
+                period === p
+                  ? 'bg-[#2F6BFF] text-white shadow'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+              )}
+            >
+              {p === '7d' ? '7 jours' : '30 jours'}
+            </button>
+          ))}
         </div>
       </CardHeader>
       <CardContent className="px-2 pb-4">
@@ -95,7 +104,7 @@ export const ActivityChart = ({ data7d, data30d, onPeriodChange }: ActivityChart
             <defs>
               {SERIES.map((s) => (
                 <linearGradient key={s.key} id={`grad-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={s.color} stopOpacity={0.18} />
+                  <stop offset="5%" stopColor={s.color} stopOpacity={0.32} />
                   <stop offset="95%" stopColor={s.color} stopOpacity={0.01} />
                 </linearGradient>
               ))}
@@ -103,7 +112,7 @@ export const ActivityChart = ({ data7d, data30d, onPeriodChange }: ActivityChart
             <CartesianGrid
               strokeDasharray="3 3"
               stroke="currentColor"
-              className="text-gray-200 dark:text-gray-700/40"
+              className="text-[#DCE5F8] dark:text-[#2B4088]/50"
               vertical={false}
             />
             <XAxis
@@ -121,7 +130,11 @@ export const ActivityChart = ({ data7d, data30d, onPeriodChange }: ActivityChart
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend
-              wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
+              verticalAlign="top"
+              align="center"
+              iconType="circle"
+              iconSize={8}
+              wrapperStyle={{ fontSize: 12, paddingBottom: 12 }}
               formatter={(value) => <span className="text-gray-600 dark:text-gray-300">{value}</span>}
             />
             {SERIES.map((s) => (
@@ -131,7 +144,7 @@ export const ActivityChart = ({ data7d, data30d, onPeriodChange }: ActivityChart
                 dataKey={s.key}
                 name={s.label}
                 stroke={s.color}
-                strokeWidth={2}
+                strokeWidth={2.5}
                 fill={`url(#grad-${s.key})`}
                 dot={false}
                 activeDot={{ r: 4, strokeWidth: 0 }}

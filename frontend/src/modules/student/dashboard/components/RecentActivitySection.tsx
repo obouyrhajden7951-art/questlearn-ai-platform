@@ -54,7 +54,7 @@ export const RecentActivitySection: React.FC<RecentActivitySectionProps> = ({ ac
               key={act.id}
               className="flex items-start gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs"
             >
-              <div className="p-2 rounded-xl bg-[#070C1F] border border-white/10 shrink-0">
+              <div className="p-2 rounded-xl bg-[var(--ql-panel)] border border-white/10 shrink-0">
                 {getActivityIcon(act.type)}
               </div>
               <div className="flex-1 min-w-0">

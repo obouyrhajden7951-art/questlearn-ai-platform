@@ -9,8 +9,8 @@ export interface LockedCardProps {
 
 export const LockedCard = ({ title, reason, requiredLevel }: LockedCardProps) => {
   return (
-    <Card className="border-dashed border-gray-300 dark:border-[#252D4A] bg-gray-50/50 dark:bg-[#151A2E]/50 text-center p-6 flex flex-col items-center justify-center">
-      <div className="w-12 h-12 rounded-2xl bg-gray-200 dark:bg-[#252D4A] flex items-center justify-center text-gray-400 mb-3">
+    <Card className="border-dashed border-gray-300 dark:border-[#1F3068] bg-gray-50/50 dark:bg-[#0F1B42]/50 text-center p-6 flex flex-col items-center justify-center">
+      <div className="w-12 h-12 rounded-2xl bg-gray-200 dark:bg-[#1F3068] flex items-center justify-center text-gray-400 mb-3">
         <Lock className="w-6 h-6" />
       </div>
       <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400">
@@ -20,7 +20,7 @@ export const LockedCard = ({ title, reason, requiredLevel }: LockedCardProps) =>
         {reason}
       </p>
       {requiredLevel && (
-        <span className="text-[11px] font-bold text-[#6C63FF] mt-2">
+        <span className="text-[11px] font-bold text-[#2F6BFF] mt-2">
           Requis : Niveau {requiredLevel}
         </span>
       )}

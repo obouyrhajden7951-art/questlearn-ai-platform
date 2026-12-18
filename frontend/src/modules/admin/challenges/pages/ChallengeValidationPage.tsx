@@ -134,7 +134,7 @@ export const ChallengeValidationPage: React.FC = () => {
           {submissions.map((sub) => (
             <div
               key={sub.idSoumission}
-              className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm space-y-4"
+              className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm space-y-4"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-gray-100 dark:border-white/10">
                 <div>
@@ -257,7 +257,7 @@ export const ChallengeValidationPage: React.FC = () => {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Précisez les points forts ou les corrections attendues..."
-                className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0F172A] p-3 text-xs"
+                className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[var(--ql-surface-2)] p-3 text-xs"
               />
             </div>
             <div className="flex justify-end gap-2">

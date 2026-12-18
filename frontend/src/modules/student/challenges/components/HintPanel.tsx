@@ -61,7 +61,7 @@ const HintPanel: React.FC<HintPanelProps> = ({
   if (totalCount === 0) return null;
 
   return (
-    <div className="border border-amber-500/20 rounded-xl bg-[#0A0F1E]/80 backdrop-blur-sm overflow-hidden">
+    <div className="border border-amber-500/20 rounded-xl bg-[var(--ql-panel)] backdrop-blur-sm overflow-hidden">
       {/* En-tête */}
       <div className="flex items-center justify-between px-5 py-3 border-b border-amber-500/15">
         <div className="flex items-center gap-2">

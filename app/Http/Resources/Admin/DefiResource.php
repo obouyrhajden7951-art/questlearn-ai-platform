@@ -30,6 +30,11 @@ class DefiResource extends JsonResource
             'dateValidation' => $this->dateValidation,
             'dateRetrait' => $this->dateRetrait,
             'estRetire' => $this->isRetire(),
+            'ordreDefi' => (int) ($this->ordreDefi ?? 1),
+            'estObligatoire' => (bool) ($this->estObligatoire ?? true),
+            'estCollaboratif' => (bool) ($this->estCollaboratif ?? false),
+            'tailleEquipeMax' => $this->tailleEquipeMax,
+            'cleRequiseCode' => $this->cleRequiseCode,
             'salle' => $this->whenLoaded('salle', function () {
                 return [
                     'idSalle' => $this->salle->idSalle,

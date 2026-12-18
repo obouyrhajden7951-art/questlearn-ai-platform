@@ -5,9 +5,12 @@ namespace App\Services;
 use App\Exceptions\OrderAlreadyExistsException;
 use App\Models\Chapitre;
 use App\Models\Cours;
+use App\Models\ProgressionChapitre;
+use App\Models\ProgressionEtudiant;
 use App\Models\Ressource;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class ChapitreService
 {
@@ -83,6 +86,16 @@ class ChapitreService
                 throw new OrderAlreadyExistsException("L'ordre {$ordre} est déjà utilisé par un autre chapitre dans ce cours.");
             }
 
+            // Réordonner un cours déjà suivi casserait la séquence de déblocage enregistrée.
+            if ($ordre !== (int) $chapitre->ordreChapitre) {
+                $idsChapitres = Chapitre::where('idCours', $chapitre->idCours)->pluck('idChapitre');
+                if (ProgressionChapitre::whereIn('idChapitre', $idsChapitres)->exists()) {
+                    throw new UnprocessableEntityHttpException(
+                        "Impossible de réordonner les chapitres : des progressions étudiantes existent déjà pour ce cours."
+                    );
+                }
+            }
+
             $chapitre->ordreChapitre = $ordre;
         }
 
@@ -109,6 +122,15 @@ class ChapitreService
     public function deleteChapitre(int $idChapitre): void
     {
         $chapitre = Chapitre::with('lecons.ressources')->findOrFail($idChapitre);
+
+        $aDesProgressions = ProgressionChapitre::where('idChapitre', $idChapitre)->exists()
+            || ProgressionEtudiant::whereHas('salle', fn ($q) => $q->where('idChapitre', $idChapitre))->exists();
+        if ($aDesProgressions) {
+            throw new UnprocessableEntityHttpException(
+                "Impossible de supprimer ce chapitre : des progressions étudiantes y sont rattachées."
+            );
+        }
+
         $paths = [];
 
         DB::transaction(function () use ($chapitre, &$paths): void {

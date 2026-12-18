@@ -18,7 +18,7 @@ export const UnlockedCard = ({
   return (
     <Card glow="primary" hoverEffect className="space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-[#6C63FF] uppercase tracking-wider flex items-center gap-1">
+        <span className="text-xs font-bold text-[#2F6BFF] uppercase tracking-wider flex items-center gap-1">
           <Sparkles className="w-3.5 h-3.5" /> Salle {roomNumber} Déverrouillée
         </span>
       </div>

@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Chapitre;
 use App\Models\Defi;
+use App\Models\EquipeDefi;
 use App\Models\ProgressionChapitre;
 use App\Models\ProgressionEtudiant;
+use App\Models\ResultatEquipe;
 use App\Models\SalleJeu;
 use App\Models\Tentative;
 use App\Models\Utilisateur;
@@ -76,14 +78,42 @@ class RoomValidationService
             }
         }
 
+        // Défis collaboratifs : une équipe validée vaut réussite pour chacun de ses membres.
+        foreach ($defisValides as $defi) {
+            if (! $defi->estCollaboratif) {
+                continue;
+            }
+
+            $equipe = EquipeDefi::where('idDefi', $defi->idDefi)
+                ->where('statutEquipe', EquipeDefi::STATUT_ACTIVE)
+                ->whereHas('membres', fn ($q) => $q->where('idUtilisateur', $etudiant->idUtilisateur))
+                ->with('resultat')
+                ->first();
+
+            if ($equipe?->resultat?->statutResultatEquipe === ResultatEquipe::STATUT_VALIDEE) {
+                $dId = (int) $defi->idDefi;
+                $reussisIds[$dId] = true;
+                $meilleurParDefi[$dId] = max(
+                    (float) ($meilleurParDefi[$dId] ?? 0),
+                    (float) $equipe->resultat->scoreEquipe
+                );
+            }
+        }
+
         $scoreSalle = $meilleurParDefi !== []
             ? round(array_sum($meilleurParDefi) / count($meilleurParDefi), 2)
             : null;
 
-        $nbReussis = count($reussisIds);
+        // Seuls les défis marqués obligatoires comptent pour le quota de validation.
+        // (valeur par défaut true => comportement historique inchangé)
+        $defisObligatoires = $defisValides->where('estObligatoire', true);
+        $totalObligatoires = $defisObligatoires->count();
+        $nbReussis = $defisObligatoires
+            ->filter(fn (Defi $defi): bool => ! empty($reussisIds[(int) $defi->idDefi]))
+            ->count();
         $nbRequis = $salle->nbActivitesObligatoires !== null && (int) $salle->nbActivitesObligatoires > 0
-            ? min((int) $salle->nbActivitesObligatoires, $totalDefis)
-            : $totalDefis;
+            ? min((int) $salle->nbActivitesObligatoires, $totalObligatoires)
+            : $totalObligatoires;
 
         $indispensables = array_values(array_intersect(
             $defisIds,
@@ -154,6 +184,13 @@ class RoomValidationService
             if ($salle->idChapitre) {
                 app(ParcoursPedagogiqueService::class)
                     ->recalculerProgressionChapitre($etudiant, (int) $salle->idChapitre);
+            }
+
+            // Clés automatiques éventuellement configurées pour cette salle / ce score.
+            if ($eval['validee']) {
+                $contexteSalle = ['idSalle' => (int) $salle->idSalle, 'score' => $eval['scoreSalle']];
+                app(CleService::class)->evaluerRecompensesSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
+                app(RecompenseService::class)->evaluerSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
             }
 
             return $eval;

@@ -81,6 +81,8 @@ class ProgressionService
                 'scoreMinimumSalle' => $salle->scoreMinimumSalle,
                 'nbActivitesObligatoires' => $salle->nbActivitesObligatoires,
                 'activitesIndispensablesJson' => $salle->activitesIndispensablesJson ?? [],
+                'deblocageSequentielDefis' => (bool) ($salle->deblocageSequentielDefis ?? false),
+                'cleRequiseCode' => $salle->cleRequiseCode,
                 'chapitre' => $salle->chapitre ? [
                     'idChapitre' => $salle->chapitre->idChapitre,
                     'titreChapitre' => $salle->chapitre->titreChapitre,
@@ -124,6 +126,23 @@ class ProgressionService
                 ? app(RoomValidationService::class)->evaluerConditionsSalle($etudiant, $salleModel)
                 : ['validee' => false, 'scoreSalle' => null];
             $tousReussis = (bool) $roomEval['validee'];
+
+            // Clés de jeu : une réussite de défi et, si la salle est validée, la salle elle-même.
+            app(CleService::class)->evaluerRecompensesSansBloquer(
+                $etudiant,
+                CleService::EVENEMENT_DEFI_REUSSI,
+                ['idDefi' => (int) $defi->idDefi, 'idSalle' => (int) $defi->idSalle]
+            );
+            app(RecompenseService::class)->evaluerSansBloquer(
+                $etudiant,
+                CleService::EVENEMENT_DEFI_REUSSI,
+                ['idDefi' => (int) $defi->idDefi, 'idSalle' => (int) $defi->idSalle]
+            );
+            if ($tousReussis) {
+                $contexteSalle = ['idSalle' => (int) $defi->idSalle, 'score' => $roomEval['scoreSalle'] ?? null];
+                app(CleService::class)->evaluerRecompensesSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
+                app(RecompenseService::class)->evaluerSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
+            }
 
             $appartenances = $etudiant->appartenances()
                 ->where('statutAppartenanceGroupe', 'ACTIF')
@@ -205,9 +224,11 @@ class ProgressionService
 
             foreach ($etapes as $etape) {
                 $estEtapeSuivante = (int) $etape->ordreEtapeParcours === (int) $etapeActuelle->ordreEtapeParcours + 1;
+                // Le test final s'ouvre quand tous les niveaux du parcours sont terminés,
+                // quel que soit leur nombre (et non un nombre fixe de 5).
                 $estTestFinalAccessible = $etape->salle?->typeSalle === SalleJeu::TYPE_TEST_FINAL
-                    && $niveaux->count() === 5
-                    && $niveauxTermines === 5;
+                    && $niveaux->isNotEmpty()
+                    && $niveauxTermines >= $niveaux->count();
                 if (!$estEtapeSuivante && !$estTestFinalAccessible) {
                     continue;
                 }

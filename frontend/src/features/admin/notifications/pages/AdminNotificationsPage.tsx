@@ -106,7 +106,7 @@ export const AdminNotificationsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fadeIn">
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#6366F1] dark:text-[#A5B4FC] text-xs font-bold mb-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F6BFF]/15 border border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-[#A5B4FC] text-xs font-bold mb-2">
           <Bell className="w-3.5 h-3.5" />
           Supervision
         </div>
@@ -139,10 +139,10 @@ export const AdminNotificationsPage: React.FC = () => {
                   key={notification.idNotification}
                   type="button"
                   onClick={() => void openDetail(notification)}
-                  className={`w-full text-left rounded-xl border px-3 py-2.5 text-xs transition hover:border-[#6366F1]/50 ${
+                  className={`w-full text-left rounded-xl border px-3 py-2.5 text-xs transition hover:border-[#2F6BFF]/50 ${
                     selected?.idNotification === notification.idNotification
-                      ? 'border-[#6366F1]/60 bg-[#6366F1]/10'
-                      : 'border-[#E2E6F0] dark:border-[#252D4A] bg-white/5'
+                      ? 'border-[#2F6BFF]/60 bg-[#2F6BFF]/10'
+                      : 'border-[#E2E6F0] dark:border-[#1F3068] bg-white/5'
                   }`}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
@@ -202,7 +202,7 @@ export const AdminNotificationsPage: React.FC = () => {
               </div>
 
               {!isTraitee(selected) ? (
-                <div className="space-y-3 rounded-xl border border-[#6366F1]/30 bg-[#6366F1]/5 p-3">
+                <div className="space-y-3 rounded-xl border border-[#2F6BFF]/30 bg-[#2F6BFF]/5 p-3">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
                     <Gavel className="w-4 h-4" /> Prendre une décision
                   </p>

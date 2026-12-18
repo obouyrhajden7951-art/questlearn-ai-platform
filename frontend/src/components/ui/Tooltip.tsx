@@ -35,7 +35,7 @@ export const Tooltip = ({
           role="tooltip"
           className={cn(
             'absolute z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium text-white shadow-md pointer-events-none animate-in fade-in zoom-in-95 duration-150',
-            'bg-[#20243A] dark:bg-white dark:text-[#101426]',
+            'bg-[#20243A] dark:bg-white dark:text-[#050B24]',
             positions[position]
           )}
         >

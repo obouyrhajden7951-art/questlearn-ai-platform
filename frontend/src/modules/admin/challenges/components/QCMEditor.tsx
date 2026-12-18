@@ -163,7 +163,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                   <textarea
                     disabled
                     placeholder="Zone de saisie de l'étudiant..."
-                    className="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-white dark:bg-[#0F172A] p-3 text-xs text-gray-400"
+                    className="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] p-3 text-xs text-gray-400"
                     rows={2}
                   />
                 ) : (
@@ -171,7 +171,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                     {q.options.map((opt) => (
                       <label
                         key={opt.idOption}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-[#0F172A] border border-gray-200 dark:border-white/10 text-xs text-gray-700 dark:text-gray-200"
+                        className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-200 dark:border-white/10 text-xs text-gray-700 dark:text-gray-200"
                       >
                         <input
                           type={q.typeQuestionDefi === 'QCM_UNIQUE' ? 'radio' : 'checkbox'}
@@ -212,7 +212,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                       onChange={(e) =>
                         updateQuestion(qIdx, { typeQuestionDefi: e.target.value as QuestionType })
                       }
-                      className="rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-2.5 py-1 text-xs font-medium"
+                      className="rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-2.5 py-1 text-xs font-medium"
                     >
                       <option value="QCM_UNIQUE">QCM — Choix unique</option>
                       <option value="QCM_MULTIPLE">QCM — Choix multiples</option>
@@ -231,7 +231,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                         onChange={(e) =>
                           updateQuestion(qIdx, { baremeQuestionDefi: Number(e.target.value) })
                         }
-                        className="w-16 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-2 py-1 text-xs font-bold text-center"
+                        className="w-16 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-2 py-1 text-xs font-bold text-center"
                       />
                     </label>
                     <Button
@@ -255,7 +255,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                     onChange={(e) => updateQuestion(qIdx, { enonceQuestionDefi: e.target.value })}
                     placeholder="Saisissez l'énoncé pédagogique..."
                     rows={2}
-                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] p-3 text-xs"
+                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] p-3 text-xs"
                   />
                 </div>
 
@@ -285,7 +285,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                           className={`p-2 rounded-lg border transition-colors ${
                             opt.estCorrecteOptionReponse
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500'
-                              : 'bg-white dark:bg-[#0F172A] border-gray-200 dark:border-white/10 text-gray-400'
+                              : 'bg-white dark:bg-[var(--ql-surface-2)] border-gray-200 dark:border-white/10 text-gray-400'
                           }`}
                         >
                           <CheckCircle2 className="w-4 h-4" />
@@ -300,7 +300,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                             updateQuestion(qIdx, { options: updatedOptions })
                           }}
                           placeholder={`Proposition #${optIdx + 1}`}
-                          className="flex-1 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-3 py-2 text-xs"
+                          className="flex-1 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs"
                         />
                         {q.options.length > 2 && (
                           <button
@@ -327,7 +327,7 @@ export const QCMEditor: React.FC<QCMEditorProps> = ({ defiId, questions, onChang
                       updateQuestion(qIdx, { explicationPedagogique: e.target.value })
                     }
                     placeholder="Ex: htmlspecialchars() neutralise les balises <script>..."
-                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-3 py-2 text-xs"
                   />
                 </div>
 

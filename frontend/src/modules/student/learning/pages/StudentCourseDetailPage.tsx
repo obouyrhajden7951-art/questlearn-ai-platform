@@ -18,8 +18,10 @@ import {
   ChevronRight,
   Bot,
   KeyRound,
+  Sparkles,
 } from 'lucide-react'
 import { studentLearningService } from '../services/StudentLearningService'
+import { ParcoursMap } from '../components/ParcoursMap'
 import { studentPositioningApi } from '../../positioning/services/studentPositioningApi'
 import { studentGameService } from '../../game/services/StudentGameService'
 import type { CourseGateStatus } from '../../positioning/types/studentPositioning.types'
@@ -38,6 +40,8 @@ export const StudentCourseDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [gate, setGate] = useState<CourseGateStatus | null>(null)
   const [salleByChapitre, setSalleByChapitre] = useState<Record<number, { statut: string; nomSalle: string }>>({})
+  const [parcours, setParcours] = useState<any>(null)
+  const [recommandations, setRecommandations] = useState<any>(null)
   const [salleHint, setSalleHint] = useState<string | null>(null)
   const [accessCodeInput, setAccessCodeInput] = useState('')
   const [accessCodeLoading, setAccessCodeLoading] = useState(false)
@@ -47,8 +51,13 @@ export const StudentCourseDetailPage: React.FC = () => {
   const reloadCourse = async () => {
     if (!id) return
     setLoading(true)
-    const data = await studentLearningService.getCourseById(Number(id))
+    const courseId = Number(id)
+    const [data, parcoursData] = await Promise.all([
+      studentLearningService.getCourseById(courseId),
+      studentLearningService.getCourseParcours(courseId).catch(() => null),
+    ])
     setCourse(data)
+    setParcours(parcoursData)
     setLoading(false)
   }
 
@@ -86,6 +95,17 @@ export const StudentCourseDetailPage: React.FC = () => {
   }, [])
 
   const locked = Boolean(gate?.requis && !gate.dejaPasse)
+
+  // Recommandations adaptatives calculées par le backend (lecture seule).
+  useEffect(() => {
+    if (!course || course.verrouille) return
+    let cancelled = false
+    studentLearningService
+      .getAdaptiveRecommendations(course.idCours)
+      .then((data) => { if (!cancelled) setRecommandations(data) })
+      .catch(() => { /* recommandations optionnelles */ })
+    return () => { cancelled = true }
+  }, [course?.idCours, course?.verrouille])
 
   // Statut de la salle de jeu de chaque chapitre (conditions de passage).
   useEffect(() => {
@@ -193,9 +213,10 @@ export const StudentCourseDetailPage: React.FC = () => {
             <div className="space-y-1.5 pt-2 max-w-md">
               <div className="flex justify-between text-xs font-bold text-slate-300">
                 <span>Progression du cours</span>
-                <span className="text-[#22D3EE]">{course.progressionPourcentage}%</span>
+                <span className="text-[#22D3EE]">{Math.round(Number(parcours?.progressionGlobale ?? course.progressionPourcentage ?? 0))}%</span>
               </div>
-              <ProgressBar value={course.progressionPourcentage} variant="accent" size="md" />
+              <ProgressBar value={Math.round(Number(parcours?.progressionGlobale ?? course.progressionPourcentage ?? 0))} variant="accent" size="md" />
+              {parcours?.examenFinalDebloque && <p className="text-[11px] text-emerald-300 font-semibold">Examen final d?bloqu?.</p>}
             </div>
           </div>
 
@@ -286,6 +307,81 @@ export const StudentCourseDetailPage: React.FC = () => {
         </div>
       )}
 
+      {/* Carte interactive du parcours (chapitres + salles + prochaine destination) */}
+      {!course.verrouille && !locked && (
+        <ParcoursMap
+          chapitres={Array.isArray(parcours?.chapitres) ? parcours.chapitres : []}
+          examenFinalDebloque={Boolean(parcours?.examenFinalDebloque)}
+          onOpenChapter={(idChapitre) => navigate(`/student/courses/${course.idCours}/chapters/${idChapitre}`)}
+        />
+      )}
+
+      {/* Recommandations adaptatives (lecture seule, jamais de modification des règles) */}
+      {recommandations && ((recommandations.exercicesRevision?.length ?? 0) > 0 || (recommandations.defisRecommandes?.length ?? 0) > 0) && (
+        <section className="p-6 rounded-3xl ql-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-black text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-[#FBBF24]" />
+              <span>Parcours adaptatif</span>
+            </h2>
+            <Badge variant="cyan" size="sm">
+              Niveau estimé : {NIVEAU_LABELS[recommandations.niveauEstime] ?? recommandations.niveauEstime}
+            </Badge>
+          </div>
+
+          {(recommandations.notionsFaibles?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {recommandations.notionsFaibles.slice(0, 4).map((notion: any, i: number) => (
+                <span key={i} className="text-[11px] font-semibold rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-amber-200">
+                  {notion.notion} · {notion.erreurs} erreur(s)
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(recommandations.defisRecommandes?.length ?? 0) > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Défis recommandés</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {recommandations.defisRecommandes.slice(0, 4).map((defi: any) => (
+                  <button
+                    key={defi.idDefi}
+                    type="button"
+                    onClick={() => defi.idChapitre && navigate(`/student/courses/${course.idCours}/chapters/${defi.idChapitre}`)}
+                    className="text-left p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-[#22D3EE]/40 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white truncate">{defi.titreDefi}</span>
+                      <Badge variant="cyan" size="sm">{defi.niveauDifficulte}</Badge>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                      {defi.titreChapitre}{defi.notions?.length ? ` · ${defi.notions.join(', ')}` : ''}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(recommandations.exercicesRevision?.length ?? 0) > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Révisions ciblées</h3>
+              {recommandations.exercicesRevision.slice(0, 3).map((exercice: any) => (
+                <div key={exercice.idQuestion} className="p-3 rounded-2xl bg-amber-400/5 border border-amber-400/20 text-xs space-y-0.5">
+                  <p className="font-semibold text-amber-200">
+                    {exercice.notion || 'Notion à revoir'} · {exercice.titreDefi}
+                  </p>
+                  <p className="text-slate-300 line-clamp-2">{exercice.enonce}</p>
+                  {exercice.ressourceRevision && (
+                    <p className="text-[11px] text-[#22D3EE]">Ressource : {exercice.ressourceRevision.titreRessource}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Objectifs & Prérequis */}
       {(course.objectifsPedagogiques.length > 0 || course.prerequis.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -340,23 +436,44 @@ export const StudentCourseDetailPage: React.FC = () => {
 
         {course.chapitres.length === 0 ? (
           <div className="p-8 rounded-2xl ql-card text-center text-xs text-slate-400">
-            Les chapitres de ce cours seront bientôt publiés.
+            Les chapitres de ce cours seront bient?t publi?s.
           </div>
         ) : (
           <div className="space-y-3">
             {course.chapitres.map((ch, idx) => {
               const prevChapter = idx > 0 ? course.chapitres[idx - 1] : null
               const prevSalle = prevChapter ? salleByChapitre[prevChapter.idChapitre] : undefined
-              const lockedBySalle = Boolean(prevSalle && prevSalle.statut !== 'COMPLETED')
+              const pathRow = Array.isArray(parcours?.chapitres) ? parcours.chapitres.find((p: any) => Number(p.idChapitre) === Number(ch.idChapitre)) : null
+              const lockedByServer = pathRow ? Boolean(pathRow.verrouille) : null
+              const lockedBySalle = lockedByServer !== null ? lockedByServer : Boolean(prevSalle && prevSalle.statut !== 'COMPLETED')
+              const motif = pathRow?.raisonVerrouillage || (lockedBySalle && prevSalle ? `Validez d'abord la salle de jeu du chapitre pr?c?dent pour d?bloquer ? ${ch.titre} ?.` : null)
+              const roomStatus = pathRow?.escapeGame?.statut || (salleByChapitre[ch.idChapitre]?.statut ?? null)
+              const roomScore = pathRow?.escapeGame?.scoreSalle
+              const chapterStatus = pathRow?.statutProgression || (lockedBySalle ? 'VERROUILLEE' : 'DEBLOQUEE')
+              const progression = Math.round(Number(pathRow?.progressionPourcentage ?? ch.progressionPourcentage ?? 0))
+              const action = pathRow?.actionDisponible
+              const actionText = action === 'commencer_chapitre' ? 'Commencer le chapitre'
+                : action === 'continuer_chapitre' ? 'Continuer le chapitre'
+                : action === 'passer_evaluation' ? "Passer l'?valuation"
+                : action === 'acceder_salle_jeu' ? 'Acc?der ? la salle de jeu'
+                : action === 'reprendre_salle' ? 'Reprendre la salle'
+                : action === 'chapitre_suivant' ? 'Chapitre suivant d?bloqu?'
+                : 'Ouvrir'
+              const roomLabel = roomStatus === 'COMPLETED' ? 'valid?e' : roomStatus === 'IN_PROGRESS' ? 'en cours' : roomStatus === 'AVAILABLE' ? 'disponible' : roomStatus === 'LOCKED' ? 'verrouill?e' : null
+              const roomId = pathRow?.escapeGame?.idSalle
               return (
               <div
                 key={ch.idChapitre}
                 onClick={() => {
-                  if (lockedBySalle && prevSalle) {
-                    setSalleHint(`Termine d’abord la salle « ${prevSalle.nomSalle} » du chapitre précédent pour débloquer « ${ch.titre} ».`)
+                  if (lockedBySalle) {
+                    setSalleHint(motif || `Ce chapitre est verrouill?.`)
                     return
                   }
                   setSalleHint(null)
+                  if ((action === 'acceder_salle_jeu' || action === 'reprendre_salle') && roomId) {
+                    navigate(`/student/game/rooms/${roomId}`)
+                    return
+                  }
                   navigate(`/student/courses/${course.idCours}/chapters/${ch.idChapitre}`)
                 }}
                 className={`p-5 rounded-3xl ql-card hover:border-[#22D3EE]/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${lockedBySalle ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
@@ -366,54 +483,54 @@ export const StudentCourseDetailPage: React.FC = () => {
                     {idx + 1}
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-white">{ch.titre}</h4>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-sm font-bold text-white">{ch.titre}</h4>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${chapterStatus === 'TERMINEE' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40' : chapterStatus === 'EN_COURS' ? 'bg-amber-500/15 text-amber-300 border-amber-400/40' : chapterStatus === 'DEBLOQUEE' ? 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40' : 'bg-white/5 text-slate-400 border-white/10'}`}>
+                        {chapterStatus === 'TERMINEE' ? 'Termin?' : chapterStatus === 'EN_COURS' ? 'En cours' : chapterStatus === 'DEBLOQUEE' ? 'Disponible' : 'Verrouill?'}
+                      </span>
+                    </div>
                     <p className="text-xs text-slate-400 line-clamp-1">{ch.description}</p>
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" /> ~{ch.dureeEstimeeMinutes} min
                       </span>
-                      <span>•</span>
-                      <span>{ch.lecons.length} leçon(s)</span>
-                      {salleByChapitre[ch.idChapitre] && (
+                      <span>?</span>
+                      <span>{ch.lecons.length} le?on(s)</span>
+                      {roomLabel && (
                         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                          salleByChapitre[ch.idChapitre].statut === 'COMPLETED'
+                          roomStatus === 'COMPLETED'
                             ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
-                            : salleByChapitre[ch.idChapitre].statut === 'LOCKED'
+                            : roomStatus === 'LOCKED'
                               ? 'bg-white/5 text-slate-400 border-white/10'
                               : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40'
                         }`}>
-                          {salleByChapitre[ch.idChapitre].statut === 'COMPLETED' ? (
-                            <CheckCircle2 className="w-3 h-3" />
-                          ) : salleByChapitre[ch.idChapitre].statut === 'LOCKED' ? (
-                            <Lock className="w-3 h-3" />
-                          ) : (
-                            <Gamepad2 className="w-3 h-3" />
-                          )}
-                          Salle : {salleByChapitre[ch.idChapitre].statut === 'COMPLETED' ? 'terminée' : salleByChapitre[ch.idChapitre].statut === 'LOCKED' ? 'verrouillée' : 'débloquée'}
+                          {roomStatus === 'COMPLETED' ? <CheckCircle2 className="w-3 h-3" /> : roomStatus === 'LOCKED' ? <Lock className="w-3 h-3" /> : <Gamepad2 className="w-3 h-3" />}
+                          Salle : {roomLabel}{typeof roomScore === 'number' ? ` ? ${roomScore}/10` : ''}
                         </span>
                       )}
                     </div>
+                    {lockedBySalle && motif && <p className="text-[11px] text-amber-300/90 mt-1">{motif}</p>}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
                   <div className="w-24 text-right hidden sm:block">
                     <span className="text-[11px] font-bold text-slate-300 block mb-1">
-                      {ch.progressionPourcentage}%
+                      {progression}%
                     </span>
                     <ProgressBar
-                      value={ch.progressionPourcentage}
-                      variant={ch.progressionPourcentage === 100 ? 'success' : 'accent'}
+                      value={progression}
+                      variant={progression === 100 ? 'success' : 'accent'}
                       size="sm"
                     />
                   </div>
                   {lockedBySalle ? (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400">
-                      <Lock className="w-4 h-4" /> Verrouillé
+                      <Lock className="w-4 h-4" /> Verrouill?
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#22D3EE]">
-                      Ouvrir <ChevronRight className="w-4 h-4" />
+                      {actionText} <ChevronRight className="w-4 h-4" />
                     </span>
                   )}
                 </div>

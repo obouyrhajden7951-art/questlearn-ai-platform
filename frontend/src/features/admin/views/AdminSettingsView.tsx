@@ -37,7 +37,7 @@ export const AdminSettingsView = () => {
       <Card className="space-y-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-[#6366F1]" />
+            <Database className="w-5 h-5 text-[#2F6BFF]" />
             <span>Connectivité & Moteur de Données</span>
           </CardTitle>
           <CardDescription>Gestion du basculement entre Mock Data et API REST Laravel</CardDescription>

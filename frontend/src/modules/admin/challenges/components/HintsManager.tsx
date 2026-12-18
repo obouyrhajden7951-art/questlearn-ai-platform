@@ -106,7 +106,7 @@ export const HintsManager: React.FC<HintsManagerProps> = ({ defiId, hints, onCha
                       onChange={(e) =>
                         handleUpdateHint(idx, { coutEtoiles: Math.max(0, Number(e.target.value)) })
                       }
-                      className="w-16 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-2 py-1 text-xs font-bold text-center"
+                      className="w-16 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-2 py-1 text-xs font-bold text-center"
                     />
                   </label>
                 </div>
@@ -131,7 +131,7 @@ export const HintsManager: React.FC<HintsManagerProps> = ({ defiId, hints, onCha
                   onChange={(e) => handleUpdateHint(idx, { contenuIndice: e.target.value })}
                   rows={2}
                   placeholder="Rédigez une piste pédagogique sans donner la réponse directe..."
-                  className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] p-2.5 text-xs"
+                  className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] p-2.5 text-xs"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export const HintsManager: React.FC<HintsManagerProps> = ({ defiId, hints, onCha
                   onChange={(e) =>
                     handleUpdateHint(idx, { conditionDisponibilite: e.target.value })
                   }
-                  className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0F172A] px-3 py-1.5 text-xs"
+                  className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[var(--ql-surface-2)] px-3 py-1.5 text-xs"
                 />
               </div>
             </div>

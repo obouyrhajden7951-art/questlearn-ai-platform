@@ -49,6 +49,7 @@ class QuestionDefiService
                 'ordreQuestionDefi' => $ordre,
                 'criteresCorrection' => $data['criteresCorrection'] ?? null,
                 'explicationReponse' => $data['explicationReponse'] ?? null,
+                'notionLiee' => $data['notionLiee'] ?? null,
                 'timestampVideoSecondes' => $data['timestampVideoSecondes'] ?? null,
                 'langageCode' => $data['langageCode'] ?? null,
                 'codeInitial' => $data['codeInitial'] ?? null,
@@ -120,7 +121,7 @@ class QuestionDefiService
             if (isset($data['typeQuestionDefi'])) {
                 $question->typeQuestionDefi = $data['typeQuestionDefi'];
             }
-            foreach (['criteresCorrection', 'explicationReponse', 'timestampVideoSecondes', 'langageCode', 'codeInitial', 'casTests'] as $extraField) {
+            foreach (['criteresCorrection', 'explicationReponse', 'notionLiee', 'timestampVideoSecondes', 'langageCode', 'codeInitial', 'casTests'] as $extraField) {
                 if (array_key_exists($extraField, $data)) {
                     $question->{$extraField} = $data[$extraField];
                 }

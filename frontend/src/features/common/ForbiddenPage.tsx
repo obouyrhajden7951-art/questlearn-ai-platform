@@ -11,7 +11,7 @@ export const ForbiddenPage = () => {
   const targetDashboard = user?.role === 'ADMIN' ? '/admin/dashboard' : '/student/dashboard'
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC] dark:bg-[#0B0F19]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC] dark:bg-[#050B24]">
       <Card className="max-w-md w-full text-center p-8 space-y-6">
         <div className="w-16 h-16 rounded-3xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center text-[#EF4444] mx-auto">
           <ShieldAlert className="w-8 h-8" />

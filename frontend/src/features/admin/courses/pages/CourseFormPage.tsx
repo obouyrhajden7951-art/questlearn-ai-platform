@@ -114,7 +114,7 @@ export const CourseFormPage: React.FC = () => {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-[#6C63FF]" />
+              <BookOpen className="h-5 w-5 text-[#2F6BFF]" />
               <CardTitle>Informations du cours</CardTitle>
             </div>
             <CardDescription>Le cours sera créé en brouillon. Vous pourrez le publier depuis sa page de gestion.</CardDescription>
@@ -140,7 +140,7 @@ export const CourseFormPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <div className="flex justify-end gap-3 border-t border-[#E2E6F0] pt-4 dark:border-[#252D4A]">
+        <div className="flex justify-end gap-3 border-t border-[#E2E6F0] pt-4 dark:border-[#1F3068]">
           <Button type="button" variant="ghost" onClick={() => navigate(-1)} disabled={isSaving}>Annuler</Button>
           <Button type="submit" variant="primary" isLoading={isSaving} disabled={isSaving} leftIcon={<Save className="h-4 w-4" />}>
             {isEditMode ? 'Enregistrer' : 'Créer en brouillon'}

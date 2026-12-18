@@ -56,7 +56,7 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
           type="button"
           autoFocus
           onClick={onEnterDone}
-          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-white cursor-pointer"
+          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-[#FFFFFF] cursor-pointer"
         >
           <SkipForward className="w-4 h-4" /> Passer
         </button>
@@ -65,7 +65,8 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
   }
 
   return (
-    <div ref={stageRef} className="relative w-full aspect-video overflow-hidden rounded-xl bg-black">
+    <div className="[perspective:1400px]">
+    <div ref={stageRef} className="relative w-full aspect-video overflow-hidden rounded-xl bg-black shadow-2xl shadow-black/60 transition-transform duration-500 hover:[transform:rotateX(2.5deg)_rotateY(-3.5deg)] [transform-style:preserve-3d]">
       {arrived ? (
         <img src="/videos/hall.jpg" alt="Hall du campus avec les portes des salles" className="w-full h-full object-cover" />
       ) : (
@@ -91,15 +92,20 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
               aria-label={`${room.nomSalle}${locked ? ' (verrouillée)' : ''}`}
               title={room.titreSalle}
               style={{ left: `${DOORS[i].left}%`, top: `${DOOR_TOP}%`, width: `${DOORS[i].width}%`, height: `${DOOR_HEIGHT}%` }}
-              className={`absolute flex flex-col items-center justify-center rounded-sm border-2 text-white cursor-pointer transition-colors focus-visible:outline-4 focus-visible:outline-white ${
+              className={`absolute flex flex-col items-center justify-center rounded-sm border-2 text-white cursor-pointer transition-all duration-300 [transform-style:preserve-3d] hover:[transform:translateZ(48px)_scale(1.07)] hover:shadow-2xl hover:shadow-amber-300/30 focus-visible:outline-4 focus-visible:outline-white ${
                 locked
                   ? 'border-transparent bg-black/55 hover:bg-black/40'
-                  : 'border-amber-300 bg-amber-300/10 hover:bg-amber-300/35'
+                  : room.statut === 'COMPLETED'
+                    ? 'border-emerald-300 bg-emerald-300/20 hover:bg-emerald-300/35'
+                    : 'border-amber-300 bg-amber-300/10 hover:bg-amber-300/35'
               } ${!locked && room.idSalle === currentRoomId ? 'motion-safe:animate-pulse' : ''}`}
             >
               {locked && <Lock className="w-1/3 h-auto" />}
               {room.statut === 'COMPLETED' && <Check className="w-1/2 h-auto" />}
-              <span className="text-[10px] sm:text-lg font-bold drop-shadow-lg">{i + 1}</span>
+              <span className="text-[10px] sm:text-lg font-bold drop-shadow-lg [transform:translateZ(30px)]">{i + 1}</span>
+              <span className="max-w-full truncate px-1 text-[7px] sm:text-[10px] font-semibold text-white/90 drop-shadow-lg [transform:translateZ(22px)]">
+                {room.nomSalle}
+              </span>
             </button>
           )
         })}
@@ -108,11 +114,12 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
         <button
           type="button"
           onClick={() => setArrived(true)}
-          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-white cursor-pointer"
+          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-[#FFFFFF] cursor-pointer"
         >
           <SkipForward className="w-4 h-4" /> Passer
         </button>
       )}
+    </div>
     </div>
   )
 }

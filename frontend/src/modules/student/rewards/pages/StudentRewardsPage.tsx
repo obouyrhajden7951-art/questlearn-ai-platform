@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
+  KeyRound,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { ProgressBar } from '@/components/ui/ProgressBar'
@@ -173,7 +174,7 @@ export const StudentRewardsPage: React.FC = () => {
                 className={`p-5 rounded-3xl border transition-all flex items-start gap-4 ${
                   badge.obtenu
                     ? 'ql-card border-[#F59E0B]/40'
-                    : 'bg-[#080D21]/60 border-white/10 opacity-70'
+                    : 'bg-[var(--ql-panel)] border-white/10 opacity-70'
                 }`}
               >
                 <div
@@ -200,6 +201,45 @@ export const StudentRewardsPage: React.FC = () => {
                     </span>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 2b. Collection de clés de jeu */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-black text-white flex items-center gap-2">
+          <KeyRound className="w-5 h-5 text-[#22D3EE]" />
+          <span>Collection de clés ({summary.clesBalance})</span>
+        </h2>
+
+        {summary.clesCatalogue.length === 0 ? (
+          <div className="p-8 rounded-3xl ql-card text-center text-xs text-slate-400">
+            Aucune clé obtenue pour le moment : valide des salles et des défis pour en gagner.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {summary.clesCatalogue.map((cle) => (
+              <div
+                key={cle.idCle}
+                className={`p-4 rounded-2xl border flex items-center gap-3 ${
+                  cle.solde > 0 ? 'ql-card border-[#22D3EE]/40' : 'bg-[var(--ql-panel)] border-white/10 opacity-70'
+                }`}
+              >
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                  cle.solde > 0 ? 'bg-[#06B6D4]/15 border-[#22D3EE]/40 text-[#22D3EE]' : 'bg-white/5 border-white/10 text-slate-500'
+                }`}>
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-white truncate">{cle.nomCle}</p>
+                  <p className="text-[11px] text-slate-400 truncate">{cle.descriptionCle || cle.codeCle}</p>
+                  <p className="text-[10px] text-slate-500">
+                    {cle.obtenues} obtenue(s) · {cle.consommees} utilisée(s)
+                  </p>
+                </div>
+                <span className="text-lg font-black text-[#22D3EE]">{cle.solde}</span>
               </div>
             ))}
           </div>

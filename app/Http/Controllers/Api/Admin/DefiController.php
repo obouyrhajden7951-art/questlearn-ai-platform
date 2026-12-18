@@ -107,6 +107,25 @@ class DefiController extends Controller
     }
 
     /**
+     * Réordonner les défis d'une salle.
+     */
+    public function reordonner(Request $request, int $idSalle): JsonResponse
+    {
+        $validated = $request->validate([
+            'ordre' => ['required', 'array', 'min:1'],
+            'ordre.*' => ['integer', 'min:1'],
+        ]);
+
+        $defis = $this->defiService->reordonnerDefis($idSalle, $validated['ordre']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Ordre des défis mis à jour avec succès.',
+            'data' => DefiResource::collection($defis),
+        ]);
+    }
+
+    /**
      * Supprimer un défi.
      */
     public function destroy(int $id): JsonResponse

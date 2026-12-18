@@ -47,7 +47,7 @@ export const ChallengeStatsCards: React.FC<ChallengeStatsCardsProps> = ({ stats 
         return (
           <div
             key={card.label}
-            className="p-4 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 shadow-sm flex items-center justify-between"
+            className="p-4 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 shadow-sm flex items-center justify-between"
           >
             <div>
               <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block">

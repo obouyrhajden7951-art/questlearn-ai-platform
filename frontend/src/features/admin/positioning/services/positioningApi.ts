@@ -126,7 +126,49 @@ async function validateDiagnostic(
   }
 }
 
+export interface AiDraftOption {
+  texteOptionTest: string
+  estCorrecteOptionTest: boolean
+}
+
+export interface AiDraftQuestion {
+  enonceQuestionTest: string
+  typeQuestionTest: string
+  options: AiDraftOption[]
+}
+
+export interface AiDraftSource {
+  title?: string
+  excerpt?: string
+  [key: string]: unknown
+}
+
+export interface AiGenerationResult {
+  questions: AiDraftQuestion[]
+  source: string
+  sources: AiDraftSource[]
+}
+
+async function generateAiQuestions(payload: {
+  theme: string
+  nombreQuestions?: number
+  contexte?: string
+  idChapitre?: number
+}): Promise<AiGenerationResult> {
+  try {
+    const response = await apiClient.post('/admin/positioning-tests/generate-questions', payload, { timeout: 240000 })
+    return {
+      questions: Array.isArray(response.data?.questions) ? response.data.questions : [],
+      source: response.data?.source ?? 'cloudflare',
+      sources: Array.isArray(response.data?.sources) ? response.data.sources : [],
+    }
+  } catch (error) {
+    return rethrow(error, 'La génération IA des questions a échoué (Cloudflare Workers AI).')
+  }
+}
+
 export const positioningApi = {
+  generateAiQuestions,
   listTests,
   getTest,
   createTest,

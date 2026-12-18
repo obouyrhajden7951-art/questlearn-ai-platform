@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useMatch, useNavigate } from 'react-router-dom'
-import { BookOpen, Clock, Maximize2, Minimize2, MapPin, Star, Volume2, VolumeX, ArrowLeft } from 'lucide-react'
+import { BookOpen, Clock, Maximize2, Minimize2, MapPin, Moon, Star, Sun, Volume2, VolumeX, ArrowLeft } from 'lucide-react'
 import { AIAvatar } from '@/components/ai/AIAvatar'
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
 import { cn } from '@/lib/utils'
+import { useThemeStore } from '@/stores/useThemeStore'
 import type { GameHudInfo } from '@/modules/student/game/hooks/useGameHud'
 import '@/styles/game-hud.css'
 
@@ -15,6 +16,8 @@ const formatClock = (totalSeconds: number) => {
 
 export const GameLayout = () => {
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useThemeStore()
+  const isDark = theme === 'dark'
   const isRoom = useMatch('/student/game/rooms/:roomId') !== null
 
   const [isMuted, setIsMuted] = useState(false)
@@ -55,14 +58,14 @@ export const GameLayout = () => {
   const progression = hud.progression
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070A12] text-[#F8FAFC] selection:bg-[#06B6D4] selection:text-black">
+    <div className="ql-app-bg min-h-screen flex flex-col text-[var(--color-text-primary)] selection:bg-[#06B6D4] selection:text-black">
       {/* Barre supérieure compacte : flotte sur l'image dans une salle, sinon reste en haut de page */}
       <header
         className={cn(
           'z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 pointer-events-none',
           isRoom
             ? 'absolute inset-x-0 top-0 bg-gradient-to-b from-black/55 to-transparent'
-            : 'relative bg-[#0B0F19]/90 border-b border-[#1F2937]/80'
+            : 'relative bg-[var(--ql-card-bg)] backdrop-blur-xl border-b border-[var(--ql-card-border)]'
         )}
       >
         {/* Gauche : quitter | marque | lieu */}
@@ -125,6 +128,16 @@ export const GameLayout = () => {
 
           <button
             type="button"
+            onClick={toggleTheme}
+            className="gl-glass gl-nav-btn gl-focus w-11 h-11 rounded-full"
+            title={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+          >
+            {isDark ? <Sun className="w-5 h-5 text-amber-300" /> : <Moon className="w-5 h-5 text-sky-300" />}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsMuted((v) => !v)}
             className="gl-glass gl-nav-btn gl-focus w-11 h-11 rounded-full"
             title={isMuted ? 'Activer le son' : 'Couper le son'}
@@ -155,7 +168,7 @@ export const GameLayout = () => {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col relative overflow-hidden">
+      <main className={cn('flex-1 flex flex-col relative overflow-hidden', !isRoom && 'student-shell')}>
         <Outlet context={{ setHud, adaOpen, setAdaOpen }} />
       </main>
 

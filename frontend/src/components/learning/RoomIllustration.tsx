@@ -1,7 +1,7 @@
 import React from 'react'
-import { Cpu, Server, Network, Code2, Shield, Sparkles } from 'lucide-react'
+import { Cpu, Server, Network, Code2, Shield, Sparkles, Bot } from 'lucide-react'
 
-export type RoomThemeKey = 'architecture' | 'os' | 'network' | 'programming' | 'security'
+export type RoomThemeKey = 'architecture' | 'os' | 'network' | 'programming' | 'security' | 'ai'
 
 export function inferRoomTheme(title: string): RoomThemeKey {
   const lower = title.toLowerCase()
@@ -71,6 +71,14 @@ const THEME_CONFIG: Record<
     badgeLabel: 'Cybersécurité & IA',
     Icon: Shield,
   },
+  ai: {
+    gradient: 'from-[#1C1240] via-[#121636] to-[#080E24]',
+    border: 'border-[#8B5CF6]/35',
+    accentText: 'text-[#C4B5FD]',
+    iconBg: 'bg-[#8B5CF6]/20 text-[#C4B5FD] border-[#A78BFA]/40',
+    badgeLabel: 'Intelligence artificielle',
+    Icon: Bot,
+  },
 }
 
 interface RoomIllustrationProps {
@@ -126,7 +134,7 @@ export const RoomIllustration: React.FC<RoomIllustrationProps> = ({
         >
           <Icon className="w-6 h-6" />
         </div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#060918]/75 border border-white/10 text-slate-200">
+        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--ql-panel)] border border-white/10 text-slate-200">
           <Sparkles className="w-2.5 h-2.5 text-[#FBBF24]" />
           {cfg.badgeLabel}
         </span>

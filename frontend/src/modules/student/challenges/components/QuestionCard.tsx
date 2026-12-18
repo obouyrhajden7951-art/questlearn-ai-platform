@@ -50,7 +50,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const selectedIds = answer?.selectedOptionIds ?? [];
 
   return (
-    <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/80 backdrop-blur-sm overflow-hidden">
+    <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] backdrop-blur-sm overflow-hidden">
       {/* En-tête */}
       <div className="flex items-start gap-4 px-6 pt-6 pb-4 border-b border-slate-700/30">
         <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-600/30 to-blue-700/30 border border-cyan-500/30 flex items-center justify-center">

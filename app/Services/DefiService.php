@@ -106,8 +106,20 @@ class DefiService
         $typeDefi = $data['typeDefi'];
         $config = $this->validateConfigurationSchema($typeDefi, $data['contenuConfiguration']);
 
+        $ordreDefi = isset($data['ordreDefi'])
+            ? (int) $data['ordreDefi']
+            : ((int) Defi::where('idSalle', $idSalle)->max('ordreDefi')) + 1;
+        if ($ordreDefi < 1) {
+            throw new UnprocessableEntityHttpException("L'ordre du défi doit être supérieur ou égal à 1.");
+        }
+
         return Defi::create([
             'idSalle' => $idSalle,
+            'ordreDefi' => $ordreDefi,
+            'estObligatoire' => array_key_exists('estObligatoire', $data) ? (bool) $data['estObligatoire'] : true,
+            'estCollaboratif' => (bool) ($data['estCollaboratif'] ?? false),
+            'tailleEquipeMax' => $data['tailleEquipeMax'] ?? null,
+            'cleRequiseCode' => $data['cleRequiseCode'] ?? null,
             'idUtilisateurValidateur' => null,
             'idAnalyse' => $data['idAnalyse'] ?? null,
             'titreDefi' => $data['titreDefi'],
@@ -155,6 +167,10 @@ class DefiService
         }
 
         $perPage = isset($filters['per_page']) ? (int) $filters['per_page'] : 15;
+        if (! empty($filters['idSalle'])) {
+            return $query->orderBy('ordreDefi')->orderBy('idDefi')->paginate($perPage);
+        }
+
         return $query->orderBy('idDefi', 'desc')->paginate($perPage);
     }
 
@@ -229,6 +245,14 @@ class DefiService
             if (array_key_exists('objectifsLies', $data)) {
                 $defi->objectifsLies = $data['objectifsLies'];
             }
+            foreach (['ordreDefi', 'estObligatoire', 'estCollaboratif', 'tailleEquipeMax', 'cleRequiseCode'] as $champExtension) {
+                if (array_key_exists($champExtension, $data)) {
+                    $defi->{$champExtension} = $data[$champExtension];
+                }
+            }
+            if (isset($data['ordreDefi']) && (int) $data['ordreDefi'] < 1) {
+                throw new UnprocessableEntityHttpException("L'ordre du défi doit être supérieur ou égal à 1.");
+            }
             $defi->versionDefi = max(1, (int) $defi->versionDefi) + 1;
 
             $defi->typeDefi = $typeDefi;
@@ -240,6 +264,47 @@ class DefiService
             $defi->save();
 
             return $defi->fresh(['salle.chapitre', 'questions.options', 'indices']);
+        }, 3);
+    }
+
+    /**
+     * Réordonne les défis d'une salle (liste complète des IDs dans l'ordre voulu).
+     *
+     * @param  list<int>  $idsDefis
+     * @return \Illuminate\Database\Eloquent\Collection<int, Defi>
+     */
+    public function reordonnerDefis(int $idSalle, array $idsDefis): \Illuminate\Database\Eloquent\Collection
+    {
+        return DB::transaction(function () use ($idSalle, $idsDefis): \Illuminate\Database\Eloquent\Collection {
+            $salle = SalleJeu::whereKey($idSalle)->lockForUpdate()->first();
+            if (! $salle) {
+                throw new NotFoundHttpException('Salle de jeu non trouvée.');
+            }
+
+            $defis = Defi::where('idSalle', $idSalle)->lockForUpdate()->get()->keyBy('idDefi');
+            $ids = array_values(array_map('intval', $idsDefis));
+
+            if ($defis->isEmpty()
+                || count($ids) !== $defis->count()
+                || count(array_unique($ids)) !== count($ids)
+                || array_diff($ids, $defis->keys()->all()) !== []) {
+                throw new UnprocessableEntityHttpException(
+                    'La liste d’ordre doit contenir exactement une fois chaque défi de la salle.'
+                );
+            }
+
+            if (DB::table('tentative')->whereIn('idDefi', $defis->keys()->all())->exists()) {
+                throw new ConflictHttpException(
+                    'Impossible de réordonner les défis : des tentatives étudiantes existent déjà pour cette salle.'
+                );
+            }
+
+            foreach ($ids as $index => $idDefi) {
+                $defis[$idDefi]->ordreDefi = $index + 1;
+                $defis[$idDefi]->save();
+            }
+
+            return Defi::where('idSalle', $idSalle)->orderBy('ordreDefi')->orderBy('idDefi')->get();
         }, 3);
     }
 

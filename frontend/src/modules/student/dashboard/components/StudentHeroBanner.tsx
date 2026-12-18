@@ -1,11 +1,29 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Play, Sparkles, MapPin, Calendar, Compass, MessageCircle } from 'lucide-react'
+import {
+  Rocket,
+  Play,
+  GraduationCap,
+  Star,
+  Brain,
+  Trophy,
+  Gamepad2,
+  Video,
+  ClipboardCheck,
+  BarChart3,
+  ArrowRight,
+  Calendar,
+  Compass,
+  MessageCircle,
+  Gamepad,
+  BookOpen,
+} from 'lucide-react'
 import {
   MoroccanGuideCharacter,
   GUIDE_CHARACTERS,
   type GuideCharacterId,
 } from '@/components/characters/MoroccanGuides'
+import { StudentLevelBar } from '@/components/gamification/StudentLevelBar'
 
 interface StudentHeroBannerProps {
   prenom: string
@@ -13,10 +31,39 @@ interface StudentHeroBannerProps {
   parcoursActif: string
   quote: string
   dateJour: string
-  levelTitle: string
-  level: number
-  overallProgress: number
+  starsBalance: number
 }
+
+const QUICK_ACCESS = [
+  {
+    to: '/student/game',
+    title: 'Escape Game 3D',
+    text: "Explore et apprends en t'amusant",
+    icon: Gamepad2,
+    tint: 'from-[#2F6BFF]/25 to-[#2F6BFF]/5 text-[#2F6BFF] dark:text-[#6EA0FF]',
+  },
+  {
+    to: '/student/courses',
+    title: 'Vidéos Interactives',
+    text: 'Découvre les concepts autrement',
+    icon: Video,
+    tint: 'from-[#06B6D4]/25 to-[#06B6D4]/5 text-[#0891B2] dark:text-[#22D3EE]',
+  },
+  {
+    to: '/student/missions',
+    title: 'QCM & Défis',
+    text: 'Teste tes connaissances',
+    icon: ClipboardCheck,
+    tint: 'from-[#6366F1]/25 to-[#6366F1]/5 text-[#4F46E5] dark:text-[#A5B4FC]',
+  },
+  {
+    to: '/student/results',
+    title: 'Suivi de Progression',
+    text: 'Visualise tes progrès',
+    icon: BarChart3,
+    tint: 'from-[#8B5CF6]/25 to-[#8B5CF6]/5 text-[#7C3AED] dark:text-[#C4B5FD]',
+  },
+]
 
 export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
   prenom,
@@ -24,9 +71,7 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
   parcoursActif,
   quote,
   dateJour,
-  levelTitle,
-  level,
-  overallProgress,
+  starsBalance,
 }) => {
   const navigate = useNavigate()
   const [activeGuide, setActiveGuide] = useState<GuideCharacterId>('male')
@@ -38,113 +83,125 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
       : quote
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-[#22D3EE]/25 bg-gradient-to-br from-[#0F183D]/95 via-[#0B1128]/95 to-[#120D2A]/95 p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(6,182,212,0.25)]">
-      {/* Motif & halos subtils */}
-      <div className="absolute inset-0 ql-moroccan-lattice opacity-40 pointer-events-none" />
-      <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#06B6D4]/15 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#8B5CF6]/15 blur-3xl pointer-events-none" />
-
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-        {/* Colonne gauche : Identité joueur, progression & actions */}
-        <div className="lg:col-span-7 space-y-4 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#06B6D4]/15 border border-[#22D3EE]/35 text-[#22D3EE] text-xs font-extrabold">
-              <Sparkles className="w-3.5 h-3.5 text-[#FBBF24]" />
-              Niveau {level} • {levelTitle}
+    <section className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* ── Colonne gauche : message d'accueil & actions ── */}
+        <div className="lg:col-span-7 space-y-5 min-w-0 pt-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#F5B83D]/60 bg-[#F5B83D]/10 text-[#9A6B00] dark:text-[#FBD27A] text-xs font-bold">
+              <GraduationCap className="w-4 h-4" />
+              Plateforme d'apprentissage interactive
             </span>
-            <span className="text-xs text-slate-400 flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-slate-500" /> {dateJour}
+            <span className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1.5 font-medium">
+              <Calendar className="w-3.5 h-3.5" /> {dateJour}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight tracking-tight">
-            Bienvenue,{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#22D3EE] via-[#A78BFA] to-[#FBBF24]">
-              {fullName}
+          <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1.05] tracking-tight text-[var(--color-text-primary)]">
+            Apprends. Explore.
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2F6BFF] to-[#38BDF8] dark:from-[#4D9BFF] dark:to-[#7DD3FC]">
+              Débloque ton
+            </span>
+            <br />
+            <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#F5B83D] to-[#E8920C]">
+              potentiel.
+              <span className="absolute left-0 right-0 -bottom-1 h-[5px] rounded-full bg-gradient-to-r from-[#F5B83D] to-transparent opacity-80" />
             </span>
           </h1>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-[#E0F2FE] max-w-full">
-            <Compass className="w-4 h-4 text-[#22D3EE] shrink-0" />
+          <p className="max-w-xl text-base text-[var(--color-text-secondary)] leading-relaxed">
+            Bienvenue, <strong className="text-[var(--color-text-primary)]">{fullName}</strong>.{' '}
+            <strong className="text-[var(--color-text-primary)]">QuestLearn AI</strong> transforme tes cours
+            universitaires en une aventure interactive. Parcours des salles mystérieuses, résous des défis et
+            progresse avec l'intelligence artificielle.
+          </p>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] text-xs font-semibold text-[var(--color-text-secondary)] max-w-full">
+            <Compass className="w-4 h-4 text-[#2F6BFF] shrink-0" />
             <span className="truncate">{parcoursActif}</span>
           </div>
 
-          {/* Barre de progression générale */}
-          <div className="max-w-md space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-300">Progression générale</span>
-              <span className="text-[#22D3EE]">{overallProgress}%</span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden p-0.5 border border-white/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#FBBF24] transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.max(0, overallProgress))}%` }}
-              />
-            </div>
-          </div>
-
-          {/* CTAs principaux */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+          {/* CTAs */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => navigate('/student/learning-path')}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-extrabold text-[#060918] bg-gradient-to-r from-[#FBBF24] via-[#F59E0B] to-[#22D3EE] hover:brightness-110 shadow-[0_10px_28px_-6px_rgba(245,158,11,0.45)] hover:-translate-y-0.5 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-sm font-extrabold text-[#1A1200] bg-gradient-to-r from-[#FBBF24] to-[#F5A524] hover:brightness-110 shadow-[0_12px_30px_-8px_rgba(245,165,36,0.6)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Continuer mon parcours</span>
+              <Rocket className="w-4 h-4" />
+              <span>Commencer l'aventure</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/student/game')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold text-white bg-white/5 hover:bg-white/10 border border-[#8B5CF6]/40 hover:border-[#22D3EE]/50 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold bg-[var(--ql-card-bg)] border border-[var(--ql-card-border)] hover:border-[#2F6BFF]/60 text-[var(--color-text-primary)] transition-all cursor-pointer shadow-sm"
             >
-              <MapPin className="w-4 h-4 text-[#22D3EE]" />
+              <Play className="w-4 h-4 fill-current" />
               <span>Entrer dans l'Escape Game</span>
             </button>
           </div>
+
+          {/* Chiffres clés */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 max-w-xl">
+            <div className="flex items-center gap-3">
+              <Star className="w-7 h-7 fill-[#F5B83D] text-[#F5B83D] shrink-0" />
+              <div className="leading-tight">
+                <p className="text-sm font-extrabold text-[#B7791F] dark:text-[#FBBF24]">{starsBalance} Étoiles</p>
+                <p className="text-[11px] text-[var(--color-text-muted)]">Capital disponible</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Brain className="w-7 h-7 text-[#2F6BFF] dark:text-[#4D9BFF] shrink-0" />
+              <div className="leading-tight">
+                <p className="text-sm font-extrabold text-[#2F6BFF] dark:text-[#6EA0FF]">IA Adaptative</p>
+                <p className="text-[11px] text-[var(--color-text-muted)]">Tutorat personnalisé</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Trophy className="w-7 h-7 text-[#F5B83D] shrink-0" />
+              <div className="leading-tight">
+                <p className="text-sm font-extrabold text-[#B7791F] dark:text-[#FBBF24]">5 Étapes Clés</p>
+                <p className="text-[11px] text-[var(--color-text-muted)]">Cours → Escape Game</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Colonne droite : Compagnons guides marocains avec bulle d'accueil */}
-        <div className="lg:col-span-5 min-w-0">
-          <div className="rounded-3xl bg-[#070C1F]/80 border border-white/10 p-4 backdrop-blur-md">
-            <div className="rounded-2xl bg-[#0B1228]/90 border border-white/10 px-3.5 py-2.5 mb-3">
+        {/* ── Colonne droite : niveau actuel + guides ── */}
+        <div className="lg:col-span-5 min-w-0 space-y-4">
+          <StudentLevelBar variant="card" />
+
+          <div className="rounded-3xl bg-[var(--ql-card-bg)] border border-[var(--ql-card-border)] shadow-[var(--ql-card-shadow)] p-4 backdrop-blur-md">
+            <div className="rounded-2xl bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] px-3.5 py-2.5 mb-3">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--color-text-primary)]">
                   <span
-                    className={`w-2 h-2 rounded-full ${
-                      activeGuide === 'male' ? 'bg-[#22D3EE]' : 'bg-[#FBBF24]'
-                    }`}
+                    className={`w-2 h-2 rounded-full ${activeGuide === 'male' ? 'bg-[#2F6BFF]' : 'bg-[#F5B83D]'}`}
                   />
                   {GUIDE_CHARACTERS[activeGuide].name}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setActiveGuide('male')}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
-                      activeGuide === 'male'
-                        ? 'bg-[#06B6D4]/25 text-[#22D3EE]'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Tarik
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveGuide('female')}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
-                      activeGuide === 'female'
-                        ? 'bg-[#8B5CF6]/25 text-[#C4B5FD]'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Salma
-                  </button>
+                  {(['male', 'female'] as const).map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveGuide(id)}
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                        activeGuide === id
+                          ? 'bg-[#2F6BFF]/15 text-[#2F6BFF] dark:text-[#6EA0FF]'
+                          : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                      }`}
+                    >
+                      {id === 'male' ? 'Tarik' : 'Salma'}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <p className="text-xs text-slate-200 leading-relaxed flex items-start gap-1.5">
-                <MessageCircle className="w-3.5 h-3.5 text-[#22D3EE] shrink-0 mt-0.5" />
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed flex items-start gap-1.5">
+                <MessageCircle className="w-3.5 h-3.5 text-[#2F6BFF] shrink-0 mt-0.5" />
                 <span>« {guideQuote} »</span>
               </p>
             </div>
@@ -165,9 +222,52 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
                 onClick={() => setActiveGuide('female')}
               />
             </div>
+
+            <div className="flex flex-wrap gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => navigate('/student/rewards')}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-[#0B1B4A] text-[#FFFFFF] border border-white/15 hover:brightness-125 transition cursor-pointer"
+              >
+                <Gamepad className="w-4 h-4 text-[#F5B83D]" /> Badges &amp; XP
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/student/courses')}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-white hover:brightness-110 transition cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" /> Cours Numériques
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* ── Accès rapides ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {QUICK_ACCESS.map((item) => {
+          const Icon = item.icon
+          return (
+            <button
+              key={item.to}
+              type="button"
+              onClick={() => navigate(item.to)}
+              className="group flex items-center gap-4 p-4 rounded-2xl text-left bg-[var(--ql-card-bg)] border border-[var(--ql-card-border)] shadow-[var(--ql-card-shadow)] hover:-translate-y-0.5 hover:border-[#2F6BFF]/50 transition-all cursor-pointer backdrop-blur-md"
+            >
+              <span className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.tint} flex items-center justify-center shrink-0`}>
+                <Icon className="w-6 h-6" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold text-[var(--color-text-primary)]">{item.title}</span>
+                <span className="block text-xs text-[var(--color-text-secondary)] leading-snug">{item.text}</span>
+              </span>
+              <span className="w-8 h-8 rounded-full border border-[var(--ql-card-border)] flex items-center justify-center text-[var(--color-text-secondary)] group-hover:bg-[#2F6BFF] group-hover:text-white group-hover:border-[#2F6BFF] transition-colors shrink-0">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
   )
 }

@@ -365,7 +365,7 @@ export const AdminGroupsView = () => {
           {groups.map((group) => (
             <Card key={group.idGroupe} hoverEffect className="space-y-4">
               <div className="flex items-start justify-between gap-3">
-                <div className="p-2.5 rounded-xl bg-[#6366F1]/10 text-[#6366F1]">
+                <div className="p-2.5 rounded-xl bg-[#2F6BFF]/10 text-[#2F6BFF]">
                   <GraduationCap className="w-5 h-5" />
                 </div>
                 <Badge
@@ -385,7 +385,7 @@ export const AdminGroupsView = () => {
                 {group.descriptionGroupe && <p className="text-xs text-gray-500 mt-1">{group.descriptionGroupe}</p>}
               </div>
 
-              <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1F2937] space-y-1.5">
+              <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1B2B5E] space-y-1.5">
                 <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" /> Cours associés ({group.coursAssocies?.length || (group.cours ? 1 : 0)})
                 </p>

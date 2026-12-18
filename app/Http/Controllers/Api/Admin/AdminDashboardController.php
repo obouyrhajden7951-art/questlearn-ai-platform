@@ -123,7 +123,7 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Analyse des défis (top réussis / échoués / plus tentés / plus d'indices).
+     * Analyse des défis (top réussis / échoués / plus difficiles / plus tentés / plus d'indices).
      */
     public function challenges(Request $request): JsonResponse
     {
@@ -133,5 +133,40 @@ class AdminDashboardController extends Controller
         );
 
         return response()->json(['data' => $analyse]);
+    }
+
+    /** Résultats agrégés par chapitre. */
+    public function chapters(Request $request): JsonResponse
+    {
+        return response()->json(['data' => $this->statsService->statistiquesChapitres()]);
+    }
+
+    /** Résultats agrégés par salle de jeu. */
+    public function rooms(Request $request): JsonResponse
+    {
+        return response()->json(['data' => $this->statsService->statistiquesSalles()]);
+    }
+
+    /** Étudiants bloqués (3 échecs ou plus sur un défi sans réussite). */
+    public function blockedStudents(Request $request): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->statsService->etudiantsBloques(min(max($request->integer('limite', 20), 1), 100)),
+        ]);
+    }
+
+    /** Export CSV des résultats pédagogiques. */
+    public function export(Request $request): \Illuminate\Http\Response
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'string', 'in:etudiants,groupes,defis,salles,tentatives'],
+        ]);
+
+        $export = $this->statsService->exporterCsv($validated['type']);
+
+        return response($export['content'], 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$export['filename'].'"',
+        ]);
     }
 }

@@ -14,6 +14,7 @@ class ConversationIAResource extends JsonResource
             'idUtilisateur' => $this->idUtilisateur,
             'typeConversation' => $this->typeConversation,
             'idChapitre' => $this->idChapitre,
+            'idSalle' => $this->idSalle,
             'idPersonnage' => $this->idPersonnage,
             'dateDebutConversationIA' => $this->dateDebutConversationIA,
             'dateFinConversationIA' => $this->dateFinConversationIA,

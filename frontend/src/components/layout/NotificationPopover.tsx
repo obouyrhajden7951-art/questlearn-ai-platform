@@ -83,18 +83,20 @@ export const NotificationPopover = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="relative p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F2937] transition-colors cursor-pointer"
+        className="relative p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1B2B5E] transition-colors cursor-pointer"
         aria-label="Centre de notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white dark:ring-[#111827]" />
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-[var(--color-bg)]">
+            {unreadCount}
+          </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-2xl shadow-2xl p-2 z-50">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-[#E2E8F0] dark:border-[#1F2937]">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#0C1739] border border-[#E2E8F0] dark:border-[#1B2B5E] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-[#E2E8F0] dark:border-[#1B2B5E]">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider">
                 Notifications
@@ -107,16 +109,15 @@ export const NotificationPopover = () => {
             </div>
             {unreadCount > 0 && (
               <button
-                type="button"
-                onClick={() => void markAllAsRead()}
-                className="text-[11px] font-semibold text-[#6366F1] hover:underline flex items-center gap-1 cursor-pointer"
+                onClick={markAllAsRead}
+                className="text-[11px] font-semibold text-[#2F6BFF] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck className="w-3 h-3" /> Tout marquer lu
               </button>
             )}
           </div>
 
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1F2937] max-h-72 overflow-y-auto">
+          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1B2B5E] max-h-72 overflow-y-auto">
             {notifications.length === 0 ? (
               <p className="p-6 text-center text-xs text-gray-400">Aucune notification</p>
             ) : (
@@ -126,8 +127,8 @@ export const NotificationPopover = () => {
                   key={item.idNotificationUser}
                   onClick={() => !item.estLue && void markAsRead(item.idNotificationUser)}
                   className={cn(
-                    'w-full text-left p-3 flex items-start gap-2.5 transition-colors',
-                    item.estLue ? 'opacity-70' : 'bg-[#6366F1]/5 hover:bg-[#6366F1]/10 cursor-pointer'
+                    'p-3 flex items-start justify-between gap-3 transition-colors',
+                    item.estLue ? 'opacity-70' : 'bg-[#2F6BFF]/5'
                   )}
                 >
                   <div className="mt-0.5 shrink-0">{iconFor(item.typeNotification)}</div>

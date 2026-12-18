@@ -56,8 +56,8 @@ export const FilePicker: React.FC<FilePickerProps> = ({
       }}
       className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
         dragOver
-          ? 'border-[#6C63FF] bg-[#6C63FF]/10'
-          : 'border-[#6C63FF]/40 bg-white/5 hover:border-[#6C63FF] hover:bg-[#6C63FF]/5'
+          ? 'border-[#2F6BFF] bg-[#2F6BFF]/10'
+          : 'border-[#2F6BFF]/40 bg-white/5 hover:border-[#2F6BFF] hover:bg-[#2F6BFF]/5'
       }`}
     >
       <input
@@ -67,8 +67,8 @@ export const FilePicker: React.FC<FilePickerProps> = ({
         className="hidden"
         onChange={(e) => pick(e.target.files?.[0] ?? null)}
       />
-      <Upload className="h-5 w-5 text-[#6C63FF]" />
-      <span className="text-xs font-bold text-[#6C63FF]">{title}</span>
+      <Upload className="h-5 w-5 text-[#2F6BFF]" />
+      <span className="text-xs font-bold text-[#2F6BFF]">{title}</span>
       {subtitle && <span className="text-[11px] text-gray-500">{subtitle}</span>}
       {file && (
         <span className="mt-1 text-xs font-semibold text-gray-700 dark:text-gray-200">

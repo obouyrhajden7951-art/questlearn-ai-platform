@@ -376,6 +376,13 @@ class StudentLearningService {
     return res.data?.data ?? res.data
   }
 
+  async getAdaptiveRecommendations(idCours?: number): Promise<any> {
+    const res = await apiClient.get('/etudiant/ai/recommandations', {
+      params: idCours ? { cours: idCours } : undefined,
+    })
+    return res.data?.data ?? res.data
+  }
+
   async getChapterEvaluation(idChapitre: number): Promise<any> {
     const res = await apiClient.get(`/etudiant/chapitres/${idChapitre}/evaluation`)
     return res.data?.data ?? res.data

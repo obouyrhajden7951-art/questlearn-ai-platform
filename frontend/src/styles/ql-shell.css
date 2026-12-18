@@ -1,0 +1,373 @@
+/* QuestLearn AI — Coque applicative (espaces Étudiant & Admin)
+ * - fond de page + image de campus
+ * - mode clair de l'espace étudiant (les pages étudiant sont écrites pour fond sombre :
+ *   on inverse les couleurs utilitaires Tailwind au niveau des variables, sans réécrire chaque page)
+ */
+
+:root {
+  --ql-hex-fill: #0B1B4A;
+}
+
+/* ───────── Fond de page + campus ───────── */
+.ql-app-bg {
+  background: var(--ql-page-bg);
+}
+
+.ql-campus {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(620px, 78vh);
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+.ql-campus::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--ql-campus-url);
+  background-size: cover;
+  background-position: right top;
+  background-repeat: no-repeat;
+  opacity: var(--ql-campus-opacity);
+  transition: opacity 0.3s ease;
+}
+
+.ql-campus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ql-campus-overlay);
+}
+
+/* Variante discrète (admin) */
+.ql-campus--soft::before {
+  opacity: calc(var(--ql-campus-opacity) * 0.55);
+}
+
+/* ───────── Zone toujours sombre (sidebar, blocs photo) ───────── */
+.ql-dark-zone {
+  --color-gray-400: oklch(70.7% 0.022 261.325);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+  --color-gray-600: oklch(44.6% 0.03 256.802);
+  --color-white: #ffffff;
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-red-950: #450A0A;
+  --color-red-900: #7F1D1D;
+  --color-red-200: #FECACA;
+  --color-red-300: #FCA5A5;
+  --color-red-400: #F87171;
+  --color-emerald-950: #022C22;
+  --color-emerald-900: #064E3B;
+  --color-emerald-200: #A7F3D0;
+  --color-emerald-300: #6EE7B7;
+  --color-emerald-400: #34D399;
+  --color-amber-950: #451A03;
+  --color-amber-900: #78350F;
+  --color-amber-200: #FDE68A;
+  --color-amber-300: #FCD34D;
+  --color-amber-400: #FBBF24;
+  --color-cyan-950: #083344;
+  --color-cyan-900: #164E63;
+  --color-cyan-200: #A5F3FC;
+  --color-cyan-300: #67E8F9;
+  --color-cyan-400: #22D3EE;
+  --color-violet-950: #2E1065;
+  --color-violet-900: #4C1D95;
+  --color-violet-200: #DDD6FE;
+  --color-violet-300: #C4B5FD;
+  --color-violet-400: #A78BFA;
+  --color-indigo-950: #1E1B4B;
+  --color-indigo-900: #312E81;
+  --color-indigo-200: #C7D2FE;
+  --color-indigo-300: #A5B4FC;
+  --color-indigo-400: #818CF8;
+  --color-rose-950: #4C0519;
+  --color-rose-900: #881337;
+  --color-rose-200: #FECDD3;
+  --color-rose-300: #FDA4AF;
+  --color-rose-400: #FB7185;
+  --color-sky-950: #082F49;
+  --color-sky-900: #0C4A6E;
+  --color-sky-200: #BAE6FD;
+  --color-sky-300: #7DD3FC;
+  --color-sky-400: #38BDF8;
+  --color-blue-950: #172554;
+  --color-blue-900: #1E3A8A;
+  --color-blue-200: #BFDBFE;
+  --color-blue-300: #93C5FD;
+  --color-blue-400: #60A5FA;
+  --color-purple-950: #3B0764;
+  --color-purple-900: #581C87;
+  --color-purple-200: #E9D5FF;
+  --color-purple-300: #D8B4FE;
+  --color-purple-400: #C084FC;
+  --color-teal-950: #042F2E;
+  --color-teal-900: #134E4A;
+  --color-teal-200: #99F6E4;
+  --color-teal-300: #5EEAD4;
+  --color-teal-400: #2DD4BF;
+  --color-green-950: #052E16;
+  --color-green-900: #14532D;
+  --color-green-200: #BBF7D0;
+  --color-green-300: #86EFAC;
+  --color-green-400: #4ADE80;
+  --color-orange-950: #431407;
+  --color-orange-900: #7C2D12;
+  --color-orange-200: #FED7AA;
+  --color-orange-300: #FDBA74;
+  --color-orange-400: #FB923C;
+  --color-yellow-950: #422006;
+  --color-yellow-900: #713F12;
+  --color-yellow-200: #FEF08A;
+  --color-yellow-300: #FDE047;
+  --color-yellow-400: #FACC15;
+}
+
+/* ───────── Mode clair de l'espace étudiant ───────── */
+html:not(.dark) .student-shell {
+  --color-white: #081445;
+  --color-slate-100: #0B1B4A;
+  --color-slate-200: #13245C;
+  --color-slate-300: #1F3170;
+  --color-slate-400: #30427D;
+  --color-slate-500: #4A5C8E;
+  --color-slate-600: #6577A4;
+  --color-red-950: #FEE2E2;
+  --color-red-900: #FEE2E2;
+  --color-red-200: #991B1B;
+  --color-red-300: #B91C1C;
+  --color-red-400: #DC2626;
+  --color-emerald-950: #D1FAE5;
+  --color-emerald-900: #D1FAE5;
+  --color-emerald-200: #065F46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-amber-950: #FEF3C7;
+  --color-amber-900: #FEF3C7;
+  --color-amber-200: #92400E;
+  --color-amber-300: #B45309;
+  --color-amber-400: #D97706;
+  --color-cyan-950: #CFFAFE;
+  --color-cyan-900: #CFFAFE;
+  --color-cyan-200: #155E75;
+  --color-cyan-300: #0E7490;
+  --color-cyan-400: #0891B2;
+  --color-violet-950: #EDE9FE;
+  --color-violet-900: #EDE9FE;
+  --color-violet-200: #5B21B6;
+  --color-violet-300: #6D28D9;
+  --color-violet-400: #7C3AED;
+  --color-indigo-950: #E0E7FF;
+  --color-indigo-900: #E0E7FF;
+  --color-indigo-200: #3730A3;
+  --color-indigo-300: #4338CA;
+  --color-indigo-400: #4F46E5;
+  --color-rose-950: #FFE4E6;
+  --color-rose-900: #FFE4E6;
+  --color-rose-200: #9F1239;
+  --color-rose-300: #BE123C;
+  --color-rose-400: #E11D48;
+  --color-sky-950: #E0F2FE;
+  --color-sky-900: #E0F2FE;
+  --color-sky-200: #075985;
+  --color-sky-300: #0369A1;
+  --color-sky-400: #0284C7;
+  --color-blue-950: #DBEAFE;
+  --color-blue-900: #DBEAFE;
+  --color-blue-200: #1E40AF;
+  --color-blue-300: #1D4ED8;
+  --color-blue-400: #2563EB;
+  --color-purple-950: #F3E8FF;
+  --color-purple-900: #F3E8FF;
+  --color-purple-200: #6B21A8;
+  --color-purple-300: #7E22CE;
+  --color-purple-400: #9333EA;
+  --color-teal-950: #CCFBF1;
+  --color-teal-900: #CCFBF1;
+  --color-teal-200: #115E59;
+  --color-teal-300: #0F766E;
+  --color-teal-400: #0D9488;
+  --color-green-950: #DCFCE7;
+  --color-green-900: #DCFCE7;
+  --color-green-200: #166534;
+  --color-green-300: #15803D;
+  --color-green-400: #16A34A;
+  --color-orange-950: #FFEDD5;
+  --color-orange-900: #FFEDD5;
+  --color-orange-200: #9A3412;
+  --color-orange-300: #C2410C;
+  --color-orange-400: #EA580C;
+  --color-yellow-950: #FEF9C3;
+  --color-yellow-900: #FEF9C3;
+  --color-yellow-200: #854D0E;
+  --color-yellow-300: #A16207;
+  --color-yellow-400: #CA8A04;
+}
+
+/* Les fonds saturés gardent un texte blanc lisible */
+html:not(.dark) .student-shell :is(
+  [class*="bg-gradient"],
+  [class*="bg-[#"],
+  [class*="bg-emerald-"],
+  [class*="bg-rose-"],
+  [class*="bg-indigo-"],
+  [class*="bg-violet-"]
+):not([class*="]/"]):not([class*="-500/"]):not([class*="-400/"]) {
+  --color-white: #ffffff;
+}
+
+
+/* Panneaux volontairement sombres (bannières héros, bulles des guides…) : ils gardent la palette sombre */
+html:not(.dark) .student-shell :is(
+  [class*="bg-[#0C152C"],
+  [class*="bg-[#170F2E"],
+  [class*="bg-[#0B1124"],
+  [class*="from-[#0F183D"],
+  [class*="from-[#1C142B"],
+  [class*="from-[#1B123E"],
+  [class*="from-[#1A1338"],
+  [class*="from-[#16133B"],
+  [class*="from-[#0F1B44"],
+  [class*="from-[#0C243C"],
+  [class*="from-[#081220"],
+  [class*="from-[#0F172A"],
+  [class*="via-[#0B1128"],
+  [class*="via-[#0E1633"],
+  [class*="via-[#141736"],
+  [class*="via-[#13183D"],
+  [class*="via-[#121636"],
+  [class*="via-[#10183A"],
+  [class*="via-[#0F1938"],
+  [class*="to-[#150E2E"],
+  [class*="to-[#080E24"],
+  [class*="to-[#0D1A34"],
+  [class*="to-[#09152B"]
+) {
+  --color-white: #ffffff;
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-red-950: #450A0A;
+  --color-red-900: #7F1D1D;
+  --color-red-200: #FECACA;
+  --color-red-300: #FCA5A5;
+  --color-red-400: #F87171;
+  --color-emerald-950: #022C22;
+  --color-emerald-900: #064E3B;
+  --color-emerald-200: #A7F3D0;
+  --color-emerald-300: #6EE7B7;
+  --color-emerald-400: #34D399;
+  --color-amber-950: #451A03;
+  --color-amber-900: #78350F;
+  --color-amber-200: #FDE68A;
+  --color-amber-300: #FCD34D;
+  --color-amber-400: #FBBF24;
+  --color-cyan-950: #083344;
+  --color-cyan-900: #164E63;
+  --color-cyan-200: #A5F3FC;
+  --color-cyan-300: #67E8F9;
+  --color-cyan-400: #22D3EE;
+  --color-violet-950: #2E1065;
+  --color-violet-900: #4C1D95;
+  --color-violet-200: #DDD6FE;
+  --color-violet-300: #C4B5FD;
+  --color-violet-400: #A78BFA;
+  --color-indigo-950: #1E1B4B;
+  --color-indigo-900: #312E81;
+  --color-indigo-200: #C7D2FE;
+  --color-indigo-300: #A5B4FC;
+  --color-indigo-400: #818CF8;
+  --color-rose-950: #4C0519;
+  --color-rose-900: #881337;
+  --color-rose-200: #FECDD3;
+  --color-rose-300: #FDA4AF;
+  --color-rose-400: #FB7185;
+  --color-sky-950: #082F49;
+  --color-sky-900: #0C4A6E;
+  --color-sky-200: #BAE6FD;
+  --color-sky-300: #7DD3FC;
+  --color-sky-400: #38BDF8;
+  --color-blue-950: #172554;
+  --color-blue-900: #1E3A8A;
+  --color-blue-200: #BFDBFE;
+  --color-blue-300: #93C5FD;
+  --color-blue-400: #60A5FA;
+  --color-purple-950: #3B0764;
+  --color-purple-900: #581C87;
+  --color-purple-200: #E9D5FF;
+  --color-purple-300: #D8B4FE;
+  --color-purple-400: #C084FC;
+  --color-teal-950: #042F2E;
+  --color-teal-900: #134E4A;
+  --color-teal-200: #99F6E4;
+  --color-teal-300: #5EEAD4;
+  --color-teal-400: #2DD4BF;
+  --color-green-950: #052E16;
+  --color-green-900: #14532D;
+  --color-green-200: #BBF7D0;
+  --color-green-300: #86EFAC;
+  --color-green-400: #4ADE80;
+  --color-orange-950: #431407;
+  --color-orange-900: #7C2D12;
+  --color-orange-200: #FED7AA;
+  --color-orange-300: #FDBA74;
+  --color-orange-400: #FB923C;
+  --color-yellow-950: #422006;
+  --color-yellow-900: #713F12;
+  --color-yellow-200: #FEF08A;
+  --color-yellow-300: #FDE047;
+  --color-yellow-400: #FACC15;
+}
+
+/* Cartes futuristes « ql-card » → cartes blanches */
+html:not(.dark) .student-shell .ql-card,
+html:not(.dark) .student-shell .ql-card-cyan {
+  background: var(--ql-card-bg);
+  border: 1px solid var(--ql-card-border);
+  box-shadow: var(--ql-card-shadow);
+  backdrop-filter: none;
+}
+
+/* Cartes ql-card en mode sombre : bleu nuit cohérent avec la maquette */
+.dark .ql-card {
+  background: linear-gradient(155deg, rgba(14, 27, 66, 0.9) 0%, rgba(8, 16, 46, 0.94) 100%);
+  border-color: rgba(120, 150, 255, 0.14);
+}
+
+.dark .ql-card-cyan {
+  background: linear-gradient(155deg, rgba(14, 30, 70, 0.9) 0%, rgba(8, 16, 46, 0.95) 100%);
+}
+
+/* Motif décoratif trop présent en clair */
+html:not(.dark) .student-shell .ql-moroccan-lattice {
+  opacity: 0.25;
+}
+
+/* Défilement : barre cohérente avec le thème */
+.ql-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}
+
+
+/* ───────── Mode clair : textes gris plus foncés (toute la plateforme) ─────────
+ * Les écrans admin, authentification et le kit UI utilisent text-gray-400/500/600,
+ * trop pâles sur fond blanc. On fonce ces gris uniquement en mode clair ;
+ * les zones sombres (.ql-dark-zone) et le mode sombre gardent la palette d'origine.
+ */
+html:not(.dark) {
+  --color-gray-400: #5E6E98;
+  --color-gray-500: #44547F;
+  --color-gray-600: #2F3F6B;
+}

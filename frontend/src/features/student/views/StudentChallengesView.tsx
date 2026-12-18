@@ -496,6 +496,39 @@ export const StudentChallengesView: React.FC = () => {
             </div>
           )}
 
+          {attempt.reponses && attempt.reponses.length > 0 && (
+            <div className="space-y-2">
+              <strong className="text-xs uppercase tracking-wider text-slate-300">Correction détaillée</strong>
+              {attempt.reponses.map((reponse) => (
+                <div
+                  key={reponse.idReponse}
+                  className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
+                    reponse.estCorrecteReponseEtudiant
+                      ? 'bg-[#10B981]/10 border-[#10B981]/30'
+                      : 'bg-rose-500/10 border-rose-400/30'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-white">
+                    <span>Question #{reponse.idQuestion}</span>
+                    <span className={reponse.estCorrecteReponseEtudiant ? 'text-[#10B981]' : 'text-rose-300'}>
+                      {reponse.estCorrecteReponseEtudiant ? 'Correct' : 'À revoir'} · {reponse.pointsObtenus ?? 0} pt(s)
+                    </span>
+                  </div>
+                  {reponse.notionLiee && (
+                    <p className="text-slate-300">Notion : <span className="font-semibold text-[#A78BFA]">{reponse.notionLiee}</span></p>
+                  )}
+                  {reponse.explicationReponse && <p className="text-slate-200">{reponse.explicationReponse}</p>}
+                  {reponse.conseilRevision && <p className="text-amber-200">{reponse.conseilRevision}</p>}
+                  {reponse.ressourceRevision && (
+                    <p className="text-slate-300">
+                      Ressource de révision : <span className="font-semibold text-[#22D3EE]">{reponse.ressourceRevision.titreRessource}</span>
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-3">
             {attempt.statutTentative === 'ECHOUEE' && (
               <button

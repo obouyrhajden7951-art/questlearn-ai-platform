@@ -10,7 +10,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, glow = 'none', hoverEffect = false, children, ...props }, ref) => {
     const glowClasses = {
       none: '',
-      primary: 'border-[#6C63FF]/40 shadow-lg shadow-[#6C63FF]/10',
+      primary: 'border-[#2F6BFF]/40 shadow-lg shadow-[#2F6BFF]/10',
       accent: 'border-[#22D3EE]/40 shadow-lg shadow-[#22D3EE]/10',
       cyan: 'border-[#22D3EE]/40 shadow-lg shadow-[#22D3EE]/10',
       warning: 'border-[#F59E0B]/40 shadow-lg shadow-[#F59E0B]/10',
@@ -23,8 +23,8 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         className={cn(
           'rounded-2xl border transition-all duration-200 p-6',
           'bg-white border-[#E2E6F0] shadow-sm text-[#20243A]',
-          'dark:bg-[#191F35] dark:border-[#252D4A] dark:text-[#F1F3F9]',
-          hoverEffect && 'hover:border-[#6C63FF]/60 hover:shadow-md cursor-pointer hover:-translate-y-0.5',
+          'dark:bg-[#101D45] dark:border-[#1F3068] dark:text-[#F1F3F9]',
+          hoverEffect && 'hover:border-[#2F6BFF]/60 hover:shadow-md cursor-pointer hover:-translate-y-0.5',
           glowClasses[glow],
           className
         )}
@@ -54,5 +54,5 @@ export const CardContent = ({ className, ...props }: React.HTMLAttributes<HTMLDi
 )
 
 export const CardFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex items-center pt-4 mt-4 border-t border-[#E2E6F0] dark:border-[#252D4A]', className)} {...props} />
+  <div className={cn('flex items-center pt-4 mt-4 border-t border-[#E2E6F0] dark:border-[#1F3068]', className)} {...props} />
 )

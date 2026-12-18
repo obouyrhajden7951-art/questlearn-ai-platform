@@ -462,9 +462,8 @@ export const AdminStudentsView = () => {
                   header: 'Étudiant',
                   accessor: (s: AdminStudent) => (
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#6366F1]/10 text-[#6366F1] font-bold text-xs flex items-center justify-center">
-                        {s.prenomUtilisateur?.[0] ?? ''}
-                        {s.nomUtilisateur?.[0] ?? ''}
+                      <div className="w-8 h-8 rounded-full bg-[#2F6BFF]/10 text-[#2F6BFF] font-bold text-xs flex items-center justify-center">
+                        {s.prenomUtilisateur?.[0] ?? ''}{s.nomUtilisateur?.[0] ?? ''}
                       </div>
                       <div>
                         <p className="font-bold text-sm text-[#0F172A] dark:text-white">

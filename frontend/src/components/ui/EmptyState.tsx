@@ -20,11 +20,11 @@ export const EmptyState = ({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-dashed border-[#E2E6F0] dark:border-[#252D4A]',
+        'flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-dashed border-[#E2E6F0] dark:border-[#1F3068]',
         className
       )}
     >
-      <div className="p-3 rounded-2xl bg-gray-100 dark:bg-[#151A2E] mb-3">
+      <div className="p-3 rounded-2xl bg-gray-100 dark:bg-[#0F1B42] mb-3">
         {icon}
       </div>
       <h4 className="text-base font-bold text-[#20243A] dark:text-[#F1F3F9] mb-1">

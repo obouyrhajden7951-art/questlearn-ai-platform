@@ -20,7 +20,7 @@ export const Breadcrumb = ({ items, showHome = true, className }: BreadcrumbProp
       {showHome && (
         <Link
           to="/"
-          className="flex items-center hover:text-[#6C63FF] dark:hover:text-[#8B5CF6] transition-colors"
+          className="flex items-center hover:text-[#2F6BFF] dark:hover:text-[#8B5CF6] transition-colors"
         >
           <Home className="w-3.5 h-3.5" />
         </Link>
@@ -36,7 +36,7 @@ export const Breadcrumb = ({ items, showHome = true, className }: BreadcrumbProp
             {item.to && !isLast ? (
               <Link
                 to={item.to}
-                className="hover:text-[#6C63FF] dark:hover:text-[#8B5CF6] transition-colors truncate"
+                className="hover:text-[#2F6BFF] dark:hover:text-[#8B5CF6] transition-colors truncate"
               >
                 {item.label}
               </Link>

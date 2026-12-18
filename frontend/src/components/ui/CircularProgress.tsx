@@ -23,7 +23,7 @@ export const CircularProgress = ({
   const offset = circumference - (clamped / 100) * circumference
 
   const strokeColors = {
-    primary: '#6C63FF',
+    primary: '#2F6BFF',
     accent: '#22D3EE',
     success: '#22C55E',
     warning: '#F59E0B',
@@ -38,7 +38,7 @@ export const CircularProgress = ({
           r={radius}
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-gray-200 dark:text-[#252D4A]"
+          className="text-gray-200 dark:text-[#1F3068]"
           fill="transparent"
         />
         <circle

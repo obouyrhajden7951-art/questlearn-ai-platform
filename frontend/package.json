@@ -14,7 +14,8 @@
     "test:challenges": "tsx src/tests/challenges.test.ts",
     "test:student-dashboard": "tsx src/tests/student-dashboard.test.ts",
     "test:student-learning": "tsx src/tests/student-learning.test.ts",
-    "test:escape-game": "tsx src/tests/escape-game.test.ts"
+    "test:escape-game": "tsx src/tests/escape-game.test.ts",
+    "test:parcours-map": "tsx src/tests/parcours-map.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

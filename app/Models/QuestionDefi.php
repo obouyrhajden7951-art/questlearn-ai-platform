@@ -47,6 +47,7 @@ class QuestionDefi extends Model
         'langageCode',
         'codeInitial',
         'casTests',
+        'notionLiee',
     ];
 
     protected function casts(): array

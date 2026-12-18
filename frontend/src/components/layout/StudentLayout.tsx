@@ -3,20 +3,17 @@ import { Outlet } from 'react-router-dom'
 import { StudentSidebar } from './StudentSidebar'
 import { StudentHeader } from './StudentHeader'
 import { SearchModal } from './SearchModal'
+import { StudentCommentsBar } from './StudentCommentsBar'
+import { CampusBackground } from './CampusBackground'
 import { ChatbotWidget } from '@/modules/student/ai/components/ChatbotWidget'
 
 export const StudentLayout = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
-
   return (
-    <div className="dark min-h-screen flex bg-[#060918] text-slate-100 selection:bg-[#22D3EE] selection:text-[#060918] relative overflow-x-hidden">
-      {/* Décor d'ambiance discret cohérent avec la page d'accueil */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 ql-moroccan-lattice opacity-35" />
-        <div className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full bg-[#6366F1]/12 blur-[130px]" />
-        <div className="absolute bottom-0 right-1/5 w-[380px] h-[380px] rounded-full bg-[#06B6D4]/10 blur-[130px]" />
-      </div>
+    <div className="student-shell ql-app-bg min-h-screen flex text-[var(--color-text-primary)] selection:bg-[#2F6BFF] selection:text-white relative overflow-x-hidden transition-colors duration-300">
+      {/* Image de campus (fond) */}
+      <CampusBackground />
 
       {/* Sidebar latérale responsive */}
       <StudentSidebar
@@ -34,6 +31,15 @@ export const StudentLayout = () => {
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <Outlet />
         </main>
+
+        {/* Fin de page étudiant : commentaires des utilisateurs + crédits des créateurs */}
+        <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 space-y-4">
+          <StudentCommentsBar />
+          <div className="text-center space-y-1 pt-2">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#22D3EE]">Créateurs de QuestLearn AI</p>
+            <p className="text-xs text-slate-400">HAMZA ID EL BAZ · MALAKE LHADAOI · MARIYAM · Oumaima · FERDAOUSSE</p>
+          </div>
+        </footer>
       </div>
 
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />

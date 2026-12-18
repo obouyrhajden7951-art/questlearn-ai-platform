@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\AdminExamQuestionController;
 use App\Http\Controllers\Api\Admin\AdminPositionnementController;
 use App\Http\Controllers\Api\Admin\AdminTentativeController;
 use App\Http\Controllers\Api\Admin\ChapitreController;
+use App\Http\Controllers\Api\Admin\CleAdminController;
 use App\Http\Controllers\Api\Admin\CoursController;
 use App\Http\Controllers\Api\Admin\CourseChapterGenerationController;
 use App\Http\Controllers\Api\Admin\DefiController;
@@ -31,11 +32,14 @@ use App\Http\Controllers\Api\Admin\SalleJeuController;
 use App\Http\Controllers\Api\Admin\SupabaseStorageController;
 use App\Http\Controllers\Api\ActivityHistoryController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\GamificationController;
 use App\Http\Controllers\Api\Etudiant\ChatbotController;
-use App\Http\Controllers\Api\Etudiant\CommentaireController;
+use App\Http\Controllers\Api\Etudiant\CleController;
 use App\Http\Controllers\Api\Etudiant\CompanionController;
+use App\Http\Controllers\Api\Etudiant\EquipeController;
 use App\Http\Controllers\Api\Etudiant\DifficultyMasteryController;
+use App\Http\Controllers\Api\Etudiant\CommentaireController;
 use App\Http\Controllers\Api\Etudiant\EtudiantCoursController;
 use App\Http\Controllers\Api\Etudiant\EtudiantDefiController;
 use App\Http\Controllers\Api\Etudiant\EtudiantEspaceController;
@@ -44,6 +48,7 @@ use App\Http\Controllers\Api\Etudiant\RagStudentHelpController;
 use App\Http\Controllers\Api\Etudiant\EtudiantJeuController;
 use App\Http\Controllers\Api\Etudiant\HintController;
 use App\Http\Controllers\Api\Etudiant\ProgressionController;
+use App\Http\Controllers\Api\Etudiant\RecommandationController;
 use App\Http\Controllers\Api\Etudiant\StarController;
 use App\Http\Controllers\Api\Etudiant\StudentDashboardController;
 use App\Http\Controllers\Api\Etudiant\StudentExamController;
@@ -71,6 +76,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
+    Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
+    Route::get('/google/callback', [GoogleAuthController::class, 'callback']);
 
     Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -94,7 +103,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->group(function (): void {
     Route::prefix('simulations')->group(function (): void {
         Route::get('/chapitres', [SimulationController::class, 'chapitres']);
-        Route::post('/generate', [SimulationController::class, 'generate'])->middleware('throttle:5,1');
+        Route::post('/generate', [SimulationController::class, 'generate'])->middleware('throttle:ai-admin');
         Route::get('/{simulation}', [SimulationController::class, 'show'])->whereNumber('simulation');
         Route::post('/{simulation}/approve', [SimulationController::class, 'approve'])->whereNumber('simulation');
         Route::post('/{simulation}/publish', [SimulationController::class, 'publish'])->whereNumber('simulation');
@@ -236,12 +245,34 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
 
     // --- Phase 4: Gestion des salles de jeu ---
     Route::prefix('salles-jeu')->group(function (): void {
+        Route::post('/{id}/generate-defis', [SalleJeuController::class, 'generateDefis'])
+            ->whereNumber('id')
+            ->middleware('throttle:ai-admin');
         Route::get('/', [SalleJeuController::class, 'index']);
-        Route::post('/', [SalleJeuController::class, 'store']);
+        Route::post('/', [SalleJeuController::class, 'store'])->middleware('throttle:upload');
+        Route::get('/{id}/progressions', [SalleJeuController::class, 'progressions'])->whereNumber('id');
+        Route::put('/{id}/defis/ordre', [DefiController::class, 'reordonner'])->whereNumber('id');
         Route::get('/{id}', [SalleJeuController::class, 'show'])->whereNumber('id');
-        Route::post('/{id}', [SalleJeuController::class, 'update'])->whereNumber('id'); // POST with files or PUT
-        Route::put('/{id}', [SalleJeuController::class, 'update'])->whereNumber('id');
+        Route::post('/{id}', [SalleJeuController::class, 'update'])->whereNumber('id')->middleware('throttle:upload');
+        Route::put('/{id}', [SalleJeuController::class, 'update'])->whereNumber('id')->middleware('throttle:upload');
         Route::delete('/{id}', [SalleJeuController::class, 'destroy'])->whereNumber('id');
+    });
+
+    // --- Extension Escape Game : clés et récompenses ---
+    Route::prefix('cles')->group(function (): void {
+        Route::get('/', [CleAdminController::class, 'index']);
+        Route::post('/', [CleAdminController::class, 'store']);
+        Route::put('/{id}', [CleAdminController::class, 'update'])->whereNumber('id');
+        Route::delete('/{id}', [CleAdminController::class, 'destroy'])->whereNumber('id');
+        Route::post('/{id}/attribuer', [CleAdminController::class, 'attribuer'])->whereNumber('id');
+    });
+
+    // --- Extension Escape Game : règles de récompenses (badges / étoiles) ---
+    Route::prefix('recompenses')->group(function (): void {
+        Route::get('/', [\App\Http\Controllers\Api\Admin\RecompenseAdminController::class, 'index']);
+        Route::post('/', [\App\Http\Controllers\Api\Admin\RecompenseAdminController::class, 'store']);
+        Route::put('/{id}', [\App\Http\Controllers\Api\Admin\RecompenseAdminController::class, 'update'])->whereNumber('id');
+        Route::delete('/{id}', [\App\Http\Controllers\Api\Admin\RecompenseAdminController::class, 'destroy'])->whereNumber('id');
     });
 
     // --- Phase 4: Gestion des personnages IA ---
@@ -256,7 +287,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
 
     // --- Phase 5: Création et Gestion des Défis ---
     Route::prefix('defis')->group(function (): void {
-        Route::post('/generer', [DefiController::class, 'generate'])->name('admin.defis.generate');
+        Route::post('/generer', [DefiController::class, 'generate'])->name('admin.defis.generate')->middleware('throttle:ai-admin');
         Route::get('/', [DefiController::class, 'index']);
         Route::post('/', [DefiController::class, 'store']);
         Route::get('/{id}', [DefiController::class, 'show'])->whereNumber('id');
@@ -314,7 +345,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/stats', [AIAnalysisController::class, 'stats']);
         Route::get('/students', [AIAnalysisController::class, 'students']);
         Route::get('/students/{id}/preview', [AIAnalysisController::class, 'previewData'])->whereNumber('id');
-        Route::post('/students/{id}/analyze', [AIAnalysisController::class, 'analyze'])->whereNumber('id');
+        Route::post('/students/{id}/analyze', [AIAnalysisController::class, 'analyze'])->whereNumber('id')->middleware('throttle:ai-admin');
         Route::get('/students/{id}/history', [AIAnalysisController::class, 'studentHistory'])->whereNumber('id');
         Route::get('/analyses/{id}', [AIAnalysisController::class, 'showAnalysis'])->whereNumber('id');
 
@@ -333,11 +364,13 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/storage', [SupabaseStorageController::class, 'index']);
         Route::post('/storage/copy', [SupabaseStorageController::class, 'copy']);
     });
+    Route::get('/feedback', [UserFeedbackController::class, 'index']);
 
     // Phase 9: Module de test de positionnement initial
     Route::prefix('positioning-tests')->group(function (): void {
         Route::get('/', [AdminPositionnementController::class, 'index']);
         Route::post('/', [AdminPositionnementController::class, 'store']);
+        Route::post('/generate-questions', [AdminPositionnementController::class, 'generateQuestions']);
         Route::get('/{id}', [AdminPositionnementController::class, 'show'])->whereNumber('id');
         Route::put('/{id}', [AdminPositionnementController::class, 'update'])->whereNumber('id');
         Route::delete('/{id}', [AdminPositionnementController::class, 'destroy'])->whereNumber('id');
@@ -354,6 +387,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/{id}/results/{studentId}', [AdminPositionnementController::class, 'studentResult'])
             ->whereNumber('id')
             ->whereNumber('studentId');
+        Route::put('/{id}/results/{studentId}/validation', [AdminPositionnementController::class, 'validateDiagnostic'])
+            ->whereNumber('id')
+            ->whereNumber('studentId');
     });
 
     // Phase 10: Tableaux de bord et statistiques administrateur
@@ -365,6 +401,10 @@ Route::middleware(['auth:sanctum', 'active', 'role:ADMIN'])->prefix('admin')->gr
         Route::get('/students', [AdminDashboardController::class, 'students']);
         Route::get('/students/{studentId}', [AdminDashboardController::class, 'studentStats'])->whereNumber('studentId');
         Route::get('/challenges', [AdminDashboardController::class, 'challenges']);
+        Route::get('/chapters', [AdminDashboardController::class, 'chapters']);
+        Route::get('/rooms', [AdminDashboardController::class, 'rooms']);
+        Route::get('/blocked-students', [AdminDashboardController::class, 'blockedStudents']);
+        Route::get('/export', [AdminDashboardController::class, 'export']);
     });
     Route::get('/activity-history', [ActivityHistoryController::class, 'adminIndex']);
     Route::get('/activity-history/{id}', [ActivityHistoryController::class, 'adminShow'])->whereNumber('id');
@@ -462,6 +502,19 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
     Route::get('/tentatives', [TentativeController::class, 'index']);
     Route::get('/tentatives/{idTentative}', [TentativeController::class, 'show'])->whereNumber('idTentative');
 
+    // Extension Escape Game : clés de jeu et équipes collaboratives
+    Route::prefix('cles')->group(function (): void {
+        Route::get('/', [CleController::class, 'index']);
+        Route::post('/consommer', [CleController::class, 'consommer'])->middleware('throttle:10,1');
+    });
+    Route::prefix('equipes')->group(function (): void {
+        Route::get('/', [EquipeController::class, 'index']);
+        Route::post('/', [EquipeController::class, 'store']);
+        Route::post('/rejoindre', [EquipeController::class, 'rejoindre']);
+        Route::get('/{id}', [EquipeController::class, 'show'])->whereNumber('id');
+        Route::delete('/{id}/quitter', [EquipeController::class, 'quitter'])->whereNumber('id');
+    });
+
     // Phase 7: Indices, Étoiles et Progression
     Route::get('/defis/{idDefi}/hints', [HintController::class, 'index'])->whereNumber('idDefi');
     Route::post('/defis/{idDefi}/hints/{hintId}/use', [HintController::class, 'useHint'])->whereNumber('idDefi')->whereNumber('hintId');
@@ -483,17 +536,18 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
     // Phase 8: Assistance IA (Chatbot de cours & Compagnon de jeu)
     Route::prefix('ai')->group(function (): void {
         // Chatbot de cours
-        Route::post('/course-chat', [ChatbotController::class, 'start']);
+        Route::post('/course-chat', [ChatbotController::class, 'start'])->middleware('throttle:ai-chat');
         Route::get('/course-conversations', [ChatbotController::class, 'index']);
         Route::get('/course-conversations/{id}', [ChatbotController::class, 'show'])->whereNumber('id');
-        Route::post('/course-conversations/{id}/messages', [ChatbotController::class, 'sendMessage'])->whereNumber('id');
+        Route::post('/course-conversations/{id}/messages', [ChatbotController::class, 'sendMessage'])->whereNumber('id')->middleware('throttle:ai-chat');
         Route::post('/course-conversations/{id}/close', [ChatbotController::class, 'close'])->whereNumber('id');
 
         // Compagnon IA de jeu
-        Route::post('/companion-chat', [CompanionController::class, 'start']);
+        Route::post('/companion-chat', [CompanionController::class, 'start'])->middleware('throttle:ai-chat');
         Route::get('/companion-conversations', [CompanionController::class, 'index']);
         Route::get('/companion-conversations/{id}', [CompanionController::class, 'show'])->whereNumber('id');
-        Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id');
+        Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id')->middleware('throttle:ai-chat');
+        Route::post('/companion-conversations/{id}/close', [CompanionController::class, 'close'])->whereNumber('id');
 
         // Difficultés et Maîtrise & aide contextuelle RAG
         Route::post('/lesson-help', [RagStudentHelpController::class, 'lessonHelp'])->middleware('throttle:ai-chat');
@@ -501,6 +555,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('etudiant
         Route::get('/difficulties', [DifficultyMasteryController::class, 'getDifficulties']);
         Route::get('/mastery', [DifficultyMasteryController::class, 'getMastery']);
         Route::get('/mastery/{notionId}', [DifficultyMasteryController::class, 'getMasteryForNotion'])->whereNumber('notionId');
+        Route::get('/recommandations', [RecommandationController::class, 'index']);
     });
 
     // Phase 9: Test de positionnement initial
@@ -543,6 +598,19 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('student'
     Route::get('/tentatives', [TentativeController::class, 'index']);
     Route::get('/tentatives/{idTentative}', [TentativeController::class, 'show'])->whereNumber('idTentative');
 
+    // Extension Escape Game : alias clés et équipes
+    Route::prefix('cles')->group(function (): void {
+        Route::get('/', [CleController::class, 'index']);
+        Route::post('/consommer', [CleController::class, 'consommer'])->middleware('throttle:10,1');
+    });
+    Route::prefix('equipes')->group(function (): void {
+        Route::get('/', [EquipeController::class, 'index']);
+        Route::post('/', [EquipeController::class, 'store']);
+        Route::post('/rejoindre', [EquipeController::class, 'rejoindre']);
+        Route::get('/{id}', [EquipeController::class, 'show'])->whereNumber('id');
+        Route::delete('/{id}/quitter', [EquipeController::class, 'quitter'])->whereNumber('id');
+    });
+
     // Phase 7: Routes /student/...
     Route::get('/challenges/{id}/hints', [HintController::class, 'index'])->whereNumber('id');
     Route::post('/challenges/{id}/hints/{hintId}/use', [HintController::class, 'useHint'])->whereNumber('id')->whereNumber('hintId');
@@ -565,16 +633,17 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('student'
 
     // Phase 8: Routes /student/ai/...
     Route::prefix('ai')->group(function (): void {
-        Route::post('/course-chat', [ChatbotController::class, 'start']);
+        Route::post('/course-chat', [ChatbotController::class, 'start'])->middleware('throttle:ai-chat');
         Route::get('/course-conversations', [ChatbotController::class, 'index']);
         Route::get('/course-conversations/{id}', [ChatbotController::class, 'show'])->whereNumber('id');
-        Route::post('/course-conversations/{id}/messages', [ChatbotController::class, 'sendMessage'])->whereNumber('id');
+        Route::post('/course-conversations/{id}/messages', [ChatbotController::class, 'sendMessage'])->whereNumber('id')->middleware('throttle:ai-chat');
         Route::post('/course-conversations/{id}/close', [ChatbotController::class, 'close'])->whereNumber('id');
 
-        Route::post('/companion-chat', [CompanionController::class, 'start']);
+        Route::post('/companion-chat', [CompanionController::class, 'start'])->middleware('throttle:ai-chat');
         Route::get('/companion-conversations', [CompanionController::class, 'index']);
         Route::get('/companion-conversations/{id}', [CompanionController::class, 'show'])->whereNumber('id');
-        Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id');
+        Route::post('/companion-conversations/{id}/messages', [CompanionController::class, 'sendMessage'])->whereNumber('id')->middleware('throttle:ai-chat');
+        Route::post('/companion-conversations/{id}/close', [CompanionController::class, 'close'])->whereNumber('id');
 
         Route::post('/lesson-help', [RagStudentHelpController::class, 'lessonHelp'])->middleware('throttle:ai-chat');
         Route::post('/challenge-help', [RagStudentHelpController::class, 'challengeHelp'])->middleware('throttle:ai-chat');
@@ -582,6 +651,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:ETUDIANT'])->prefix('student'
         Route::get('/difficulties', [DifficultyMasteryController::class, 'getDifficulties']);
         Route::get('/mastery', [DifficultyMasteryController::class, 'getMastery']);
         Route::get('/mastery/{notionId}', [DifficultyMasteryController::class, 'getMasteryForNotion'])->whereNumber('notionId');
+        Route::get('/recommandations', [RecommandationController::class, 'index']);
     });
 
     // Phase 9: Test de positionnement initial

@@ -195,7 +195,7 @@ class BadgeEventIntegrationTest extends TestCase
 
         $this->assertDatabaseMissing('obtention_badge', ['idBadge' => $this->badgeId('PREMIER_DEFI')]);
         $this->assertDatabaseMissing('obtention_badge', ['idBadge' => $this->badgeId('SANS_INDICE')]);
-        $this->assertSame(ProgressionEtudiant::STATUT_DEBLOQUEE, $this->progressionInitiale->fresh()->statutProgressionEtudiant);
+        $this->assertSame(ProgressionEtudiant::STATUT_EN_COURS, $this->progressionInitiale->fresh()->statutProgressionEtudiant);
     }
 
     public function test_verification_repetee_et_double_evenement_ne_dupliquent_pas_l_obtention(): void

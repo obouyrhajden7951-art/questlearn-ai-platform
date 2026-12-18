@@ -68,6 +68,11 @@ class Defi extends Model
         'objectifsLies',
         'versionDefi',
         'sourceGeneration',
+        'ordreDefi',
+        'estObligatoire',
+        'estCollaboratif',
+        'tailleEquipeMax',
+        'cleRequiseCode',
     ];
 
     protected function casts(): array
@@ -81,6 +86,10 @@ class Defi extends Model
             'dateValidation' => 'datetime',
             'dateRetrait' => 'datetime',
             'contenuConfiguration' => 'array',
+            'ordreDefi' => 'integer',
+            'estObligatoire' => 'boolean',
+            'estCollaboratif' => 'boolean',
+            'tailleEquipeMax' => 'integer',
         ];
     }
 
@@ -112,5 +121,10 @@ class Defi extends Model
     public function indices(): HasMany
     {
         return $this->hasMany(Indice::class, 'idDefi', 'idDefi')->orderBy('ordreIndice');
+    }
+
+    public function equipes(): HasMany
+    {
+        return $this->hasMany(EquipeDefi::class, 'idDefi', 'idDefi');
     }
 }

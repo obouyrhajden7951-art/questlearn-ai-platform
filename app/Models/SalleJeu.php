@@ -32,6 +32,8 @@ class SalleJeu extends Model
         'scoreMinimumSalle',
         'nbActivitesObligatoires',
         'activitesIndispensablesJson',
+        'deblocageSequentielDefis',
+        'cleRequiseCode',
     ];
 
     protected function casts(): array
@@ -41,6 +43,7 @@ class SalleJeu extends Model
             'scoreMinimumSalle' => 'float',
             'nbActivitesObligatoires' => 'integer',
             'activitesIndispensablesJson' => 'array',
+            'deblocageSequentielDefis' => 'boolean',
         ];
     }
 
@@ -61,7 +64,9 @@ class SalleJeu extends Model
 
     public function defis(): HasMany
     {
-        return $this->hasMany(Defi::class, 'idSalle', 'idSalle');
+        return $this->hasMany(Defi::class, 'idSalle', 'idSalle')
+            ->orderBy('ordreDefi')
+            ->orderBy('idDefi');
     }
 
     public function etapesParcours(): HasMany

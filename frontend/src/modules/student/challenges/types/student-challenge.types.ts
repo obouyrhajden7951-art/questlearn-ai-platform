@@ -117,6 +117,9 @@ export interface StudentAttemptAnswer {
   pointsObtenus?: number
   estCorrecteReponseEtudiant?: boolean
   explicationReponse?: string | null
+  notionLiee?: string | null
+  conseilRevision?: string
+  ressourceRevision?: { idRessource: number; titreRessource: string; typeRessource: string } | null
 }
 
 export interface StudentAttempt {

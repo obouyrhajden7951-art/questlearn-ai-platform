@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useStudentLevelStore } from '@/stores/useStudentLevelStore'
 import { studentDashboardService } from '../services/StudentDashboardService'
 import { StudentHeroBanner } from '../components/StudentHeroBanner'
 import { GamificationSection } from '../components/GamificationSection'
@@ -24,6 +25,8 @@ export const StudentDashboardPage: React.FC = () => {
       try {
         const res = await studentDashboardService.getDashboard()
         setData(res.data)
+        // Synchronise la barre de niveau (header, sidebar, hero) avec l'XP réel de l'étudiant
+        useStudentLevelStore.getState().setTotalXP(res.data.gamification.currentXP)
       } catch {
         setData(null)
       } finally {
@@ -73,9 +76,7 @@ export const StudentDashboardPage: React.FC = () => {
         parcoursActif={data.welcomeMessage.parcoursActif}
         quote={data.welcomeMessage.motivationalQuote}
         dateJour={data.welcomeMessage.dateJour}
-        levelTitle={data.gamification.levelTitle}
-        level={data.gamification.level}
-        overallProgress={overallProgress}
+        starsBalance={data.gamification.starsBalance}
       />
 
       {/* 2. Progression & Gamification */}

@@ -192,13 +192,19 @@ class EtudiantCoursService
     public function getRessourceAccessible(int $idRessource, Utilisateur $etudiant): Ressource
     {
         $ressource = Ressource::with(['lecon.chapitre.cours', 'chapitre.cours'])->findOrFail($idRessource);
-        $courseId = $ressource->lecon?->chapitre?->idCours ?? $ressource->chapitre?->idCours;
+        $chapitre = $ressource->lecon?->chapitre ?? $ressource->chapitre;
+        $courseId = $chapitre?->idCours ?? $ressource->chapitre?->idCours;
 
         if (! $courseId) {
             throw new CourseNotAccessibleException();
         }
 
         $this->verifyCourseAccess((int) $courseId, $etudiant);
+
+        // Une ressource d'un chapitre verrouillé ne doit jamais être consultable par URL directe.
+        if ($chapitre) {
+            app(ParcoursPedagogiqueService::class)->assertChapitreDebloque($etudiant, $chapitre);
+        }
 
         return $ressource;
     }

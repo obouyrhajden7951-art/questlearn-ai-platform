@@ -162,7 +162,7 @@ export const AgentIAPage: React.FC = () => {
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6366F1]/15 border border-[#6366F1]/30 text-[#6366F1] dark:text-[#A5B4FC] text-xs font-bold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2F6BFF]/15 border border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-[#A5B4FC] text-xs font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-[#06B6D4]" />
             Administrateur uniquement
           </div>
@@ -234,7 +234,7 @@ export const AgentIAPage: React.FC = () => {
       <Card glow="accent">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-[#6366F1]" />
+            <Bot className="w-5 h-5 text-[#2F6BFF]" />
             Conversation avec l'agent
           </CardTitle>
           <CardDescription>
@@ -255,7 +255,7 @@ export const AgentIAPage: React.FC = () => {
                     type="button"
                     disabled={selectedCoursId === '' || isSending}
                     onClick={() => setInputText(suggestion)}
-                    className="rounded-full border border-[#6C63FF]/30 bg-[#6C63FF]/10 px-3 py-1.5 text-xs font-medium text-[#6366F1] dark:text-[#A5B4FC] transition hover:bg-[#6C63FF]/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="rounded-full border border-[#2F6BFF]/30 bg-[#2F6BFF]/10 px-3 py-1.5 text-xs font-medium text-[#2F6BFF] dark:text-[#A5B4FC] transition hover:bg-[#2F6BFF]/20 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {suggestion}
                   </button>
@@ -268,8 +268,8 @@ export const AgentIAPage: React.FC = () => {
                 <div
                   className={
                     message.role === 'user'
-                      ? 'inline-block max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#6C63FF] px-4 py-2.5 text-left text-sm text-white'
-                      : 'inline-block max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-gray-100 dark:bg-[#151A2E] border border-[#E2E6F0] dark:border-[#252D4A] px-4 py-2.5 text-left text-sm text-[#20243A] dark:text-[#F1F3F9]'
+                      ? 'inline-block max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#2F6BFF] px-4 py-2.5 text-left text-sm text-white'
+                      : 'inline-block max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-gray-100 dark:bg-[#0F1B42] border border-[#E2E6F0] dark:border-[#1F3068] px-4 py-2.5 text-left text-sm text-[#20243A] dark:text-[#F1F3F9]'
                   }
                 >
                   {message.content}
@@ -300,7 +300,7 @@ export const AgentIAPage: React.FC = () => {
                   <ul className="mt-1.5 space-y-1 text-[11px] text-gray-500 dark:text-gray-400">
                     {message.toolCalls.map((call, index) => (
                       <li key={`${call.name}-${index}`} className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono font-semibold text-[#6366F1] dark:text-[#A5B4FC]">{call.name}</span>
+                        <span className="font-mono font-semibold text-[#2F6BFF] dark:text-[#A5B4FC]">{call.name}</span>
                         <span>· {call.status}</span>
                         {call.category && <span>· {call.category}</span>}
                         <span>· {call.duration_ms} ms</span>

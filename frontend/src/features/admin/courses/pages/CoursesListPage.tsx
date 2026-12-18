@@ -108,27 +108,27 @@ export const CoursesListPage: React.FC = () => {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
-          { label: 'Total cours', value: stats.total, icon: <BookOpen className="h-5 w-5" />, color: 'text-[#6C63FF]' },
+          { label: 'Total cours', value: stats.total, icon: <BookOpen className="h-5 w-5" />, color: 'text-[#2F6BFF]' },
           { label: 'Publiés', value: stats.published, icon: <CheckCircle2 className="h-5 w-5" />, color: 'text-[#22C55E]' },
           { label: 'Brouillons', value: stats.drafts, icon: <Clock className="h-5 w-5" />, color: 'text-[#F59E0B]' },
           { label: 'Archivés', value: stats.archived, icon: <Archive className="h-5 w-5" />, color: 'text-[#64748B]' },
         ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-[#E2E6F0] bg-white p-4 shadow-sm dark:border-[#252D4A] dark:bg-[#191F35]">
+          <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-[#E2E6F0] bg-white p-4 shadow-sm dark:border-[#1F3068] dark:bg-[#101D45]">
             <div className={`${stat.color} rounded-xl bg-current/10 p-3`}>{stat.icon}</div>
             <div><p className="text-xs font-medium text-gray-500 dark:text-gray-400">{stat.label}</p><h3 className="mt-0.5 text-xl font-bold text-[#20243A] dark:text-[#F1F3F9]">{stat.value}</h3></div>
           </div>
         ))}
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-[#E2E6F0] bg-white p-4 shadow-sm dark:border-[#252D4A] dark:bg-[#191F35]">
+      <div className="space-y-3 rounded-2xl border border-[#E2E6F0] bg-white p-4 shadow-sm dark:border-[#1F3068] dark:bg-[#101D45]">
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="flex-1"><SearchInput value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onClear={() => setSearchQuery('')} placeholder="Rechercher par titre ou description..." /></div>
           <div className="w-full md:w-48"><Select options={statusOptions} value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)} /></div>
           <div className="w-full md:w-52"><Select options={sortOptions} value={sortBy} onChange={(event) => setSortBy(event.target.value as CourseSortKey)} /></div>
         </div>
         <div className="flex items-center justify-between pt-1 text-xs text-gray-500 dark:text-gray-400">
-          <div className="flex items-center gap-2"><Filter className="h-3.5 w-3.5 text-[#6C63FF]" /><span><strong>{filteredCourses.length}</strong> cours trouvé{filteredCourses.length === 1 ? '' : 's'} sur {courses.length}</span></div>
-          {(searchQuery || selectedStatus !== 'ALL') && <button type="button" onClick={() => { setSearchQuery(''); setSelectedStatus('ALL') }} className="cursor-pointer font-medium text-[#6C63FF] hover:underline">Réinitialiser les filtres</button>}
+          <div className="flex items-center gap-2"><Filter className="h-3.5 w-3.5 text-[#2F6BFF]" /><span><strong>{filteredCourses.length}</strong> cours trouvé{filteredCourses.length === 1 ? '' : 's'} sur {courses.length}</span></div>
+          {(searchQuery || selectedStatus !== 'ALL') && <button type="button" onClick={() => { setSearchQuery(''); setSelectedStatus('ALL') }} className="cursor-pointer font-medium text-[#2F6BFF] hover:underline">Réinitialiser les filtres</button>}
         </div>
       </div>
 

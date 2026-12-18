@@ -19,9 +19,9 @@ export const Badge = ({
 
   const variantStyles = {
     default:
-      'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-[#151A2E] dark:text-gray-300 dark:border-[#252D4A]',
+      'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-[#0F1B42] dark:text-gray-300 dark:border-[#1F3068]',
     primary:
-      'bg-[#6C63FF]/15 text-[#6C63FF] border border-[#6C63FF]/30 dark:bg-[#6C63FF]/20 dark:text-[#8B5CF6]',
+      'bg-[#2F6BFF]/15 text-[#2F6BFF] border border-[#2F6BFF]/30 dark:bg-[#2F6BFF]/20 dark:text-[#8B5CF6]',
     secondary:
       'bg-[#8B5CF6]/15 text-[#8B5CF6] border border-[#8B5CF6]/30',
     accent:

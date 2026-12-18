@@ -304,12 +304,177 @@ class AdminStatisticsService
             ->select('d.idSalle', 's.nomSalle', DB::raw('count(*) as nb_echecs'))
             ->get();
 
+        // Défis les plus difficiles au sens du taux d'échec (min. 2 tentatives terminées).
+        $defisDifficiles = DB::table('tentative as t')
+            ->join('defi as d', 'd.idDefi', '=', 't.idDefi')
+            ->whereIn('t.statutTentative', ['REUSSIE', 'ECHOUEE'])
+            ->groupBy('t.idDefi', 'd.titreDefi')
+            ->selectRaw('t.idDefi, d.titreDefi, COUNT(*) as nb_tentatives')
+            ->selectRaw("SUM(CASE WHEN t.statutTentative = 'ECHOUEE' THEN 1 ELSE 0 END) as nb_echecs")
+            ->havingRaw('COUNT(*) >= 2')
+            ->orderByRaw("CAST(SUM(CASE WHEN t.statutTentative = 'ECHOUEE' THEN 1 ELSE 0 END) AS FLOAT) / COUNT(*) DESC")
+            ->limit($limite)
+            ->get()
+            ->map(function ($row) {
+                $row->taux_echec = $row->nb_tentatives > 0
+                    ? round(((float) $row->nb_echecs / (float) $row->nb_tentatives) * 100, 2)
+                    : 0.0;
+
+                return $row;
+            });
+
         return [
             'defis_plus_reussis' => $plusReussis,
             'defis_plus_echoues' => $plusEchoues,
+            'defis_plus_difficiles' => $defisDifficiles,
             'defis_plus_tentatives' => $plusTentatives,
             'defis_plus_indices' => $plusIndices,
             'salles_plus_difficiles' => $sallesDifficiles,
+        ];
+    }
+
+    // -------------------------------------------------------------------------
+    // D2. Résultats agrégés par chapitre et par salle
+    // -------------------------------------------------------------------------
+
+    public function statistiquesChapitres(): array
+    {
+        return DB::table('chapitre as c')
+            ->join('cours as co', 'co.idCours', '=', 'c.idCours')
+            ->leftJoin('progression_chapitre as pc', 'pc.idChapitre', '=', 'c.idChapitre')
+            ->groupBy('c.idChapitre', 'c.titreChapitre', 'c.ordreChapitre', 'co.idCours', 'co.titreCours')
+            ->orderBy('co.idCours')->orderBy('c.ordreChapitre')
+            ->selectRaw('c.idChapitre, c.titreChapitre, c.ordreChapitre, co.idCours, co.titreCours')
+            ->selectRaw('COUNT(pc.idProgressionChapitre) as nb_etudiants')
+            ->selectRaw("SUM(CASE WHEN pc.statutProgressionChapitre = 'TERMINEE' THEN 1 ELSE 0 END) as nb_termines")
+            ->selectRaw("SUM(CASE WHEN pc.statutProgressionChapitre IN ('EN_COURS', 'DEBLOQUEE') THEN 1 ELSE 0 END) as nb_en_cours")
+            ->selectRaw("SUM(CASE WHEN pc.statutProgressionChapitre = 'VERROUILLEE' THEN 1 ELSE 0 END) as nb_verrouilles")
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+    }
+
+    public function statistiquesSalles(): array
+    {
+        return DB::table('salle_jeu as s')
+            ->leftJoin('chapitre as c', 'c.idChapitre', '=', 's.idChapitre')
+            ->leftJoin('progression_etudiant as pe', 'pe.idSalle', '=', 's.idSalle')
+            ->groupBy('s.idSalle', 's.nomSalle', 's.typeSalle', 's.ordreSalleJeu', 'c.idChapitre', 'c.titreChapitre')
+            ->orderBy('s.idSalle')
+            ->selectRaw('s.idSalle, s.nomSalle, s.typeSalle, s.ordreSalleJeu, c.idChapitre, c.titreChapitre')
+            ->selectRaw('COUNT(pe.idProgression) as nb_etudiants')
+            ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'TERMINEE' THEN 1 ELSE 0 END) as nb_validees")
+            ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'EN_COURS' THEN 1 ELSE 0 END) as nb_en_cours")
+            ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'DEBLOQUEE' THEN 1 ELSE 0 END) as nb_disponibles")
+            ->selectRaw('AVG(pe.scoreSalle) as score_moyen')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+    }
+
+    // -------------------------------------------------------------------------
+    // E. Étudiants bloqués et export
+    // -------------------------------------------------------------------------
+
+    /** Étudiants bloqués : au moins 3 échecs sur un même défi sans réussite ultérieure. */
+    public function etudiantsBloques(int $limite = 20): array
+    {
+        return DB::table('tentative as t')
+            ->join('utilisateur as u', 'u.idUtilisateur', '=', 't.idUtilisateur')
+            ->join('defi as d', 'd.idDefi', '=', 't.idDefi')
+            ->join('salle_jeu as s', 's.idSalle', '=', 'd.idSalle')
+            ->where('t.statutTentative', 'ECHOUEE')
+            ->whereNotExists(function ($query): void {
+                $query->select(DB::raw('1'))
+                    ->from('tentative as tr')
+                    ->whereColumn('tr.idUtilisateur', 't.idUtilisateur')
+                    ->whereColumn('tr.idDefi', 't.idDefi')
+                    ->where('tr.statutTentative', 'REUSSIE');
+            })
+            ->groupBy('t.idUtilisateur', 't.idDefi', 'u.nomUtilisateur', 'u.prenomUtilisateur', 'u.email', 'd.titreDefi', 's.nomSalle')
+            ->havingRaw('COUNT(*) >= 3')
+            ->orderByDesc('nb_echecs')
+            ->limit($limite)
+            ->selectRaw('t.idUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.email, t.idDefi, d.titreDefi, s.idSalle, s.nomSalle, COUNT(*) as nb_echecs')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+    }
+
+    /**
+     * Export CSV des résultats (étudiants, groupes, défis, salles, tentatives).
+     *
+     * @return array{filename: string, content: string}
+     */
+    public function exporterCsv(string $type): array
+    {
+        $rows = match ($type) {
+            'etudiants' => DB::table('utilisateur')
+                ->where('role', 'ETUDIANT')
+                ->select('idUtilisateur', 'nomUtilisateur', 'prenomUtilisateur', 'email', 'statutCompte', 'statutUtilisateur')
+                ->orderBy('idUtilisateur')
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all(),
+            'groupes' => DB::table('groupe as g')
+                ->leftJoin('appartenance_groupe as ag', function ($join): void {
+                    $join->on('ag.idGroupe', '=', 'g.idGroupe')->where('ag.statutAppartenanceGroupe', '=', 'ACTIF');
+                })
+                ->groupBy('g.idGroupe', 'g.nomGroupe', 'g.statutGroupe', 'g.idCours', 'g.idParcours')
+                ->orderBy('g.idGroupe')
+                ->selectRaw('g.idGroupe, g.nomGroupe, g.statutGroupe, g.idCours, g.idParcours, COUNT(ag.idAppartenance) as nb_etudiants_actifs')
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all(),
+            'defis' => DB::table('defi as d')
+                ->leftJoin('salle_jeu as s', 's.idSalle', '=', 'd.idSalle')
+                ->leftJoin('tentative as t', 't.idDefi', '=', 'd.idDefi')
+                ->groupBy('d.idDefi', 'd.titreDefi', 'd.typeDefi', 'd.statutValidation', 's.idSalle', 's.nomSalle', 'd.ordreDefi')
+                ->orderBy('d.idSalle')->orderBy('d.ordreDefi')
+                ->selectRaw("d.idDefi, d.ordreDefi, d.titreDefi, d.typeDefi, d.statutValidation, s.idSalle, s.nomSalle, COUNT(t.idTentative) as nb_tentatives")
+                ->selectRaw("SUM(CASE WHEN t.statutTentative = 'REUSSIE' THEN 1 ELSE 0 END) as nb_reussites")
+                ->selectRaw("SUM(CASE WHEN t.statutTentative = 'ECHOUEE' THEN 1 ELSE 0 END) as nb_echecs")
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all(),
+            'salles' => DB::table('salle_jeu as s')
+                ->leftJoin('chapitre as c', 'c.idChapitre', '=', 's.idChapitre')
+                ->leftJoin('progression_etudiant as pe', 'pe.idSalle', '=', 's.idSalle')
+                ->groupBy('s.idSalle', 's.nomSalle', 's.typeSalle', 'c.idChapitre', 'c.titreChapitre', 's.scoreMinimumSalle', 's.nbActivitesObligatoires')
+                ->orderBy('s.idSalle')
+                ->selectRaw('s.idSalle, s.nomSalle, s.typeSalle, c.idChapitre, c.titreChapitre, s.scoreMinimumSalle, s.nbActivitesObligatoires')
+                ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'TERMINEE' THEN 1 ELSE 0 END) as nb_validees")
+                ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'EN_COURS' THEN 1 ELSE 0 END) as nb_en_cours")
+                ->selectRaw("SUM(CASE WHEN pe.statutProgressionEtudiant = 'DEBLOQUEE' THEN 1 ELSE 0 END) as nb_disponibles")
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all(),
+            'tentatives' => DB::table('tentative as t')
+                ->join('utilisateur as u', 'u.idUtilisateur', '=', 't.idUtilisateur')
+                ->join('defi as d', 'd.idDefi', '=', 't.idDefi')
+                ->leftJoin('salle_jeu as s', 's.idSalle', '=', 'd.idSalle')
+                ->orderByDesc('t.idTentative')
+                ->limit(2000)
+                ->select('t.idTentative', 'u.email', 'd.titreDefi', 's.nomSalle', 't.statutTentative', 't.scoreTentative', 't.dateDebutTentative', 't.dateFinTentative')
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all(),
+        };
+
+        $handle = fopen('php://temp', 'r+');
+        if ($rows !== []) {
+            fputcsv($handle, array_keys($rows[0]), ';');
+            foreach ($rows as $row) {
+                fputcsv($handle, array_map(fn ($v) => $v ?? '', array_values($row)), ';');
+            }
+        }
+        rewind($handle);
+        $content = (string) stream_get_contents($handle);
+        fclose($handle);
+
+        return [
+            'filename' => "questlearn_{$type}_".now()->format('Ymd_His').'.csv',
+            'content' => $content,
         ];
     }
 }

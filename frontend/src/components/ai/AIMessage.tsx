@@ -45,8 +45,8 @@ export const AIMessage = ({
           className={cn(
             'p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border',
             isAI
-              ? 'bg-white border-[#E2E6F0] text-[#20243A] dark:bg-[#191F35] dark:border-[#252D4A] dark:text-[#F1F3F9] rounded-tl-sm shadow-sm'
-              : 'bg-[#6C63FF] text-white border-transparent rounded-tr-sm shadow-md shadow-[#6C63FF]/20'
+              ? 'bg-white border-[#E2E6F0] text-[#20243A] dark:bg-[#101D45] dark:border-[#1F3068] dark:text-[#F1F3F9] rounded-tl-sm shadow-sm'
+              : 'bg-[#2F6BFF] text-white border-transparent rounded-tr-sm shadow-md shadow-[#2F6BFF]/20'
           )}
         >
           {content}

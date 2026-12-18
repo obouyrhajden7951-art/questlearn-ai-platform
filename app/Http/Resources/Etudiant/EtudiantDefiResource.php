@@ -20,6 +20,11 @@ class EtudiantDefiResource extends JsonResource
             'niveauDifficulte' => $this->niveauDifficulte ?? 'INTERMEDIAIRE',
             'dureeIndicativeMinutes' => (int) ($this->dureeIndicativeMinutes ?? 10),
             'objectifsLies' => $this->objectifsLies ?? [],
+            'ordreDefi' => (int) ($this->ordreDefi ?? 1),
+            'estObligatoire' => (bool) ($this->estObligatoire ?? true),
+            'estCollaboratif' => (bool) ($this->estCollaboratif ?? false),
+            'tailleEquipeMax' => $this->tailleEquipeMax,
+            'cleRequiseCode' => $this->cleRequiseCode,
             'salle' => $this->whenLoaded('salle', function () {
                 return [
                     'idSalle' => $this->salle->idSalle,
@@ -48,6 +53,7 @@ class EtudiantDefiResource extends JsonResource
                         'typeQuestionDefi' => $q->typeQuestionDefi,
                         'baremeQuestionDefi' => (float) $q->baremeQuestionDefi,
                         'ordreQuestionDefi' => $q->ordreQuestionDefi,
+                        'notionLiee' => $q->notionLiee,
                         'timestampVideoSecondes' => $q->timestampVideoSecondes,
                         'langageCode' => $q->langageCode,
                         'codeInitial' => $q->codeInitial,
@@ -62,11 +68,12 @@ class EtudiantDefiResource extends JsonResource
                     ];
                 });
             }),
+            // Le contenu d'un indice n'est JAMAIS exposé ici : il passe obligatoirement
+            // par GET /etudiant/defis/{id}/hints (masqué tant qu'il n'est pas consommé).
             'indices' => $this->whenLoaded('indices', function () {
                 return $this->indices->map(function ($ind) {
                     return [
                         'idIndice' => $ind->idIndice,
-                        'contenuIndice' => $ind->contenuIndice,
                         'ordreIndice' => $ind->ordreIndice,
                     ];
                 });

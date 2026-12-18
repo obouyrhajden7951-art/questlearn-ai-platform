@@ -4,8 +4,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginFormValues } from '../validation/auth.schema'
 import { authService } from '../services/authService'
-import { MOCK_CREDENTIALS } from '../services/MockAuthService'
-import { isMockEnabled } from '@/services/api'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
@@ -14,12 +12,13 @@ import { Alert } from '@/components/ui/Alert'
 import {
   Mail,
   ArrowRight,
-  ShieldCheck,
-  GraduationCap,
   Sparkles,
   Loader2,
   KeyRound,
+  GraduationCap,
+  ShieldCheck,
 } from 'lucide-react'
+import { isMockEnabled } from '@/services/api'
 
 export const LoginForm = () => {
   const navigate = useNavigate()
@@ -28,8 +27,6 @@ export const LoginForm = () => {
 
   const [authError, setAuthError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const mockActive = isMockEnabled()
-
   const {
     register,
     handleSubmit,
@@ -40,9 +37,17 @@ export const LoginForm = () => {
     defaultValues: {
       email: '',
       motDePasse: '',
-      rememberMe: true,
+      rememberMe: false,
     },
   })
+  const mockActive = isMockEnabled()
+
+  const handlePrefillAccount = async (role: 'STUDENT' | 'ADMIN') => {
+    const { MOCK_CREDENTIALS } = await import('../services/MockAuthService')
+    const credentials = MOCK_CREDENTIALS[role]
+    setValue('email', credentials.email, { shouldValidate: true })
+    setValue('motDePasse', credentials.password, { shouldValidate: true })
+  }
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true)
@@ -55,7 +60,7 @@ export const LoginForm = () => {
         rememberMe: data.rememberMe,
       })
 
-      setAuth(response.utilisateur, response.token, data.rememberMe ?? true)
+      setAuth(response.utilisateur, response.token, data.rememberMe ?? false)
 
       const from = (location.state as { from?: { pathname?: string } })?.from?.pathname
       const role = response.utilisateur.role
@@ -81,20 +86,13 @@ export const LoginForm = () => {
     }
   }
 
-  const handlePrefillAccount = (accountType: 'ADMIN' | 'STUDENT') => {
-    const creds = accountType === 'ADMIN' ? MOCK_CREDENTIALS.ADMIN : MOCK_CREDENTIALS.STUDENT
-    setValue('email', creds.email, { shouldValidate: true })
-    setValue('motDePasse', creds.password, { shouldValidate: true })
-    setAuthError(null)
-  }
-
   return (
     <div className="space-y-5">
       {authError && (
         <Alert
           variant="error"
           title="Échec d'authentification"
-          className="bg-red-950/50 border-red-500/40 text-red-200"
+          className="bg-red-50 dark:bg-red-950/50 border-red-500/40 text-red-800 dark:text-red-200"
         >
           {authError}
         </Alert>
@@ -104,7 +102,7 @@ export const LoginForm = () => {
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-xs font-bold uppercase tracking-wider text-slate-300"
+            className="block text-xs font-bold uppercase tracking-wider text-[#13245C] dark:text-slate-300"
           >
             Adresse e-mail
           </label>
@@ -113,9 +111,9 @@ export const LoginForm = () => {
             type="email"
             autoComplete="email"
             placeholder="etudiant@questlearn.ai"
-            leftIcon={<Mail className="w-4 h-4 text-[#22D3EE]" />}
+            leftIcon={<Mail className="w-4 h-4 text-[#2F6BFF] dark:text-[#22D3EE]" />}
             error={errors.email?.message}
-            className="bg-[#070C1F]/80 border-white/15 text-white placeholder-slate-500 focus:border-[#22D3EE] focus:ring-[#22D3EE]/25"
+            className="bg-white dark:bg-[#070C1F]/80 border-[#B9C9EE] dark:border-white/15 text-[#081445] dark:text-white placeholder-[#6577A4] dark:placeholder-slate-500 focus:border-[#2F6BFF] dark:focus:border-[#22D3EE] focus:ring-[#2F6BFF]/25 dark:focus:ring-[#22D3EE]/25"
             {...register('email')}
           />
         </div>
@@ -124,13 +122,13 @@ export const LoginForm = () => {
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="login-password"
-              className="text-xs font-bold uppercase tracking-wider text-slate-300"
+              className="text-xs font-bold uppercase tracking-wider text-[#13245C] dark:text-slate-300"
             >
               Mot de passe
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs text-[#22D3EE] hover:text-[#67E8F9] hover:underline font-semibold transition-colors"
+              className="text-xs text-[#1F57E6] dark:text-[#22D3EE] hover:text-[#2F6BFF] dark:hover:text-[#67E8F9] hover:underline font-semibold transition-colors"
             >
               Mot de passe oublié ?
             </Link>
@@ -139,9 +137,9 @@ export const LoginForm = () => {
             id="login-password"
             autoComplete="current-password"
             placeholder="••••••••••••"
-            leftIcon={<KeyRound className="w-4 h-4 text-[#A78BFA]" />}
+            leftIcon={<KeyRound className="w-4 h-4 text-[#7C3AED] dark:text-[#A78BFA]" />}
             error={errors.motDePasse?.message}
-            className="bg-[#070C1F]/80 border-white/15 text-white placeholder-slate-500 focus:border-[#22D3EE] focus:ring-[#22D3EE]/25"
+            className="bg-white dark:bg-[#070C1F]/80 border-[#B9C9EE] dark:border-white/15 text-[#081445] dark:text-white placeholder-[#6577A4] dark:placeholder-slate-500 focus:border-[#2F6BFF] dark:focus:border-[#22D3EE] focus:ring-[#2F6BFF]/25 dark:focus:ring-[#22D3EE]/25"
             {...register('motDePasse')}
           />
         </div>
@@ -151,7 +149,7 @@ export const LoginForm = () => {
             id="login-remember-me"
             label="Se souvenir de moi"
             description="Maintenir ma session active sur cet appareil"
-            className="border-white/20 bg-[#070C1F] checked:bg-[#06B6D4] checked:border-[#22D3EE]"
+            className="border-[#B9C9EE] dark:border-white/20 bg-white dark:bg-[#070C1F] checked:bg-[#2F6BFF] dark:checked:bg-[#06B6D4] checked:border-[#2F6BFF] dark:checked:border-[#22D3EE]"
             {...register('rememberMe')}
           />
         </div>
@@ -178,12 +176,12 @@ export const LoginForm = () => {
 
       {/* Accès de test pré-remplissage (visible uniquement en mode Mock de développement) */}
       {mockActive && (
-        <div className="pt-4 border-t border-white/10 space-y-2.5">
+        <div className="pt-4 border-t border-[#D5E0F7] dark:border-white/10 space-y-2.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-bold uppercase tracking-wider text-slate-400">
+            <span className="font-bold uppercase tracking-wider text-[#30427D] dark:text-slate-400">
               Comptes de démonstration
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#22D3EE]/10 border border-[#22D3EE]/30 text-[#22D3EE] font-semibold">
+            <span className="px-2 py-0.5 rounded-full bg-[#2F6BFF]/10 dark:bg-[#22D3EE]/10 border border-[#2F6BFF]/30 dark:border-[#22D3EE]/30 text-[#1F57E6] dark:text-[#22D3EE] font-semibold">
               Mode Démo
             </span>
           </div>
@@ -192,13 +190,13 @@ export const LoginForm = () => {
             <button
               type="button"
               onClick={() => handlePrefillAccount('STUDENT')}
-              className="p-2.5 rounded-xl border border-white/10 bg-[#070C1F]/70 hover:border-[#22D3EE]/50 hover:bg-[#0E1838]/80 transition-all text-left cursor-pointer group"
+              className="p-2.5 rounded-xl border border-[#C7D6F5] dark:border-white/10 bg-white dark:bg-[#070C1F]/70 hover:border-[#2F6BFF]/60 dark:hover:border-[#22D3EE]/50 hover:bg-[#EAF1FF] dark:hover:bg-[#0E1838]/80 transition-all text-left cursor-pointer group"
             >
               <div className="flex items-center gap-1.5 mb-0.5">
-                <GraduationCap className="w-3.5 h-3.5 text-[#22D3EE]" />
-                <span className="text-xs font-bold text-white">Étudiant</span>
+                <GraduationCap className="w-3.5 h-3.5 text-[#2F6BFF] dark:text-[#22D3EE]" />
+                <span className="text-xs font-bold text-[#081445] dark:text-white">Étudiant</span>
               </div>
-              <p className="text-[10px] text-slate-400 font-mono truncate">
+              <p className="text-[10px] text-[#44547F] dark:text-slate-400 font-mono truncate">
                 student@questlearn.test
               </p>
             </button>
@@ -206,13 +204,13 @@ export const LoginForm = () => {
             <button
               type="button"
               onClick={() => handlePrefillAccount('ADMIN')}
-              className="p-2.5 rounded-xl border border-white/10 bg-[#070C1F]/70 hover:border-[#A78BFA]/50 hover:bg-[#181038]/80 transition-all text-left cursor-pointer group"
+              className="p-2.5 rounded-xl border border-[#C7D6F5] dark:border-white/10 bg-white dark:bg-[#070C1F]/70 hover:border-[#7C3AED]/60 dark:hover:border-[#A78BFA]/50 hover:bg-[#F3EEFF] dark:hover:bg-[#181038]/80 transition-all text-left cursor-pointer group"
             >
               <div className="flex items-center gap-1.5 mb-0.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#A78BFA]" />
-                <span className="text-xs font-bold text-white">Admin</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#A78BFA]" />
+                <span className="text-xs font-bold text-[#081445] dark:text-white">Admin</span>
               </div>
-              <p className="text-[10px] text-slate-400 font-mono truncate">
+              <p className="text-[10px] text-[#44547F] dark:text-slate-400 font-mono truncate">
                 admin@questlearn.test
               </p>
             </button>

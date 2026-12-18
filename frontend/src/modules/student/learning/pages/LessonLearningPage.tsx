@@ -365,38 +365,10 @@ export const LessonLearningPage: React.FC = () => {
               <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                 {lesson.titre}
               </h1>
-              {lesson.description && (
-                <p className="text-xs sm:text-sm text-slate-300">{lesson.description}</p>
-              )}
             </div>
 
-            {lesson.notions.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-400 mr-1">Notions :</span>
-                {lesson.notions.map((notion) => (
-                  <span
-                    key={notion}
-                    className="px-2.5 py-0.5 rounded-lg bg-[#6366F1]/20 border border-[#6366F1]/30 text-[#C7D2FE] text-xs font-medium"
-                  >
-                    {notion}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {lesson.typeContenu === 'VIDEO' && lesson.videoUrl && (
-              <div className="rounded-2xl overflow-hidden aspect-video bg-black/80 border border-white/10">
-                <iframe
-                  src={lesson.videoUrl}
-                  title={lesson.titre}
-                  className="w-full h-full"
-                  allowFullScreen
-                />
-              </div>
-            )}
-
             {lesson.contenuTexte && (
-              <div className="p-5 rounded-2xl bg-[#070C1F]/80 border border-white/10 text-xs sm:text-sm leading-relaxed text-slate-200 whitespace-pre-line font-sans">
+              <div className="p-5 rounded-2xl bg-[var(--ql-panel)] border border-white/10 text-xs sm:text-sm leading-relaxed text-slate-200 whitespace-pre-line font-sans">
                 {lesson.contenuTexte}
               </div>
             )}
@@ -434,7 +406,7 @@ export const LessonLearningPage: React.FC = () => {
                       {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
                     </button>
                   </div>
-                  <article className={`p-5 sm:p-7 rounded-2xl border space-y-5 transition-colors ${light ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#070C1F]/80 border-white/10'}`}>
+                  <article className={`p-5 sm:p-7 rounded-2xl border space-y-5 transition-colors ${light ? 'bg-white border-slate-200 shadow-sm' : 'bg-[var(--ql-panel)] border-white/10'}`}>
                     <h2 className={`text-xl sm:text-2xl font-black ${light ? 'text-slate-900' : 'text-white'}`}>{page.titre}</h2>
                     {page.sections.map((section, index) => (
                       <section key={`${section.titre}-${index}`} className="space-y-1.5">
@@ -570,7 +542,7 @@ export const LessonLearningPage: React.FC = () => {
                 value={ragQuestion}
                 onChange={(e) => setRagQuestion(e.target.value)}
                 placeholder="Posez une question sur un concept ou PDF de cette leçon..."
-                className="flex-1 rounded-xl border border-white/15 bg-black/30 px-3.5 py-2 text-xs text-white focus:border-[#22D3EE] focus:outline-none"
+                className="flex-1 rounded-xl border border-white/15 bg-[var(--ql-panel)] px-3.5 py-2 text-xs text-white focus:border-[#22D3EE] focus:outline-none"
               />
               <button
                 type="submit"
@@ -581,7 +553,7 @@ export const LessonLearningPage: React.FC = () => {
               </button>
             </div>
             {ragAnswer && (
-              <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10 text-xs text-slate-200 whitespace-pre-line leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-[var(--ql-panel)] border border-white/10 text-xs text-slate-200 whitespace-pre-line leading-relaxed">
                 {ragAnswer}
               </div>
             )}

@@ -32,6 +32,7 @@ export const StudentChapterDetailPage: React.FC = () => {
   const [course, setCourse] = useState<StudentCourse | null>(null)
   const [chapter, setChapter] = useState<StudentChapter | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [openPdfId, setOpenPdfId] = useState<number | null>(null)
   const [downloadingId, setDownloadingId] = useState<number | null>(null)
   const [resourceError, setResourceError] = useState<string | null>(null)
@@ -60,24 +61,33 @@ export const StudentChapterDetailPage: React.FC = () => {
     if (!id || !chapterId) return
     const load = async () => {
       setLoading(true)
-      const [c, ch] = await Promise.all([
-        studentLearningService.getCourseById(Number(id)),
-        studentLearningService.getChapterById(Number(id), Number(chapterId)),
-      ])
-      setCourse(c)
-      setChapter(ch)
+      setLoadError(null)
       try {
-        const parcours = await studentLearningService.getCourseParcours(Number(id))
-        const row = (parcours?.chapitres || []).find((p: any) => Number(p.idChapitre) === Number(chapterId))
-        setChapterPathInfo(row ?? null)
-        if (row?.evaluation?.disponible) {
-          const ev = await studentLearningService.getChapterEvaluation(Number(chapterId))
-          setEvaluationData(ev)
+        const [c, ch] = await Promise.all([
+          studentLearningService.getCourseById(Number(id)),
+          studentLearningService.getChapterById(Number(id), Number(chapterId)),
+        ])
+        setCourse(c)
+        setChapter(ch)
+        try {
+          const parcours = await studentLearningService.getCourseParcours(Number(id))
+          const row = (parcours?.chapitres || []).find((p: any) => Number(p.idChapitre) === Number(chapterId))
+          setChapterPathInfo(row ?? null)
+          if (row?.evaluation?.disponible) {
+            const ev = await studentLearningService.getChapterEvaluation(Number(chapterId))
+            setEvaluationData(ev)
+          }
+        } catch {
+          // Fallback silencieux si aucune évaluation configurée
         }
-      } catch {
-        // Fallback silencieux si aucune évaluation configurée
+      } catch (err: any) {
+        setLoadError(
+          err?.response?.data?.message
+            || 'Ce chapitre est inaccessible. Validez d’abord la salle de jeu du chapitre précédent.',
+        )
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     }
     load()
   }, [id, chapterId])
@@ -149,7 +159,7 @@ export const StudentChapterDetailPage: React.FC = () => {
   if (!chapter || !course) {
     return (
       <div className="p-12 text-center text-slate-400 ql-card rounded-3xl space-y-4">
-        <p className="text-sm">Chapitre introuvable.</p>
+        <p className="text-sm">{loadError ?? 'Chapitre introuvable.'}</p>
         <button
           type="button"
           onClick={() => navigate(`/student/courses/${id}`)}

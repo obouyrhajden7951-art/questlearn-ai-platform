@@ -58,15 +58,20 @@ class ParcoursPedagogiqueService
             }
 
             $estPremier = $premierChapitre && (int) $chapitre->idChapitre === (int) $premierChapitre->idChapitre;
-            $prog = ProgressionChapitre::create([
-                'idUtilisateur' => $etudiant->idUtilisateur,
-                'idChapitre' => $chapitre->idChapitre,
-                'statutProgressionChapitre' => $estPremier
-                    ? ProgressionChapitre::STATUT_DEBLOQUEE
-                    : ProgressionChapitre::STATUT_VERROUILLEE,
-                'dateDeblocage' => $estPremier ? now() : null,
-                'sourceDeblocage' => 'AUTOMATIQUE',
-            ]);
+            // firstOrCreate est idempotent : deux requêtes simultanées ne créent pas de doublon.
+            $prog = ProgressionChapitre::firstOrCreate(
+                [
+                    'idUtilisateur' => $etudiant->idUtilisateur,
+                    'idChapitre' => $chapitre->idChapitre,
+                ],
+                [
+                    'statutProgressionChapitre' => $estPremier
+                        ? ProgressionChapitre::STATUT_DEBLOQUEE
+                        : ProgressionChapitre::STATUT_VERROUILLEE,
+                    'dateDeblocage' => $estPremier ? now() : null,
+                    'sourceDeblocage' => 'AUTOMATIQUE',
+                ]
+            );
 
             $existantes->put($chapitre->idChapitre, $prog);
         }
@@ -150,20 +155,33 @@ class ParcoursPedagogiqueService
             }
 
             $actionLabel = 'Commencer le chapitre';
+            $actionCode = 'commencer_chapitre';
+            $evaluationAPasser = $eval !== null && $eval->estPubliee && ! $prog->evaluationValidee
+                && (int) $prog->leconsTerminees >= $chapitre->lecons->count();
+
             if ($prog->statutProgressionChapitre === ProgressionChapitre::STATUT_VERROUILLEE) {
                 $actionLabel = 'Chapitre verrouillé';
+                $actionCode = null;
+            } elseif ($evaluationAPasser) {
+                $actionLabel = "Passer l'évaluation";
+                $actionCode = 'passer_evaluation';
             } elseif ($prog->statutProgressionChapitre === ProgressionChapitre::STATUT_TERMINEE) {
                 $actionLabel = $salle ? 'Chapitre suivant débloqué' : 'Chapitre terminé';
+                $actionCode = $salle ? 'chapitre_suivant' : null;
             } elseif ($salle && $prog->escapeGameDebloque && ! $prog->escapeGameTermine) {
                 if ($statutSalle === 'ECHOUEE') {
                     $actionLabel = 'Recommencer la salle';
+                    $actionCode = 'reprendre_salle';
                 } elseif ($statutSalle === 'EN_COURS') {
                     $actionLabel = 'Reprendre la salle';
+                    $actionCode = 'reprendre_salle';
                 } else {
                     $actionLabel = 'Accéder à la salle de jeu';
+                    $actionCode = 'acceder_salle_jeu';
                 }
             } elseif ($prog->statutProgressionChapitre === ProgressionChapitre::STATUT_EN_COURS) {
                 $actionLabel = 'Continuer le chapitre';
+                $actionCode = 'continuer_chapitre';
             }
 
             $totalPct += (int) $prog->pourcentageProgression;
@@ -174,9 +192,14 @@ class ParcoursPedagogiqueService
                 'descriptionChapitre' => $chapitre->descriptionChapitre,
                 'ordreChapitre' => $chapitre->ordreChapitre,
                 'statut' => $prog->statutProgressionChapitre,
+                'statutProgression' => $prog->statutProgressionChapitre,
+                'verrouille' => $prog->statutProgressionChapitre === ProgressionChapitre::STATUT_VERROUILLEE,
                 'motifVerrouillage' => $motifVerrouillage,
+                'raisonVerrouillage' => $motifVerrouillage,
                 'actionLabel' => $actionLabel,
+                'actionDisponible' => $actionCode,
                 'pourcentageProgression' => (int) $prog->pourcentageProgression,
+                'progressionPourcentage' => (int) $prog->pourcentageProgression,
                 'totalLecons' => $chapitre->lecons->count(),
                 'leconsTerminees' => (int) $prog->leconsTerminees,
                 'evaluation' => [
@@ -192,6 +215,13 @@ class ParcoursPedagogiqueService
                     'idSalle' => $salle?->idSalle,
                     'nomSalle' => $salle?->nomSalle,
                     'statutSalle' => $statutSalle,
+                    // Alias au format du HUD de jeu React (COMPLETED/IN_PROGRESS/AVAILABLE/LOCKED).
+                    'statut' => match ($statutSalle) {
+                        'VALIDEE' => 'COMPLETED',
+                        'EN_COURS', 'ECHOUEE' => 'IN_PROGRESS',
+                        'DISPONIBLE' => 'AVAILABLE',
+                        default => 'LOCKED',
+                    },
                     'debloque' => (bool) $prog->escapeGameDebloque,
                     'termine' => (bool) $prog->escapeGameTermine,
                     'scoreSalle' => $roomEval['scoreSalle'] ?? $progSalle?->scoreSalle,
@@ -212,11 +242,14 @@ class ParcoursPedagogiqueService
         }
 
         $examenFinalGate = $this->peutAccederExamenFinal($etudiant, (int) $cours->idCours);
+        $progressionCours = $chapitres->isNotEmpty() ? (int) round($totalPct / $chapitres->count()) : 0;
 
         return [
             'idCours' => $cours->idCours,
             'titreCours' => $cours->titreCours,
-            'progressionCours' => $chapitres->isNotEmpty() ? (int) round($totalPct / $chapitres->count()) : 0,
+            'progressionCours' => $progressionCours,
+            // Alias conservé pour les composants React qui utilisent ce libellé.
+            'progressionGlobale' => $progressionCours,
             'tousChapitresTermines' => $chapitres->isNotEmpty() && $prevCompleted,
             'examenFinalDebloque' => $examenFinalGate['autorise'],
             'examenFinalMotif' => $examenFinalGate['motif'],
@@ -250,11 +283,14 @@ class ParcoursPedagogiqueService
                 ->first();
 
             if (! $prog) {
+                // Aucun chapitre ne doit être débloqué par défaut : seul
+                // initialiserProgressionCours() ouvre le premier chapitre dans l'ordre.
                 $prog = ProgressionChapitre::create([
                     'idUtilisateur' => $etudiant->idUtilisateur,
                     'idChapitre' => $idChapitre,
-                    'statutProgressionChapitre' => ProgressionChapitre::STATUT_DEBLOQUEE,
-                    'dateDeblocage' => now(),
+                    'statutProgressionChapitre' => ProgressionChapitre::STATUT_VERROUILLEE,
+                    'dateDeblocage' => null,
+                    'sourceDeblocage' => 'AUTOMATIQUE',
                 ]);
             }
 
@@ -381,6 +417,9 @@ class ParcoursPedagogiqueService
 
             if ($chapitreTermine && $cours) {
                 $this->debloquerChapitreSuivant($etudiant, $chapitre);
+                $contexteChapitre = ['idChapitre' => (int) $chapitre->idChapitre];
+                app(CleService::class)->evaluerRecompensesSansBloquer($etudiant, CleService::EVENEMENT_CHAPITRE_TERMINE, $contexteChapitre);
+                app(RecompenseService::class)->evaluerSansBloquer($etudiant, CleService::EVENEMENT_CHAPITRE_TERMINE, $contexteChapitre);
             }
 
             return $prog->fresh();
@@ -402,23 +441,20 @@ class ParcoursPedagogiqueService
             return;
         }
 
-        $progSuivante = ProgressionChapitre::where('idUtilisateur', $etudiant->idUtilisateur)
-            ->where('idChapitre', $suivant->idChapitre)
-            ->lockForUpdate()
-            ->first();
-
-        if (! $progSuivante) {
-            ProgressionChapitre::create([
+        $progSuivante = ProgressionChapitre::firstOrCreate(
+            [
                 'idUtilisateur' => $etudiant->idUtilisateur,
                 'idChapitre' => $suivant->idChapitre,
+            ],
+            [
                 'statutProgressionChapitre' => ProgressionChapitre::STATUT_DEBLOQUEE,
                 'dateDeblocage' => now(),
                 'sourceDeblocage' => 'AUTOMATIQUE',
-            ]);
-            return;
-        }
+            ]
+        );
 
-        if ($progSuivante->statutProgressionChapitre === ProgressionChapitre::STATUT_VERROUILLEE) {
+        if (! $progSuivante->wasRecentlyCreated
+            && $progSuivante->statutProgressionChapitre === ProgressionChapitre::STATUT_VERROUILLEE) {
             $progSuivante->update([
                 'statutProgressionChapitre' => ProgressionChapitre::STATUT_DEBLOQUEE,
                 'dateDeblocage' => now(),
@@ -430,23 +466,20 @@ class ParcoursPedagogiqueService
     /** Synchronise ProgressionEtudiant de la salle liée au chapitre. */
     private function debloquerSalleChapitre(Utilisateur $etudiant, SalleJeu $salle): void
     {
-        $progSalle = ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
-            ->where('idSalle', $salle->idSalle)
-            ->lockForUpdate()
-            ->first();
-
-        if (! $progSalle) {
-            ProgressionEtudiant::create([
+        $progSalle = ProgressionEtudiant::firstOrCreate(
+            [
                 'idUtilisateur' => $etudiant->idUtilisateur,
                 'idSalle' => $salle->idSalle,
+            ],
+            [
                 'statutProgressionEtudiant' => ProgressionEtudiant::STATUT_DEBLOQUEE,
                 'dateDeblocage' => now(),
                 'sourceDeblocage' => ProgressionEtudiant::SOURCE_AUTOMATIQUE,
-            ]);
-            return;
-        }
+            ]
+        );
 
-        if ($progSalle->statutProgressionEtudiant === ProgressionEtudiant::STATUT_VERROUILLEE) {
+        if (! $progSalle->wasRecentlyCreated
+            && $progSalle->statutProgressionEtudiant === ProgressionEtudiant::STATUT_VERROUILLEE) {
             $progSalle->update([
                 'statutProgressionEtudiant' => ProgressionEtudiant::STATUT_DEBLOQUEE,
                 'dateDeblocage' => now(),
@@ -583,17 +616,26 @@ class ParcoursPedagogiqueService
         $scoreSur10 = $pointsTotaux > 0 ? round(($pointsObtenus / $pointsTotaux) * 10, 2) : 0.0;
         $estReussi = $scoreSur10 >= (float) $eval->scoreMinimum;
 
-        $resultat = ResultatEvaluationChapitre::create([
-            'idEvaluationChapitre' => $eval->idEvaluationChapitre,
-            'idUtilisateur' => $etudiant->idUtilisateur,
-            'scoreObtenu' => $scoreSur10,
-            'estReussi' => $estReussi,
-            'reponsesJson' => $reponses,
-            'feedbackJson' => $feedback,
-            'dateSoumission' => now(),
-        ]);
+        $resultat = DB::transaction(function () use ($etudiant, $idChapitre, $eval, $scoreSur10, $estReussi, $reponses, $feedback): ResultatEvaluationChapitre {
+            $created = ResultatEvaluationChapitre::create([
+                'idEvaluationChapitre' => $eval->idEvaluationChapitre,
+                'idUtilisateur' => $etudiant->idUtilisateur,
+                'scoreObtenu' => $scoreSur10,
+                'estReussi' => $estReussi,
+                'reponsesJson' => $reponses,
+                'feedbackJson' => $feedback,
+                'dateSoumission' => now(),
+            ]);
 
-        $progression = $this->recalculerProgressionChapitre($etudiant, $idChapitre);
+            // Recalcul dans la meme transaction pour coherence chapitre/salle.
+            $this->recalculerProgressionChapitre($etudiant, $idChapitre);
+
+            return $created;
+        }, 3);
+
+        $progression = ProgressionChapitre::where('idUtilisateur', $etudiant->idUtilisateur)
+            ->where('idChapitre', $idChapitre)
+            ->first();
 
         return [
             'resultat' => $resultat,
@@ -639,6 +681,7 @@ class ParcoursPedagogiqueService
                 'typeSalle' => $chapitre->salleJeu->typeSalle,
             ],
             'defis' => $defis,
+            'progressionDefis' => app(DefiOrdreService::class)->statutsPourEtudiant($etudiant, $chapitre->salleJeu),
             'progressionChapitre' => $prog,
         ];
     }
@@ -708,6 +751,9 @@ class ParcoursPedagogiqueService
      */
     public function assertSalleChapitreAccessible(Utilisateur $etudiant, SalleJeu $salle): void
     {
+        // Une salle peut exiger une clé de jeu consommée par l'étudiant.
+        app(CleService::class)->assertSalleAccessible($etudiant, $salle);
+
         if (! $salle->idChapitre) {
             return;
         }

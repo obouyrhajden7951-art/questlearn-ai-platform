@@ -126,9 +126,9 @@ export const DesignSystemPage = () => {
       </div>
 
       {/* Hero Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#E2E6F0] dark:border-[#252D4A] pb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#E2E6F0] dark:border-[#1F3068] pb-8">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#6C63FF]/15 border border-[#6C63FF]/30 text-[#6C63FF] dark:text-[#8B5CF6] text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2F6BFF]/15 border border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-[#8B5CF6] text-xs font-bold uppercase tracking-wider mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#22D3EE]" /> Phase 1 — Vitrine Design System
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-[#20243A] dark:text-white tracking-tight">
@@ -146,7 +146,7 @@ export const DesignSystemPage = () => {
             variant="secondary"
             size="md"
             onClick={toggleTheme}
-            leftIcon={theme === 'dark' ? <Sun className="w-4 h-4 text-[#F59E0B]" /> : <Moon className="w-4 h-4 text-[#6C63FF]" />}
+            leftIcon={theme === 'dark' ? <Sun className="w-4 h-4 text-[#F59E0B]" /> : <Moon className="w-4 h-4 text-[#2F6BFF]" />}
           >
             Mode : {theme === 'dark' ? 'Sombre (Dark)' : 'Clair (Light)'}
           </Button>
@@ -172,7 +172,7 @@ export const DesignSystemPage = () => {
       {(activeTab === 'all' || activeTab === 'brand') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#6C63FF]/15 text-[#6C63FF]">
+            <div className="p-2 rounded-xl bg-[#2F6BFF]/15 text-[#2F6BFF]">
               <Layers className="w-5 h-5" />
             </div>
             <div>
@@ -188,20 +188,20 @@ export const DesignSystemPage = () => {
           {/* Color Swatches Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { label: 'Primary', hex: '#6C63FF', bg: 'bg-[#6C63FF]', text: 'text-white' },
+              { label: 'Primary', hex: '#2F6BFF', bg: 'bg-[#2F6BFF]', text: 'text-white' },
               { label: 'Secondary', hex: '#8B5CF6', bg: 'bg-[#8B5CF6]', text: 'text-white' },
-              { label: 'Accent', hex: '#22D3EE', bg: 'bg-[#22D3EE]', text: 'text-[#101426]' },
+              { label: 'Accent', hex: '#22D3EE', bg: 'bg-[#22D3EE]', text: 'text-[#050B24]' },
               { label: 'Success', hex: '#22C55E', bg: 'bg-[#22C55E]', text: 'text-white' },
-              { label: 'Warning', hex: '#F59E0B', bg: 'bg-[#F59E0B]', text: 'text-[#101426]' },
+              { label: 'Warning', hex: '#F59E0B', bg: 'bg-[#F59E0B]', text: 'text-[#050B24]' },
               { label: 'Danger', hex: '#EF4444', bg: 'bg-[#EF4444]', text: 'text-white' },
               { label: 'Surface Light', hex: '#FFFFFF', bg: 'bg-white border border-gray-300', text: 'text-[#20243A]' },
               { label: 'Background Light', hex: '#F6F7FB', bg: 'bg-[#F6F7FB] border border-gray-300', text: 'text-[#20243A]' },
               { label: 'Text Primary Light', hex: '#20243A', bg: 'bg-[#20243A]', text: 'text-white' },
-              { label: 'Surface Dark', hex: '#191F35', bg: 'bg-[#191F35]', text: 'text-white' },
-              { label: 'Background Dark', hex: '#101426', bg: 'bg-[#101426]', text: 'text-white' },
-              { label: 'Border Dark', hex: '#252D4A', bg: 'bg-[#252D4A]', text: 'text-white' },
+              { label: 'Surface Dark', hex: '#101D45', bg: 'bg-[#101D45]', text: 'text-white' },
+              { label: 'Background Dark', hex: '#050B24', bg: 'bg-[#050B24]', text: 'text-white' },
+              { label: 'Border Dark', hex: '#1F3068', bg: 'bg-[#1F3068]', text: 'text-white' },
             ].map((c, idx) => (
-              <div key={idx} className="p-3 rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] bg-white dark:bg-[#191F35] space-y-2">
+              <div key={idx} className="p-3 rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] bg-white dark:bg-[#101D45] space-y-2">
                 <div className={`h-12 w-full rounded-xl ${c.bg} flex items-center justify-center font-bold text-xs ${c.text}`}>
                   {c.hex}
                 </div>
@@ -215,7 +215,7 @@ export const DesignSystemPage = () => {
           {/* Typography Scale */}
           <Card className="space-y-4">
             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Hiérarchie Typographique (Inter)</h4>
-            <div className="space-y-3 divide-y divide-[#E2E6F0] dark:divide-[#252D4A]">
+            <div className="space-y-3 divide-y divide-[#E2E6F0] dark:divide-[#1F3068]">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between pt-2">
                 <span className="text-3xl sm:text-4xl font-black text-[#20243A] dark:text-white">Titre Principal H1 — Escape Game 3D</span>
                 <span className="text-xs text-gray-400">text-4xl • font-black</span>
@@ -333,7 +333,7 @@ export const DesignSystemPage = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2 border-t border-[#E2E6F0] dark:border-[#252D4A]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2 border-t border-[#E2E6F0] dark:border-[#1F3068]">
               <Checkbox
                 label="Autoriser indices gradués"
                 description="Déduit 1 étoile par indice"
@@ -430,7 +430,7 @@ export const DesignSystemPage = () => {
                 Ouvrir Tiroir (Drawer)
               </Button>
 
-              <div className="flex items-center gap-2 pl-4 border-l border-[#E2E6F0] dark:border-[#252D4A]">
+              <div className="flex items-center gap-2 pl-4 border-l border-[#E2E6F0] dark:border-[#1F3068]">
                 <Button variant="ghost" size="sm" onClick={() => triggerToast('success')}>Toast Succès</Button>
                 <Button variant="ghost" size="sm" onClick={() => triggerToast('error')}>Toast Erreur</Button>
                 <Button variant="ghost" size="sm" onClick={() => triggerToast('warning')}>Toast Warning</Button>
@@ -505,7 +505,7 @@ export const DesignSystemPage = () => {
           </div>
 
           {/* Gamification Badges Bar */}
-          <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#191F35] border border-[#E2E6F0] dark:border-[#252D4A]">
+          <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#101D45] border border-[#E2E6F0] dark:border-[#1F3068]">
             <XPBadge xp={250} size="md" />
             <LevelBadge level={3} title="Hacker Éthique Apprenti" />
             <div className="flex items-center gap-2">
@@ -592,7 +592,7 @@ export const DesignSystemPage = () => {
       {(activeTab === 'all' || activeTab === 'learning') && (
         <section className="space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#6C63FF]/15 text-[#6C63FF]">
+            <div className="p-2 rounded-xl bg-[#2F6BFF]/15 text-[#2F6BFF]">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
@@ -678,7 +678,7 @@ export const DesignSystemPage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
               <Card className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[#E2E6F0] dark:border-[#252D4A] pb-3">
+                <div className="flex items-center justify-between border-b border-[#E2E6F0] dark:border-[#1F3068] pb-3">
                   <div className="flex items-center gap-2.5">
                     <AIAvatar size="sm" isThinking />
                     <div>

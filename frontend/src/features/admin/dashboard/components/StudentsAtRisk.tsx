@@ -87,7 +87,7 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
             placeholder="Rechercher un étudiant, groupe..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[#E2E6F0] dark:border-[#252D4A] bg-white dark:bg-[#151A2E] text-[#20243A] dark:text-[#F1F3F9] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/30 focus:border-[#6C63FF] transition-all"
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[#E2E6F0] dark:border-[#1F3068] bg-white dark:bg-[#0F1B42] text-[#20243A] dark:text-[#F1F3F9] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2F6BFF]/30 focus:border-[#2F6BFF] transition-all"
           />
         </div>
         {/* Status filter */}
@@ -96,7 +96,7 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
           <div className="flex gap-1 flex-wrap">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all ${statusFilter === 'ALL' ? 'bg-[#6C63FF] text-white' : 'bg-gray-100 dark:bg-[#151A2E] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#252D4A]'}`}
+              className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all ${statusFilter === 'ALL' ? 'bg-[#2F6BFF] text-white' : 'bg-gray-100 dark:bg-[#0F1B42] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1F3068]'}`}
             >
               Tous
             </button>
@@ -106,7 +106,7 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
                 <button
                   key={s}
                   onClick={() => setStatusFilter(s)}
-                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all ${statusFilter === s ? 'bg-[#6C63FF] text-white' : 'bg-gray-100 dark:bg-[#151A2E] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#252D4A]'}`}
+                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all ${statusFilter === s ? 'bg-[#2F6BFF] text-white' : 'bg-gray-100 dark:bg-[#0F1B42] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1F3068]'}`}
                 >
                   {cfg.label}
                 </button>
@@ -129,7 +129,7 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#E2E6F0] dark:border-[#252D4A]">
+                  <tr className="border-b border-[#E2E6F0] dark:border-[#1F3068]">
                     {['Étudiant', 'Groupe', 'Progression', 'Dernière activité', 'Statut', 'Action'].map((h) => (
                       <th
                         key={h}
@@ -140,12 +140,12 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E6F0] dark:divide-[#252D4A]">
+                <tbody className="divide-y divide-[#E2E6F0] dark:divide-[#1F3068]">
                   {filtered.map((s) => {
                     const statusCfg = STATUS_CONFIG[s.statut]
                     const progressVariant = PROGRESS_VARIANT[s.statut] ?? 'primary'
                     return (
-                      <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-[#151A2E]/60 transition-colors">
+                      <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-[#0F1B42]/60 transition-colors">
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-3">
                             <Avatar name={`${s.prenom} ${s.nom}`} size="sm" />
@@ -196,7 +196,7 @@ export const StudentsAtRisk = ({ students }: { students: StudentAtRisk[] }) => {
             </div>
 
             {/* Mobile cards */}
-            <div className="md:hidden divide-y divide-[#E2E6F0] dark:divide-[#252D4A]">
+            <div className="md:hidden divide-y divide-[#E2E6F0] dark:divide-[#1F3068]">
               {filtered.map((s) => {
                 const statusCfg = STATUS_CONFIG[s.statut]
                 const progressVariant = PROGRESS_VARIANT[s.statut] ?? 'primary'

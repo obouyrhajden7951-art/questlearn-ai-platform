@@ -19,10 +19,10 @@ export const HomeAboutCta: React.FC = () => {
       {/* SECTION À PROPOS */}
       <section
         id="a-propos"
-        className="relative py-20 bg-[#080D22] border-t border-white/5 overflow-hidden"
+        className="relative py-20 bg-[var(--hp-surface)] border-t border-white/5 overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="ql-reveal rounded-3xl border border-white/10 bg-gradient-to-br from-[#10183A]/90 via-[#0B112B]/90 to-[#140E2D]/90 p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-2xl">
+          <div className="ql-reveal rounded-3xl border border-white/10 bg-gradient-to-br from-[var(--hp-surface)]/90 via-[var(--hp-surface)]/90 to-[var(--hp-surface)]/90 p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-2xl">
             <div className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F59E0B]/15 border border-[#FBBF24]/35 text-[#FBBF24] text-xs font-bold uppercase tracking-wider">
                 À propos de QuestLearn AI
@@ -72,7 +72,7 @@ export const HomeAboutCta: React.FC = () => {
       </section>
 
       {/* SECTION FINALE CTA */}
-      <section className="relative py-20 sm:py-24 bg-[#060918] border-t border-white/5 overflow-hidden">
+      <section className="relative py-20 sm:py-24 bg-[var(--hp-bg)] border-t border-white/5 overflow-hidden">
         <div className="absolute inset-0 ql-moroccan-lattice opacity-40 pointer-events-none" />
         <div
           aria-hidden="true"
@@ -80,7 +80,7 @@ export const HomeAboutCta: React.FC = () => {
         />
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <div className="ql-reveal rounded-[2rem] border border-[#22D3EE]/30 bg-gradient-to-b from-[#121A3D]/90 to-[#090E23]/95 px-6 py-12 sm:px-12 sm:py-16 shadow-[0_24px_80px_-15px_rgba(99,102,241,0.4)] space-y-6">
+          <div className="ql-reveal rounded-[2rem] border border-[#22D3EE]/30 bg-gradient-to-b from-[var(--hp-surface)]/90 to-[var(--hp-surface)]/95 px-6 py-12 sm:px-12 sm:py-16 shadow-[0_24px_80px_-15px_rgba(99,102,241,0.4)] space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F59E0B]/15 border border-[#FBBF24]/40 text-[#FBBF24] text-xs font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Portail de l'Académie Ouvert</span>
@@ -119,7 +119,7 @@ export const HomeAboutCta: React.FC = () => {
       </section>
 
       {/* Footer spécifique page d'accueil */}
-      <footer className="bg-[#040713] border-t border-white/10 py-8 text-xs text-slate-400">
+      <footer className="bg-[var(--hp-bg)] border-t border-white/10 py-8 text-xs text-slate-400">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2026 QuestLearn AI — Apprentissage Universitaire Gamifié & Escape Game Pédagogique.</p>
           <div className="flex items-center gap-5">

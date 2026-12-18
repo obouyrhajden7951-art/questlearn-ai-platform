@@ -21,6 +21,7 @@ class StoreQuestionDefiRequest extends FormRequest
             'ordreQuestionDefi' => 'required|integer|min:1',
             'criteresCorrection' => 'nullable|array',
             'explicationReponse' => 'nullable|string',
+            'notionLiee' => 'nullable|string|max:120',
             'timestampVideoSecondes' => 'nullable|integer|min:0',
             'langageCode' => 'nullable|string|max:40',
             'codeInitial' => 'nullable|string',

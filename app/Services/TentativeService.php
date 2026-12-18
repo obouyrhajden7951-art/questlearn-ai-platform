@@ -79,6 +79,25 @@ class TentativeService
                 app(ParcoursPedagogiqueService::class)->assertSalleChapitreAccessible($etudiant, $defi->salle);
             }
 
+            // Un défi peut lui-même exiger une clé de jeu.
+            app(CleService::class)->assertDefiAccessible($etudiant, $defi);
+
+            // Déblocage séquentiel configurable : les défis obligatoires précédents
+            // doivent être réussis avant de commencer celui-ci.
+            app(DefiOrdreService::class)->assertDefiAccessible($etudiant, $defi);
+
+            // Un défi collaboratif exige une équipe active avant toute tentative.
+            $idEquipe = null;
+            if ($defi->estCollaboratif) {
+                $equipe = app(EquipeService::class)->equipeActivePourDefi($etudiant, (int) $defi->idDefi);
+                if (! $equipe) {
+                    throw new UnprocessableEntityHttpException(
+                        'Rejoignez ou créez une équipe avant de commencer ce défi collaboratif.'
+                    );
+                }
+                $idEquipe = (int) $equipe->idEquipe;
+            }
+
             $progression = ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
                 ->where('idSalle', $defi->idSalle)
                 ->lockForUpdate()
@@ -122,6 +141,7 @@ class TentativeService
                 'nbEssais' => 0,
                 'scoreTentative' => 0,
                 'statutTentative' => Tentative::STATUT_EN_COURS,
+                'idEquipe' => $idEquipe,
             ])->load(['defi.questions.options', 'reponses']);
         }, 3);
     }
@@ -188,6 +208,9 @@ class TentativeService
             ]);
 
             $tentative->update(['nbEssais' => $tentative->reponses()->count()]);
+
+            // Conserve la contribution individuelle au résultat collectif.
+            app(EquipeService::class)->enregistrerContribution($etudiant, $tentative, $reponse);
 
             return $reponse->load('tentative');
         }, 3);
@@ -289,6 +312,15 @@ class TentativeService
 
             return $tentative->fresh(['defi.questions', 'reponses']);
         }, 3);
+
+        // Défi collaboratif : agrège les contributions de l'équipe puis resynchronise la salle.
+        if ($tentativeFinalisee->idEquipe) {
+            app(EquipeService::class)->recalculerResultat((int) $tentativeFinalisee->idEquipe);
+            $idSalle = $tentativeFinalisee->defi?->idSalle;
+            if ($idSalle) {
+                app(RoomValidationService::class)->synchroniserEtatSalle($etudiant, (int) $idSalle);
+            }
+        }
 
         if ($tentativeFinalisee->isReussie()) {
             $this->badgeService->verifierEtAttribuerSansBloquer($etudiant);

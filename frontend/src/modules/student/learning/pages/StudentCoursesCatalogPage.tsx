@@ -100,13 +100,13 @@ export const StudentCoursesCatalogPage: React.FC = () => {
           onChange={(e) => setSearch(e.target.value)}
           onClear={() => setSearch('')}
           placeholder="Rechercher un cours..."
-          className="bg-[#070C1F] border-white/10 text-white"
+          className="bg-[var(--ql-panel)] border-white/10 text-white"
         />
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Toutes les catégories</option>
           {categories.map((cat) => (
@@ -117,7 +117,7 @@ export const StudentCoursesCatalogPage: React.FC = () => {
         <select
           value={difficultyFilter}
           onChange={(e) => setDifficultyFilter(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Tous les niveaux</option>
           <option value="DEBUTANT">Débutant</option>
@@ -127,8 +127,13 @@ export const StudentCoursesCatalogPage: React.FC = () => {
 
         <select
           value={accessFilter}
-          onChange={(e) => setAccessFilter(e.target.value as 'ALL' | 'ACCESSIBLE' | 'LOCKED')}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          onChange={(e) => {
+            const value = e.target.value
+            if (value === 'ALL' || value === 'ACCESSIBLE' || value === 'LOCKED') {
+              setAccessFilter(value)
+            }
+          }}
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Tous les cours ({courses.length})</option>
           <option value="ACCESSIBLE">Accessibles ({courses.filter((c) => !c.verrouille).length})</option>

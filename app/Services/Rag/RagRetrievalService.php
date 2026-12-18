@@ -26,28 +26,34 @@ class RagRetrievalService
     }
 
     /**
+     * @param  list<int>|null  $groupIds  Périmètre de groupes imposé par l'appelant
+     *                                   (obligatoire pour un étudiant, null = tous les groupes du cours).
      * @return array{sources: list<array<string, mixed>>, error: string|null}
      */
-    public function retrieve(int $chapterId, string $query, int $k = 5): array
+    public function retrieve(int $chapterId, string $query, int $k = 5, ?array $groupIds = null): array
     {
         $chapter = Chapitre::with('cours')->find($chapterId);
         if (! $chapter || ! $chapter->cours) {
             return ['sources' => [], 'error' => 'Chapitre introuvable pour la recherche RAG.'];
         }
 
-        return $this->searchForCourse((int) $chapter->cours->idCours, $query, $k, $chapterId);
+        return $this->searchForCourse((int) $chapter->cours->idCours, $query, $k, $chapterId, $groupIds);
     }
 
     /**
+     * @param  list<int>|null  $groupIds
      * @return array{sources: list<array<string, mixed>>, error: string|null}
      */
-    public function retrieveForCourse(int $courseId, string $query, int $k = 5, ?int $chapterId = null): array
+    public function retrieveForCourse(int $courseId, string $query, int $k = 5, ?int $chapterId = null, ?array $groupIds = null): array
     {
-        return $this->searchForCourse($courseId, $query, $k, $chapterId);
+        return $this->searchForCourse($courseId, $query, $k, $chapterId, $groupIds);
     }
 
-    /** @return array{sources: list<array<string, mixed>>, error: string|null} */
-    private function searchForCourse(int $courseId, string $query, int $k, ?int $chapterId): array
+    /**
+     * @param  list<int>|null  $groupIds
+     * @return array{sources: list<array<string, mixed>>, error: string|null}
+     */
+    private function searchForCourse(int $courseId, string $query, int $k, ?int $chapterId, ?array $groupIds = null): array
     {
         try {
             $course = Cours::find($courseId);
@@ -55,7 +61,9 @@ class RagRetrievalService
                 return ['sources' => [], 'error' => 'Cours non publié : recherche RAG ignorée.'];
             }
 
-            $groupIds = $this->eligibleGroupIds($courseId);
+            $groupIds = $groupIds !== null
+                ? array_values(array_unique(array_map('intval', $groupIds)))
+                : $this->eligibleGroupIds($courseId);
             if ($groupIds === []) {
                 return ['sources' => [], 'error' => 'Aucun groupe actif pour ce cours : recherche RAG ignorée.'];
             }

@@ -53,7 +53,7 @@ export const AdminExamsView = () => {
               <p className="text-xs text-gray-500 mt-1">{exam.groupe}</p>
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-gray-500 pt-2 border-t border-[#E2E8F0] dark:border-[#1F2937]">
+            <div className="flex items-center gap-4 text-xs text-gray-500 pt-2 border-t border-[#E2E8F0] dark:border-[#1B2B5E]">
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5" /> {exam.date}
               </span>

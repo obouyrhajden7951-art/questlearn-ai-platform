@@ -19,7 +19,7 @@ export const AISuggestionCard = ({
 }: AISuggestionCardProps) => {
   return (
     <Card glow="primary" className="space-y-3 relative overflow-hidden">
-      <div className="flex items-center gap-2 text-xs font-bold text-[#6C63FF] dark:text-[#8B5CF6]">
+      <div className="flex items-center gap-2 text-xs font-bold text-[#2F6BFF] dark:text-[#8B5CF6]">
         <Sparkles className="w-4 h-4 text-[#22D3EE]" />
         <span>Conseil Personnalisé IA</span>
       </div>

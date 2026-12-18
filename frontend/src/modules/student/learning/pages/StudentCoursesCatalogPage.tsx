@@ -117,13 +117,13 @@ export const StudentCoursesCatalogPage: React.FC = () => {
           onChange={(e) => setSearch(e.target.value)}
           onClear={() => setSearch('')}
           placeholder="Rechercher un cours..."
-          className="bg-[#070C1F] border-white/10 text-white"
+          className="bg-[var(--ql-panel)] border-white/10 text-white"
         />
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Toutes les catégories</option>
           {categories.map((cat) => (
@@ -136,7 +136,7 @@ export const StudentCoursesCatalogPage: React.FC = () => {
         <select
           value={difficultyFilter}
           onChange={(e) => setDifficultyFilter(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Tous les niveaux</option>
           <option value="DEBUTANT">Débutant</option>
@@ -147,7 +147,7 @@ export const StudentCoursesCatalogPage: React.FC = () => {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#070C1F] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
+          className="rounded-xl border border-white/10 bg-[var(--ql-panel)] text-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-[#22D3EE]"
         >
           <option value="ALL">Tous les statuts</option>
           <option value="EN_COURS">En cours</option>

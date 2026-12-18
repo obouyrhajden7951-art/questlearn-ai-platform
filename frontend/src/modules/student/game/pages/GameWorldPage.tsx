@@ -55,7 +55,7 @@ export const GameWorldPage: React.FC = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <CircularProgress value={75} size={48} variant="accent" showText={false} />
-        <p className="text-sm font-semibold text-gray-400 animate-pulse">
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">
           Initialisation de l’univers Escape Game QuestLearn AI...
         </p>
       </div>
@@ -94,7 +94,7 @@ export const GameWorldPage: React.FC = () => {
           handleEnterRoom(room.idSalle)
         }}
       />
-      <p className="text-sm text-gray-300 -mt-4" role="status">
+      <p className="text-sm text-slate-300 -mt-4" role="status">
         {hint || 'Cliquez sur une porte ouverte pour entrer dans la salle de classe.'}
       </p>
 

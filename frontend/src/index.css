@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/questlearn-theme.css";
+@import "./styles/ql-shell.css";
+
+/* Le mode sombre est piloté par la classe `.dark` sur <html> (bouton de thème), pas par l'OS */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {

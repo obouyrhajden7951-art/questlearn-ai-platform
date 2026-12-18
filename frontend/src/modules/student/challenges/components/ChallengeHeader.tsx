@@ -37,7 +37,7 @@ const ChallengeHeader: React.FC<ChallengeHeaderProps> = ({
   const diff = DIFFICULTY_CONFIG['MOYEN'];
 
   return (
-    <div className="border border-cyan-500/20 rounded-xl bg-[#0A0F1E]/80 backdrop-blur-sm p-6">
+    <div className="border border-cyan-500/20 rounded-xl bg-[var(--ql-panel)] backdrop-blur-sm p-6">
       {/* Breadcrumb salle */}
       <div className="flex items-center gap-2 mb-3">
         <span className="text-cyan-500/60 text-xs font-mono uppercase tracking-widest">

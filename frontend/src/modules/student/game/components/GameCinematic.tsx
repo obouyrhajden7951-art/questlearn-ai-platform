@@ -56,7 +56,7 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
           type="button"
           autoFocus
           onClick={onEnterDone}
-          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-white cursor-pointer"
+          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-[#FFFFFF] cursor-pointer"
         >
           <SkipForward className="w-4 h-4" /> Passer
         </button>
@@ -108,7 +108,7 @@ export const HallStage: React.FC<HallStageProps> = ({ rooms, currentRoomId, onSe
         <button
           type="button"
           onClick={() => setArrived(true)}
-          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-white cursor-pointer"
+          className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-[#FFFFFF] cursor-pointer"
         >
           <SkipForward className="w-4 h-4" /> Passer
         </button>

@@ -24,7 +24,7 @@ export const ChapterCard = ({
     <Card className="space-y-3">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-[#151A2E] border border-[#E2E6F0] dark:border-[#252D4A] flex items-center justify-center font-black text-sm text-[#6C63FF]">
+          <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-[#0F1B42] border border-[#E2E6F0] dark:border-[#1F3068] flex items-center justify-center font-black text-sm text-[#2F6BFF]">
             {order}
           </div>
           <div>

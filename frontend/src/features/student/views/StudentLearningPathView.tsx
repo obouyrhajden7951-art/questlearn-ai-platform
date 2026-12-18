@@ -63,7 +63,7 @@ export const StudentLearningPathView = () => {
                 key={idx}
                 glow={isActive ? 'accent' : 'none'}
                 hoverEffect={isActive}
-                className={!isActive ? 'opacity-70 bg-gray-50/50 dark:bg-[#111827]/50 border-dashed' : ''}
+                className={!isActive ? 'opacity-70 bg-gray-50/50 dark:bg-[#0C1739]/50 border-dashed' : ''}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-4">
@@ -71,7 +71,7 @@ export const StudentLearningPathView = () => {
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 ${
                         isActive
                           ? 'bg-[#06B6D4]/15 text-[#06B6D4] border border-[#06B6D4]/30'
-                          : 'bg-gray-200 dark:bg-[#1F2937] text-gray-400'
+                          : 'bg-gray-200 dark:bg-[#1B2B5E] text-gray-400'
                       }`}
                     >
                       {isActive ? <Map className="w-6 h-6" /> : <Lock className="w-5 h-5" />}

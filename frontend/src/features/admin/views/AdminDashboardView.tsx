@@ -52,7 +52,7 @@ export const AdminDashboardView = () => {
           title="Total Étudiants Actifs"
           value={students.length}
           subtitle="Inscrits sur les parcours"
-          icon={<Users className="w-5 h-5 text-[#6366F1]" />}
+          icon={<Users className="w-5 h-5 text-[#2F6BFF]" />}
           trend={{ value: '+12% ce mois', isPositive: true }}
           glow="primary"
         />
@@ -159,7 +159,7 @@ export const AdminDashboardView = () => {
                 { title: 'Contrôles RBAC', desc: 'AuthGuard et RoleGuard opérationnels', ok: true },
                 { title: 'Responsive 4 écrans', desc: 'Mobile, Tablette, Laptop et Desktop', ok: true },
               ].map((item, idx) => (
-                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 dark:bg-[#0B0F19] border border-[#E2E8F0] dark:border-[#1F2937]">
+                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 dark:bg-[#050B24] border border-[#E2E8F0] dark:border-[#1B2B5E]">
                   <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.title}</p>

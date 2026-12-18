@@ -12,11 +12,11 @@ export const LevelBadge = ({ level, title, className }: LevelBadgeProps) => {
     <div
       className={cn(
         'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border select-none',
-        'bg-[#6C63FF]/10 border-[#6C63FF]/30 text-[#6C63FF] dark:text-[#8B5CF6]',
+        'bg-[#2F6BFF]/10 border-[#2F6BFF]/30 text-[#2F6BFF] dark:text-[#8B5CF6]',
         className
       )}
     >
-      <div className="w-5 h-5 rounded-lg bg-[#6C63FF] text-white flex items-center justify-center font-black text-[10px]">
+      <div className="w-5 h-5 rounded-lg bg-[#2F6BFF] text-white flex items-center justify-center font-black text-[10px]">
         {level}
       </div>
       <div className="flex flex-col">

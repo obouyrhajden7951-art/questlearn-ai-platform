@@ -24,7 +24,7 @@ export const StudentDashboardView = () => {
   return (
     <div className="space-y-8">
       {/* Motivating Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6366F1]/20 via-[#06B6D4]/15 to-[#111827] border border-[#6366F1]/30 p-6 sm:p-8">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6366F1]/20 via-[#06B6D4]/15 to-[#0C1739] border border-[#6366F1]/30 p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ export const StudentDashboardView = () => {
               </Link>
             </CardHeader>
             <CardContent className="p-0 space-y-3">
-              <div className="p-4 rounded-xl border border-[#E2E8F0] dark:border-[#1F2937] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-[#E2E8F0] dark:border-[#1B2B5E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-bold text-[#0F172A] dark:text-white">Sécurité des Applications Web</h4>
                   <p className="text-xs text-gray-500">Chapitre 2 : Modélisation des menaces • 3 leçons restantes</p>
@@ -179,11 +179,11 @@ export const StudentDashboardView = () => {
           <Card className="space-y-3">
             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Mon Groupe d'Étude</h4>
             <div className="text-xs space-y-2">
-              <div className="flex justify-between border-b border-[#E2E8F0] dark:border-[#1F2937] pb-2">
+              <div className="flex justify-between border-b border-[#E2E8F0] dark:border-[#1B2B5E] pb-2">
                 <span className="text-gray-500">Promotion :</span>
                 <span className="font-bold text-[#0F172A] dark:text-white">{user?.nomGroupe || 'Promo Cyber 2026'}</span>
               </div>
-              <div className="flex justify-between border-b border-[#E2E8F0] dark:border-[#1F2937] pb-2">
+              <div className="flex justify-between border-b border-[#E2E8F0] dark:border-[#1B2B5E] pb-2">
                 <span className="text-gray-500">Statut d'accès :</span>
                 <Badge variant="success" size="sm">ACTIF</Badge>
               </div>

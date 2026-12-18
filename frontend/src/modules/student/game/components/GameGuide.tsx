@@ -39,7 +39,7 @@ export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }
           <AIAvatar size="md" isThinking={false} />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold !text-white">Conseil {companion.nom}</span>
+              <span className="text-sm font-bold !text-[#FFFFFF]">Conseil {companion.nom}</span>
               <Badge variant="accent" size="sm" className="bg-amber-400/10 text-amber-300 border-amber-400/30 text-[10px]">
                 Guide Tuteur IA
               </Badge>

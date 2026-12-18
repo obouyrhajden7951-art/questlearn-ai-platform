@@ -47,7 +47,7 @@ export const Dropdown = ({ trigger, items, align = 'left', className }: Dropdown
           className={cn(
             'absolute z-50 mt-2 w-48 rounded-xl shadow-lg border p-1 animate-in fade-in zoom-in-95 duration-150',
             'bg-white border-[#E2E6F0] text-[#20243A]',
-            'dark:bg-[#191F35] dark:border-[#252D4A] dark:text-[#F1F3F9]',
+            'dark:bg-[#101D45] dark:border-[#1F3068] dark:text-[#F1F3F9]',
             align === 'right' ? 'right-0' : 'left-0'
           )}
         >

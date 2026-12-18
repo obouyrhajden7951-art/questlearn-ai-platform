@@ -23,8 +23,8 @@ const ACTIONS: QuickAction[] = [
     description: 'Inscrire un nouvel apprenant',
     Icon: UserPlus,
     to: '/admin/students',
-    iconBg: 'bg-[#6C63FF]/12 dark:bg-[#6C63FF]/20',
-    iconColor: 'text-[#6C63FF]',
+    iconBg: 'bg-[#2F6BFF]/12 dark:bg-[#2F6BFF]/20',
+    iconColor: 'text-[#2F6BFF]',
     available: true,
   },
   {
@@ -87,7 +87,7 @@ export const QuickActions = () => {
             <Link
               key={action.label}
               to={action.to}
-              className="group flex flex-col items-center text-center gap-2.5 p-4 rounded-xl border border-[#E2E6F0] dark:border-[#252D4A] hover:border-[#6C63FF]/50 hover:bg-[#6C63FF]/5 dark:hover:bg-[#6C63FF]/10 hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="group flex flex-col items-center text-center gap-2.5 p-4 rounded-xl border border-[#E2E6F0] dark:border-[#1F3068] hover:border-[#2F6BFF]/50 hover:bg-[#2F6BFF]/5 dark:hover:bg-[#2F6BFF]/10 hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             >
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center ${action.iconBg} group-hover:scale-105 transition-transform duration-200`}

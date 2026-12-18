@@ -128,3 +128,57 @@ html {
     transition: none;
   }
 }
+
+/* Thème de la page d'accueil : bleu nuit (sombre) / bleu très pâle (clair) */
+.home-page {
+  --hp-bg: #050B24;
+  --hp-surface: #0C1739;
+}
+
+html:not(.dark) .home-page {
+  --hp-bg: #EEF3FF;
+  --hp-surface: #FFFFFF;
+}
+
+/* ───────── Mode clair : accents lisibles sur fond clair ─────────
+ * L'or (#FBBF24), le ciel (#38BDF8) et le cyan (#22D3EE) sont pensés pour le fond sombre ;
+ * sur fond clair on les remplace par des teintes plus profondes (comme la maquette),
+ * sauf à l'intérieur des panneaux volontairement sombres (plaques des guides, pastilles).
+ */
+html:not(.dark) .home-page .text-\[\#FBBF24\] { color: #C2620A; }
+html:not(.dark) .home-page .text-\[\#38BDF8\] { color: #1F6FE5; }
+html:not(.dark) .home-page .text-\[\#22D3EE\] { color: #0E7FB8; }
+html:not(.dark) .home-page .text-\[\#A78BFA\] { color: #6D3FE0; }
+html:not(.dark) .home-page .hover\:text-\[\#FBBF24\]:hover { color: #C2620A; }
+html:not(.dark) .home-page .fill-\[\#FBBF24\] { fill: #F59E0B; }
+
+html:not(.dark) .home-page :is(
+  [class*="bg-[#0C152C"],
+  [class*="bg-[#170F2E"],
+  [class*="bg-[#0B1124"],
+  [class*="bg-[#4F46E5"]
+) .text-\[\#FBBF24\] { color: #FBBF24; }
+html:not(.dark) .home-page :is(
+  [class*="bg-[#0C152C"],
+  [class*="bg-[#170F2E"],
+  [class*="bg-[#0B1124"],
+  [class*="bg-[#4F46E5"]
+) .text-\[\#22D3EE\] { color: #22D3EE; }
+html:not(.dark) .home-page :is(
+  [class*="bg-[#0C152C"],
+  [class*="bg-[#170F2E"],
+  [class*="bg-[#0B1124"],
+  [class*="bg-[#4F46E5"]
+) .text-\[\#38BDF8\] { color: #38BDF8; }
+
+/* Pastilles et étiquettes pastel (étapes, fonctionnalités) : teintes plus profondes en clair */
+html:not(.dark) .home-page .text-\[\#C4B5FD\] { color: #6D3FE0; }
+html:not(.dark) .home-page .text-\[\#34D399\] { color: #047857; }
+html:not(.dark) .home-page .text-\[\#A5B4FC\] { color: #4338CA; }
+html:not(.dark) .home-page .text-\[\#F472B6\] { color: #BE185D; }
+html:not(.dark) .home-page .text-\[\#60A5FA\] { color: #1D4ED8; }
+html:not(.dark) .home-page :is(
+  [class*="bg-[#0C152C"],
+  [class*="bg-[#170F2E"],
+  [class*="bg-[#0B1124"]
+) :is(.text-\[\#C4B5FD\], .text-\[\#34D399\], .text-\[\#A5B4FC\], .text-\[\#F472B6\], .text-\[\#60A5FA\]) { filter: none; }

@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { AdminSidebar } from './AdminSidebar'
 import { AdminHeader } from './AdminHeader'
 import { SearchModal } from './SearchModal'
+import { CampusBackground } from './CampusBackground'
+import { Breadcrumb } from '@/components/ui/Breadcrumb'
 
 export const AdminLayout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -10,33 +12,31 @@ export const AdminLayout = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const location = useLocation()
 
-  // Generate dynamic breadcrumb based on current admin route
+  // Fil d'Ariane dynamique selon la route admin courante
   const getBreadcrumbs = () => {
-    const path = location.pathname
-    const segments = path.split('/').filter(Boolean)
-    if (segments.length <= 1) return [{ label: 'Console Admin' }, { label: 'Tableau de Bord' }]
-
-    const section = segments[1]
+    const segments = location.pathname.split('/').filter(Boolean)
     const map: Record<string, string> = {
-      dashboard: 'Tableau de Bord',
-      students: 'Gestion des Étudiants',
-      groups: 'Gestion des Groupes',
-      courses: 'Gestion des Cours',
-      chapters: 'Gestion des Chapitres',
-      resources: 'Ressources Pédagogiques',
-      'ai-analysis': 'Analyses & Remédiation IA',
+      dashboard: 'Tableau de bord',
+      students: 'Utilisateurs',
+      groups: 'Groupes',
+      courses: 'Cours',
+      chapters: 'Chapitres',
+      resources: 'Ressources pédagogiques',
+      'ai-analysis': 'Analyses IA',
       agent: 'Agent IA',
-      challenges: 'Défis & Missions',
-      exams: 'Examens & Évaluations',
-      statistics: 'Statistiques & Performance',
-      settings: 'Paramètres Généraux',
+      'simulation-studio': 'Simulations',
+      challenges: 'Défis & QCM',
+      rooms: 'Salles',
+      exams: 'Examens',
+      statistics: 'Statistiques',
+      settings: 'Paramètres',
     }
-
+    const section = segments[1] ?? 'dashboard'
     return [{ label: 'Admin', to: '/admin/dashboard' }, { label: map[section] || section }]
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0B0F19] text-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="admin-shell ql-app-bg relative min-h-screen flex text-[var(--color-text-primary)] transition-colors duration-300">
       <AdminSidebar
         isCollapsed={isCollapsed}
         onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
@@ -44,14 +44,19 @@ export const AdminLayout = () => {
         onCloseMobile={() => setIsMobileOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Image de campus en filigrane derrière l'en-tête de page */}
+        <CampusBackground soft />
+
         <AdminHeader
           onToggleMobile={() => setIsMobileOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
-          breadcrumbs={getBreadcrumbs()}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+          <div className="mb-4">
+            <Breadcrumb items={getBreadcrumbs()} showHome />
+          </div>
           <Outlet />
         </main>
       </div>

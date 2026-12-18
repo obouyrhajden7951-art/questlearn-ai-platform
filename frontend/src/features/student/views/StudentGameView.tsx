@@ -132,7 +132,7 @@ export const StudentGameView = () => {
           <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Indices Récupérés dans la Salle</h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {clues.map((clue) => (
-              <Card key={clue.id} className="p-4 bg-[#0B0F19] border-gray-800 space-y-2">
+              <Card key={clue.id} className="p-4 bg-[#050B24] border-gray-800 space-y-2">
                 <div className="flex items-center justify-between">
                   <Badge variant="accent" size="sm">{clue.type}</Badge>
                 </div>
@@ -145,7 +145,7 @@ export const StudentGameView = () => {
 
         <div className="space-y-3">
           <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Tuteur IA en Direct</h4>
-          <Card className="p-4 bg-[#0B0F19] border-gray-800 space-y-3">
+          <Card className="p-4 bg-[#050B24] border-gray-800 space-y-3">
             <div className="flex items-center gap-2">
               <AIAvatar size="sm" isThinking={false} />
               <span className="text-xs font-bold text-white">Ada IA</span>
@@ -182,7 +182,7 @@ export const StudentGameView = () => {
         }
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-gray-100 dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937]">
+          <div className="p-3.5 rounded-xl bg-gray-100 dark:bg-[#0C1739] border border-[#E2E8F0] dark:border-[#1B2B5E]">
             <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Question 1 / 1</p>
             <p className="text-sm font-bold text-[#0F172A] dark:text-white">
               Dans un schéma de chiffrement asymétrique (RSA), quelle clé est utilisée par l'émetteur pour chiffrer un message confidentiel destiné à Alice ?
@@ -192,7 +192,7 @@ export const StudentGameView = () => {
           <div className="space-y-2">
             <div
               onClick={() => setSelectedAnswer('ans1')}
-              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1F2937] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
+              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1B2B5E] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
             >
               <Radio name="q1" checked={selectedAnswer === 'ans1'} onChange={() => {}} />
               <span className="text-xs font-medium text-gray-800 dark:text-gray-200">
@@ -201,7 +201,7 @@ export const StudentGameView = () => {
             </div>
             <div
               onClick={() => setSelectedAnswer('ans2')}
-              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1F2937] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
+              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1B2B5E] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
             >
               <Radio name="q1" checked={selectedAnswer === 'ans2'} onChange={() => {}} />
               <span className="text-xs font-medium text-gray-800 dark:text-gray-200">
@@ -210,7 +210,7 @@ export const StudentGameView = () => {
             </div>
             <div
               onClick={() => setSelectedAnswer('ans3')}
-              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1F2937] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
+              className="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1B2B5E] hover:border-[#6366F1] cursor-pointer transition-all flex items-center gap-3"
             >
               <Radio name="q1" checked={selectedAnswer === 'ans3'} onChange={() => {}} />
               <span className="text-xs font-medium text-gray-800 dark:text-gray-200">

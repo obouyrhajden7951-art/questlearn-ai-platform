@@ -60,8 +60,8 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
-        <div className="flex items-center px-4 py-3.5 border-b border-[#E2E8F0] dark:border-[#1F2937]">
+      <div className="w-full max-w-xl bg-white dark:bg-[#0C1739] border border-[#E2E8F0] dark:border-[#1B2B5E] rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+        <div className="flex items-center px-4 py-3.5 border-b border-[#E2E8F0] dark:border-[#1B2B5E]">
           <Search className="w-5 h-5 text-gray-400 mr-3" />
           <input
             type="text"
@@ -90,10 +90,10 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                   <button
                     key={idx}
                     onClick={() => handleSelect(item.to)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1F2937] text-left transition-colors cursor-pointer group"
+                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1B2B5E] text-left transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-gray-100 dark:bg-[#0B0F19] text-[#6366F1] group-hover:scale-105 transition-transform">
+                      <div className="p-2 rounded-lg bg-gray-100 dark:bg-[#050B24] text-[#2F6BFF] group-hover:scale-105 transition-transform">
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
@@ -101,7 +101,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                         <p className="text-[11px] text-gray-500">{item.category}</p>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#6366F1] group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#2F6BFF] group-hover:translate-x-0.5 transition-all" />
                   </button>
                 )
               })}
@@ -109,7 +109,7 @@ export const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
           )}
         </div>
 
-        <div className="px-4 py-2.5 bg-gray-50 dark:bg-[#0B0F19] border-t border-[#E2E8F0] dark:border-[#1F2937] flex items-center justify-between text-[11px] text-gray-500">
+        <div className="px-4 py-2.5 bg-gray-50 dark:bg-[#050B24] border-t border-[#E2E8F0] dark:border-[#1B2B5E] flex items-center justify-between text-[11px] text-gray-500">
           <span>Appuyez sur <kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 font-mono text-[10px]">Entrée</kbd> pour sélectionner</span>
           <span><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 font-mono text-[10px]">Échap</kbd> pour fermer</span>
         </div>

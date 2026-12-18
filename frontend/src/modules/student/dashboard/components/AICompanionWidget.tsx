@@ -47,7 +47,7 @@ export const AICompanionWidget: React.FC<AICompanionWidgetProps> = ({
         </Badge>
       </div>
 
-      <div className="p-3.5 rounded-2xl bg-[#070C1F]/80 border border-white/10 text-xs text-slate-200 leading-relaxed">
+      <div className="p-3.5 rounded-2xl bg-[var(--ql-panel)] border border-white/10 text-xs text-slate-200 leading-relaxed">
         {companion.currentAdvice}
       </div>
 

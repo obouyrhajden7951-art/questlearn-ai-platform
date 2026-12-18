@@ -26,7 +26,7 @@ export const ProgressBar = ({
   }
 
   const variantStyles = {
-    primary: 'bg-gradient-to-r from-[#6C63FF] to-[#8B5CF6]',
+    primary: 'bg-gradient-to-r from-[#2F6BFF] to-[#8B5CF6]',
     accent: 'bg-gradient-to-r from-[#22D3EE] to-[#06B6D4]',
     success: 'bg-gradient-to-r from-[#22C55E] to-[#16A34A]',
     warning: 'bg-gradient-to-r from-[#F59E0B] to-[#D97706]',
@@ -42,7 +42,7 @@ export const ProgressBar = ({
       )}
       <div
         className={cn(
-          'w-full rounded-full overflow-hidden bg-gray-200 dark:bg-[#151A2E] p-0.5',
+          'w-full rounded-full overflow-hidden bg-gray-200 dark:bg-[#0F1B42] p-0.5',
           heightStyles[size]
         )}
       >

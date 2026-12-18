@@ -13,7 +13,7 @@ const CustomPieTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null
   const { name, value, payload: p } = payload[0]
   return (
-    <div className="bg-white dark:bg-[#191F35] border border-[#E2E6F0] dark:border-[#252D4A] rounded-xl p-3 shadow-lg text-xs">
+    <div className="bg-white dark:bg-[#101D45] border border-[#E2E6F0] dark:border-[#1F3068] rounded-xl p-3 shadow-lg text-xs">
       <p className="font-semibold text-[#20243A] dark:text-white">{name}</p>
       <p className="text-gray-500 dark:text-gray-400">{value} étudiants</p>
     </div>
@@ -27,8 +27,8 @@ export const StudentProgress = ({ data }: { data: StudentProgressionData }) => {
       value: `${data.progressionMoyenne}%`,
       sub: 'Sur l\'ensemble des étudiants',
       Icon: TrendingUp,
-      color: 'text-[#6C63FF]',
-      bg: 'bg-[#6C63FF]/10',
+      color: 'text-[#8B5CF6]',
+      bg: 'bg-[#8B5CF6]/12',
     },
     {
       label: 'En difficulté',
@@ -57,7 +57,7 @@ export const StudentProgress = ({ data }: { data: StudentProgressionData }) => {
   ]
 
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="p-0 overflow-hidden rounded-3xl h-full">
       <CardHeader className="px-6 pt-5 pb-4">
         <CardTitle>Progression des Étudiants</CardTitle>
         <CardDescription>Répartition par niveau et indicateurs clés</CardDescription>
@@ -68,7 +68,7 @@ export const StudentProgress = ({ data }: { data: StudentProgressionData }) => {
           {summaryCards.map((c) => (
             <div
               key={c.label}
-              className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-[#0B0F19] border border-[#E2E6F0] dark:border-[#252D4A]"
+              className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)]"
             >
               <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${c.bg} shrink-0`}>
                 <c.Icon className={`w-4.5 h-4.5 ${c.color}`} />
@@ -122,7 +122,7 @@ export const StudentProgress = ({ data }: { data: StudentProgressionData }) => {
                     </div>
                     <span className="font-semibold text-[#20243A] dark:text-white">{n.count}</span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-gray-100 dark:bg-[#151A2E] overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-gray-100 dark:bg-[#0F1B42] overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{ width: `${pct}%`, background: n.color }}

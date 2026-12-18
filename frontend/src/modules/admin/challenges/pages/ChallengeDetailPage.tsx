@@ -201,7 +201,7 @@ export const ChallengeDetailPage: React.FC = () => {
 
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 space-y-4">
+          <div className="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 space-y-4">
             <div>
               <h3 className="text-xs font-bold uppercase text-gray-400 mb-1">Description</h3>
               <p className="text-sm text-gray-700 dark:text-gray-200">{challenge.descriptionCourte}</p>
@@ -237,7 +237,7 @@ export const ChallengeDetailPage: React.FC = () => {
             )}
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 space-y-3 text-xs">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 space-y-3 text-xs">
             <h3 className="text-xs font-bold uppercase text-gray-400 pb-2 border-b border-gray-100 dark:border-white/10">
               Configuration & Métriques
             </h3>
@@ -272,7 +272,7 @@ export const ChallengeDetailPage: React.FC = () => {
       )}
 
       {activeTab === 'questions' && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 space-y-4">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 space-y-4">
           <QCMEditor defiId={challenge.idDefi} questions={questions} onChange={setQuestions} />
           <div className="flex justify-end pt-3 border-t border-gray-100 dark:border-white/10">
             <Button
@@ -288,7 +288,7 @@ export const ChallengeDetailPage: React.FC = () => {
       )}
 
       {activeTab === 'hints' && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#1E293B]/70 border border-gray-100 dark:border-white/10 space-y-4">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[var(--ql-surface-2)] border border-gray-100 dark:border-white/10 space-y-4">
           <HintsManager defiId={challenge.idDefi} hints={hints} onChange={setHints} />
           <div className="flex justify-end pt-3 border-t border-gray-100 dark:border-white/10">
             <Button

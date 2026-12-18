@@ -29,7 +29,7 @@ export const ResourceCard = ({
   return (
     <Card hoverEffect className="flex items-center justify-between p-4">
       <div className="flex items-center gap-3.5">
-        <div className="p-2.5 rounded-xl bg-gray-100 dark:bg-[#151A2E] border border-[#E2E6F0] dark:border-[#252D4A]">
+        <div className="p-2.5 rounded-xl bg-gray-100 dark:bg-[#0F1B42] border border-[#E2E6F0] dark:border-[#1F3068]">
           {typeIcons[type]}
         </div>
         <div>

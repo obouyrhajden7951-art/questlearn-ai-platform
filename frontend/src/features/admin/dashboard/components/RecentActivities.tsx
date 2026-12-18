@@ -32,8 +32,8 @@ const ACTIVITY_CONFIG: Record<
 > = {
   student_registered: {
     Icon: UserPlus,
-    iconBg: 'bg-[#6C63FF]/12 dark:bg-[#6C63FF]/20',
-    iconColor: 'text-[#6C63FF]',
+    iconBg: 'bg-[#2F6BFF]/12 dark:bg-[#2F6BFF]/20',
+    iconColor: 'text-[#2F6BFF]',
   },
   course_completed: {
     Icon: BookCheck,
@@ -70,13 +70,13 @@ export const RecentActivities = ({ activities }: { activities: RecentActivity[] 
         <CardDescription>Derniers événements de la plateforme</CardDescription>
       </CardHeader>
       <CardContent className="px-0 pb-2">
-        <div className="divide-y divide-[#E2E6F0] dark:divide-[#252D4A]">
+        <div className="divide-y divide-[#E2E6F0] dark:divide-[#1F3068]">
           {activities.map((activity) => {
             const cfg = ACTIVITY_CONFIG[activity.type]
             return (
               <div
                 key={activity.id}
-                className="flex items-start gap-3.5 px-6 py-3.5 hover:bg-gray-50 dark:hover:bg-[#151A2E]/60 transition-colors duration-150"
+                className="flex items-start gap-3.5 px-6 py-3.5 hover:bg-gray-50 dark:hover:bg-[#0F1B42]/60 transition-colors duration-150"
               >
                 {/* Icon */}
                 <div

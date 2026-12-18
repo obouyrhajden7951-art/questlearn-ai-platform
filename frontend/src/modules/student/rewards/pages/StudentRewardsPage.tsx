@@ -173,7 +173,7 @@ export const StudentRewardsPage: React.FC = () => {
                 className={`p-5 rounded-3xl border transition-all flex items-start gap-4 ${
                   badge.obtenu
                     ? 'ql-card border-[#F59E0B]/40'
-                    : 'bg-[#080D21]/60 border-white/10 opacity-70'
+                    : 'bg-[var(--ql-panel)] border-white/10 opacity-70'
                 }`}
               >
                 <div

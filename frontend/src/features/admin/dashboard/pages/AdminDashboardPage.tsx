@@ -6,8 +6,7 @@
  */
 
 import { useState, useEffect } from 'react'
-import { RefreshCw, AlertCircle } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { AlertCircle } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { WelcomeHeader } from '../components/WelcomeHeader'
 import { StatsOverview } from '../components/StatsOverview'
@@ -24,23 +23,10 @@ import type { DashboardData } from '../types/dashboard.types'
 
 const DashboardSkeleton = () => (
   <div className="space-y-6 animate-pulse">
-    {/* Welcome header skeleton */}
-    <div className="flex justify-between items-start gap-4">
-      <div className="space-y-2">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-8 w-72" />
-        <Skeleton className="h-4 w-96" />
-      </div>
-      <div className="flex gap-2">
-        <Skeleton className="h-9 w-32 rounded-xl" />
-        <Skeleton className="h-9 w-40 rounded-xl" />
-      </div>
-    </div>
-
     {/* Stats skeleton */}
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
       {[...Array(6)].map((_, i) => (
-        <div key={i} className="rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-4 space-y-3">
+        <div key={i} className="rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-4 space-y-3">
           <Skeleton className="h-10 w-10 rounded-xl" />
           <Skeleton className="h-7 w-16" />
           <Skeleton className="h-3 w-full" />
@@ -51,11 +37,11 @@ const DashboardSkeleton = () => (
 
     {/* Chart + Progress skeleton */}
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-6 space-y-4">
+      <div className="lg:col-span-2 rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-6 space-y-4">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </div>
-      <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-6 space-y-4">
+      <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-6 space-y-4">
         <Skeleton className="h-6 w-40" />
         <div className="grid grid-cols-2 gap-3">
           {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
@@ -65,7 +51,7 @@ const DashboardSkeleton = () => (
     </div>
 
     {/* Quick actions skeleton */}
-    <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-6 space-y-4">
+    <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-6 space-y-4">
       <Skeleton className="h-6 w-36" />
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
         {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
@@ -74,11 +60,11 @@ const DashboardSkeleton = () => (
 
     {/* Table + activities skeleton */}
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-      <div className="lg:col-span-3 rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-6 space-y-3">
+      <div className="lg:col-span-3 rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-6 space-y-3">
         <Skeleton className="h-6 w-48" />
         {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
       </div>
-      <div className="lg:col-span-2 rounded-2xl border border-[#E2E6F0] dark:border-[#252D4A] p-6 space-y-3">
+      <div className="lg:col-span-2 rounded-2xl border border-[#E2E6F0] dark:border-[#1F3068] p-6 space-y-3">
         <Skeleton className="h-6 w-40" />
         {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
       </div>
@@ -117,31 +103,6 @@ export const AdminDashboardPage = () => {
   return (
     <div className="space-y-6">
 
-      {/* Demo data notice */}
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] font-semibold text-[#D97706] dark:text-[#F59E0B]">
-        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-        <span>
-          {source === 'api'
-            ? "DONNÉES RÉELLES — Statistiques issues de l'API QuestLearn AI (activités et progressions des étudiants)."
-            : 'DONNÉES DE DÉMONSTRATION — Mode mock actif (VITE_USE_MOCK_DATA).'}
-        </span>
-        {lastRefresh && (
-          <span className="ml-auto shrink-0">
-            Mis à jour : {lastRefresh.toLocaleTimeString('fr-FR')}
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="sm"
-          isIconOnly
-          onClick={fetchData}
-          aria-label="Rafraîchir"
-          className="shrink-0 !p-1"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-        </Button>
-      </div>
-
       {/* Error state */}
       {error && (
         <div className="flex items-start gap-3 p-4 rounded-xl border border-[#EF4444]/30 bg-red-50/60 dark:bg-red-950/30 text-red-900 dark:text-red-200 text-sm">
@@ -154,13 +115,21 @@ export const AdminDashboardPage = () => {
         </div>
       )}
 
+      {/* A — Bandeau d'état + salutation */}
+      <WelcomeHeader
+        systemOk={!error}
+        source={source}
+        lastRefresh={lastRefresh}
+        isLoading={isLoading}
+        onRefresh={fetchData}
+      />
+
       {isLoading && !data ? (
         <DashboardSkeleton />
       ) : data ? (
         <div className="space-y-6">
 
-          {/* A — Welcome header */}
-          <WelcomeHeader etudiantsActifs={data.stats.etudiantsActifs} alertes={data.stats.notificationsEnAttente} />
+          
 
           {/* B — KPI Stats */}
           <StatsOverview stats={data.stats} />

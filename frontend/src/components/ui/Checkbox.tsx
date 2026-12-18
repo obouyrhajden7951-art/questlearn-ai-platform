@@ -22,8 +22,8 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             checked={checked}
             className={cn(
               'peer h-4 w-4 appearance-none rounded-md border transition-all duration-200 cursor-pointer',
-              'border-[#E2E6F0] bg-white checked:bg-[#6C63FF] checked:border-[#6C63FF] focus:ring-2 focus:ring-[#6C63FF]/20',
-              'dark:border-[#252D4A] dark:bg-[#151A2E] dark:checked:bg-[#6C63FF] dark:checked:border-[#6C63FF]',
+              'border-[#E2E6F0] bg-white checked:bg-[#2F6BFF] checked:border-[#2F6BFF] focus:ring-2 focus:ring-[#2F6BFF]/20',
+              'dark:border-[#1F3068] dark:bg-[#0F1B42] dark:checked:bg-[#2F6BFF] dark:checked:border-[#2F6BFF]',
               error && 'border-[#EF4444]',
               className
             )}

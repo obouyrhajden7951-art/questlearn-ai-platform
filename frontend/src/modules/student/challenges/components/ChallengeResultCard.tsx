@@ -117,7 +117,7 @@ const ChallengeResultCard: React.FC<ChallengeResultCardProps> = ({
 
       {/* Détail par question */}
       {attempt.reponses && attempt.reponses.length > 0 && (
-        <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/80 overflow-hidden">
+        <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-700/30 flex items-center gap-2">
             <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -180,13 +180,13 @@ const ChallengeResultCard: React.FC<ChallengeResultCardProps> = ({
 
       {/* Stats complémentaires */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/60 p-4 text-center">
+        <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] p-4 text-center">
           <div className="text-2xl font-bold text-amber-400 mb-1">{hintsUsed}</div>
           <div className="text-xs text-slate-500 uppercase tracking-wider">
             Indice{hintsUsed !== 1 ? 's' : ''} utilisé{hintsUsed !== 1 ? 's' : ''}
           </div>
         </div>
-        <div className="border border-slate-700/40 rounded-xl bg-[#0A0F1E]/60 p-4 text-center">
+        <div className="border border-slate-700/40 rounded-xl bg-[var(--ql-panel)] p-4 text-center">
           <div className="text-2xl font-bold text-cyan-400 mb-1">
             {attempt.pointsTotal ?? '—'}
           </div>

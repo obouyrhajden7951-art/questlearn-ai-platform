@@ -1,84 +1,43 @@
-import { useThemeStore } from '@/stores/useThemeStore'
-import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { NotificationPopover } from './NotificationPopover'
 import { UserProfileDropdown } from './UserProfileDropdown'
-import {
-  Menu,
-  Search,
-  Sun,
-  Moon,
-  ExternalLink,
-} from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ThemeToggle } from './ThemeToggle'
+import { Menu, Search } from 'lucide-react'
 
 export interface AdminHeaderProps {
   onToggleMobile: () => void
   onOpenSearch: () => void
-  breadcrumbs?: { label: string; to?: string }[]
 }
 
-export const AdminHeader = ({
-  onToggleMobile,
-  onOpenSearch,
-  breadcrumbs = [{ label: 'Console Admin' }],
-}: AdminHeaderProps) => {
-  const { theme, toggleTheme } = useThemeStore()
-
+export const AdminHeader = ({ onToggleMobile, onOpenSearch }: AdminHeaderProps) => {
   return (
-    <header className="sticky top-0 z-20 h-16 w-full border-b border-[#E2E8F0] dark:border-[#1F2937] bg-white/80 dark:bg-[#111827]/80 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between transition-colors">
-      <div className="flex items-center gap-3">
-        {/* Mobile menu trigger */}
-        <button
-          onClick={onToggleMobile}
-          className="md:hidden p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F2937]"
-          aria-label="Ouvrir le menu"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+    <header className="sticky top-0 z-20 h-[72px] w-full border-b border-[var(--ql-header-border)] bg-[var(--ql-header-bg)] backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center gap-3 transition-colors">
+      {/* Menu mobile */}
+      <button
+        onClick={onToggleMobile}
+        className="md:hidden p-2 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] cursor-pointer"
+        aria-label="Ouvrir le menu"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
 
-        {/* Dynamic Breadcrumbs */}
-        <div className="hidden sm:block">
-          <Breadcrumb items={breadcrumbs} showHome={false} />
-        </div>
-      </div>
+      {/* Recherche (Ctrl K) */}
+      <button
+        onClick={onOpenSearch}
+        className="flex-1 max-w-3xl h-11 flex items-center gap-3 px-4 rounded-full bg-[var(--ql-card-bg)] border border-[var(--ql-card-border)] shadow-sm text-sm text-[var(--color-text-muted)] hover:border-[#2F6BFF]/50 transition-all cursor-pointer text-left min-w-0"
+        aria-label="Rechercher un utilisateur, un cours"
+      >
+        <Search className="w-4 h-4 shrink-0 text-[var(--color-text-primary)]" />
+        <span className="truncate">Rechercher un utilisateur, un cours...</span>
+        <kbd className="hidden lg:inline-flex ml-auto items-center px-1.5 py-0.5 rounded bg-[var(--ql-input-bg)] text-[10px] font-mono text-[var(--color-text-secondary)]">
+          Ctrl K
+        </kbd>
+      </button>
 
-      {/* Right Actions */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Quick Search Button (Linear Style with shortcut) */}
-        <button
-          onClick={onOpenSearch}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#1F2937] bg-gray-50 dark:bg-[#0B0F19] text-xs text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:border-[#6366F1]/40 transition-all cursor-pointer"
-        >
-          <Search className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Rechercher...</span>
-          <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-[10px] font-mono">
-            Ctrl K
-          </kbd>
-        </button>
-
-        {/* Link to Design System showcase */}
-        <Link
-          to="/design-system"
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-[#6366F1] dark:text-gray-400 transition-colors"
-          title="Consulter le Design System"
-        >
-          <span>Design System</span>
-          <ExternalLink className="w-3 h-3" />
-        </Link>
-
-        {/* Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F2937] transition-colors cursor-pointer"
-          aria-label="Changer de thème"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4 text-[#F59E0B]" /> : <Moon className="w-4 h-4 text-[#6366F1]" />}
-        </button>
-
-        {/* Notification Popover */}
+      {/* Actions : thème, notifications, profil */}
+      <div className="flex items-center gap-2 sm:gap-4 ml-auto shrink-0">
+        <ThemeToggle variant="pill" />
+        <span className="hidden sm:block w-px h-7 bg-[var(--ql-header-border)]" aria-hidden="true" />
         <NotificationPopover />
-
-        {/* User Profile */}
         <UserProfileDropdown />
       </div>
     </header>

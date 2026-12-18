@@ -1,17 +1,20 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Sparkles,
-  Compass,
+  GraduationCap,
   Star,
   BookOpen,
   Trophy,
-  Cpu,
-  MessageCircle,
+  Rocket,
+  Play,
+  Target,
+  Headphones,
   ArrowRight,
-  ShieldCheck,
+  BarChart3,
+  Play as PlayIcon,
 } from 'lucide-react'
-import academyBg from '@/assets/home/academy-bg.jpg'
+import heroBg from '@/assets/home/home-bg.jpg'
+import heroBgDay from '@/assets/home/academy-day.jpg'
 import {
   MoroccanGuideCharacter,
   GUIDE_CHARACTERS,
@@ -57,173 +60,147 @@ export const HomeHero: React.FC = () => {
       : '/register'
 
   const scrollToExperience = () => {
-    const target = document.getElementById('experience')
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+
+  const stats = [
+    { icon: Star, iconClass: 'text-[#F59E0B] dark:text-[#FBBF24] fill-[#F59E0B] dark:fill-[#FBBF24]', title: '+5 Étoiles', text: 'Capital de départ', titleClass: 'text-[#C2620A] dark:text-[#FBBF24]' },
+    { icon: BarChart3, iconClass: 'text-[#1F6FE5] dark:text-[#38BDF8]', title: 'IA Adaptative', text: 'Tuteur & suivi ciblé', titleClass: 'text-[#1553C9] dark:text-[#38BDF8]' },
+    { icon: Trophy, iconClass: 'text-[#F59E0B] dark:text-[#FBBF24]', title: '5 Étapes Clés', text: 'Cours → Escape Game', titleClass: 'text-[#C2620A] dark:text-[#FBBF24]' },
+  ]
 
   return (
     <section
       id="accueil"
-      className="relative min-h-[min(92vh,840px)] flex items-center pt-24 pb-16 lg:pt-28 lg:pb-20 overflow-hidden bg-[#060918]"
+      className="relative min-h-[100svh] w-full flex items-center overflow-hidden pt-[88px] lg:pt-[140px] pb-8 lg:pb-10"
     >
-      {/* Décor immersif : académie futuriste marocaine + couches lumineuses */}
-      <div className="absolute inset-0 pointer-events-none">
+      {/* Arrière-plan plein écran : campus de nuit */}
+      <div aria-hidden="true" className="absolute inset-0">
         <img
-          src={academyBg}
+          src={heroBgDay}
           alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover object-center opacity-45 scale-105"
+          className="dark:hidden absolute inset-0 w-full h-full object-cover object-center select-none"
+          draggable={false}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060918]/95 via-[#060918]/80 to-[#0B1028]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060918] via-transparent to-[#060918]/80" />
-        <div className="absolute inset-0 ql-moroccan-lattice opacity-60" />
-
-        {/* Halos colorés (bleu nuit, violet, turquoise, or) */}
-        <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#6366F1]/25 blur-[110px]" />
-        <div className="absolute top-1/4 right-1/4 w-[380px] h-[380px] rounded-full bg-[#06B6D4]/20 blur-[120px]" />
-        <div className="absolute bottom-0 right-10 w-[320px] h-[320px] rounded-full bg-[#F59E0B]/15 blur-[110px]" />
-
-        {/* Particules lumineuses */}
-        <span className="ql-particle absolute top-[22%] left-[12%] w-1.5 h-1.5 rounded-full bg-[#22D3EE]" />
-        <span
-          className="ql-particle absolute top-[35%] left-[44%] w-2 h-2 rounded-full bg-[#FBBF24]"
-          style={{ animationDelay: '1.3s' }}
+        <img
+          src={heroBg}
+          alt=""
+          className="hidden dark:block absolute inset-0 w-full h-full object-cover object-center select-none"
+          draggable={false}
         />
-        <span
-          className="ql-particle absolute top-[68%] right-[16%] w-1.5 h-1.5 rounded-full bg-[#A78BFA]"
-          style={{ animationDelay: '2.1s' }}
-        />
-        <span
-          className="ql-particle absolute top-[18%] right-[22%] w-1.5 h-1.5 rounded-full bg-[#FBBF24]"
-          style={{ animationDelay: '3.2s' }}
-        />
+        <div className="dark:hidden absolute inset-0 bg-gradient-to-r from-white/75 via-white/40 to-white/5" />
+        <div className="hidden dark:block absolute inset-0 bg-gradient-to-r from-[var(--hp-bg)]/45 via-transparent to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--hp-bg)] to-transparent" />
       </div>
 
-      {/* Contenu principal */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        {/* COLONNE GAUCHE : Accroche & CTAs */}
-        <div className="lg:col-span-6 min-w-0 w-full space-y-6 sm:space-y-7 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#0D1633]/90 border border-[#22D3EE]/35 text-[#22D3EE] text-[11px] sm:text-xs font-bold tracking-wide shadow-lg shadow-[#06B6D4]/10 max-w-full overflow-hidden">
-            <Sparkles className="w-3.5 h-3.5 text-[#FBBF24] shrink-0" />
-            <span className="truncate">Académie Éducative Interactive • IA & Escape Game</span>
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-14 grid grid-cols-1 lg:grid-cols-[1.02fr_1fr] gap-10 xl:gap-16 items-center">
+        {/* COLONNE GAUCHE */}
+        <div className="min-w-0 w-full space-y-[clamp(1rem,2.4vh,1.75rem)] text-center lg:text-left">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[var(--hp-surface)]/80 border border-[#4F8BFF]/30 backdrop-blur-md text-[#1553C9] dark:text-[#FBBF24] text-xs sm:text-sm font-bold max-w-full">
+            <GraduationCap className="w-5 h-5 shrink-0" />
+            <span className="truncate">Académie Éducative Interactive – IA &amp; Escape Game</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl xl:text-6xl font-black text-white leading-[1.08] tracking-tight">
-            Apprends. Explore.{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#22D3EE] via-[#A78BFA] to-[#FBBF24]">
-              Débloque ton potentiel.
+          <h1 className="font-black leading-[1.02] tracking-tight text-[clamp(2.3rem,min(4.5vw,8.2vh),5.2rem)]">
+            <span className="block text-white lg:whitespace-nowrap">Apprends. Explore.</span>
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#0891D1] dark:from-[#22D3EE] via-[#2F6BFF] dark:via-[#3B82F6] to-[#6D3FE0] dark:to-[#8B5CF6]">
+              Débloque ton
+            </span>
+            <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#F59E0B] dark:from-[#FBBF24] to-[#E07B00] dark:to-[#F59E0B]">
+              potentiel.
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 300 14"
+                preserveAspectRatio="none"
+                className="absolute left-0 -bottom-1 w-[88%] h-3"
+              >
+                <path d="M2 9 C 70 2, 170 2, 298 8" fill="none" stroke="#F59E0B" strokeWidth="3.5" strokeLinecap="round" />
+              </svg>
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            <strong className="text-white font-semibold">QuestLearn AI</strong> transforme tes
-            cours universitaires en une véritable aventure interactive. Parcours des salles
-            mystérieuses, résous des énigmes stimulantes, progresse avec l'intelligence artificielle
-            et collectionne étoiles et badges de maîtrise.
+          <p className="text-[clamp(1rem,1.3vw,1.2rem)] text-slate-200 leading-relaxed max-w-[40rem] mx-auto lg:mx-0">
+            <strong className="text-white font-semibold">QuestLearn AI</strong> transforme tes cours
+            universitaires en une véritable aventure interactive. Parcours des salles mystérieuses,
+            résous des énigmes stimulantes, progresse avec l'intelligence artificielle et
+            collectionne étoiles et badges de maîtrise.
           </p>
 
-          {/* Boutons d'action */}
-          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
             <Link
               to={startDestination}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-base font-extrabold text-[#060918] bg-gradient-to-r from-[#FBBF24] via-[#F59E0B] to-[#22D3EE] hover:brightness-110 shadow-[0_12px_35px_-5px_rgba(245,158,11,0.5)] hover:-translate-y-0.5 transition-all"
+              className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-4 rounded-full text-base font-extrabold text-[#2A1B00] bg-gradient-to-r from-[#FBBF24] to-[#F59E0B] hover:brightness-110 shadow-[0_10px_34px_-6px_rgba(245,158,11,0.65)] transition-all"
             >
+              <Rocket className="w-5 h-5" />
               <span>Commencer l'aventure</span>
               <ArrowRight className="w-5 h-5" />
             </Link>
-
             <button
               type="button"
               onClick={scrollToExperience}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl text-base font-bold text-white bg-[#101836]/80 hover:bg-[#17224A] border border-[#8B5CF6]/40 hover:border-[#22D3EE]/60 backdrop-blur-md hover:-translate-y-0.5 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-4 rounded-full text-base font-bold text-white bg-[var(--hp-surface)]/55 border border-[#6366F1]/60 hover:border-[#38BDF8] backdrop-blur-md transition-all cursor-pointer"
             >
-              <Compass className="w-5 h-5 text-[#22D3EE]" />
+              <Play className="w-5 h-5 fill-white" />
               <span>Découvrir QuestLearn</span>
             </button>
           </div>
 
-          {/* Barre HUD compacte de repères */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-2 sm:pt-4 max-w-lg mx-auto lg:mx-0">
-            <div className="rounded-2xl bg-[#0B1228]/80 border border-white/10 p-3 backdrop-blur-md text-left">
-              <div className="flex items-center gap-1.5 text-[#FBBF24] text-xs font-extrabold">
-                <Star className="w-3.5 h-3.5 fill-[#FBBF24]" />
-                <span>+5 Étoiles</span>
+          <div className="flex flex-wrap items-stretch justify-center lg:justify-start gap-3 sm:gap-4 pt-1">
+            {stats.map(({ icon: Icon, iconClass, title, text, titleClass }) => (
+              <div
+                key={title}
+                className="flex items-center gap-3 pl-4 pr-6 py-3 rounded-2xl bg-[var(--hp-surface)]/60 border border-[#4F8BFF]/30 backdrop-blur-md text-left"
+              >
+                <Icon className={`w-8 h-8 shrink-0 ${iconClass}`} />
+                <div className="leading-tight">
+                  <p className={`text-base font-extrabold ${titleClass}`}>{title}</p>
+                  <p className="text-xs text-slate-200 dark:text-slate-300 font-medium mt-0.5">{text}</p>
+                </div>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Capital de départ</p>
-            </div>
-
-            <div className="rounded-2xl bg-[#0B1228]/80 border border-white/10 p-3 backdrop-blur-md text-left">
-              <div className="flex items-center gap-1.5 text-[#22D3EE] text-xs font-extrabold">
-                <Cpu className="w-3.5 h-3.5" />
-                <span>IA Adaptative</span>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Tuteur & suivi ciblé</p>
-            </div>
-
-            <div className="rounded-2xl bg-[#0B1228]/80 border border-white/10 p-3 backdrop-blur-md text-left">
-              <div className="flex items-center gap-1.5 text-[#A78BFA] text-xs font-extrabold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>5 Étapes Clés</span>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Cours → Escape Game</p>
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* COLONNE DROITE : Scène des deux personnages 3D + éléments flottants */}
-        <div className="lg:col-span-6 min-w-0 relative flex flex-col items-center">
-          {/* Cadre scénique holographique d'inspiration marocaine */}
-          <div className="relative w-full max-w-[580px] rounded-[2rem] border border-[#22D3EE]/25 bg-gradient-to-b from-[#11193B]/65 via-[#0B1028]/70 to-[#070B1C]/90 backdrop-blur-xl px-3 pt-6 pb-5 sm:px-7 sm:pt-8 shadow-[0_24px_70px_-12px_rgba(6,182,212,0.28)]">
-            {/* Arche géométrique lumineuse en haut */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-3 h-24 rounded-t-full border-t border-x border-[#F59E0B]/25"
-            />
-
-            {/* Éléments flottants éducatifs & gamifiés */}
-            <div className="ql-float-slow hidden sm:flex items-center gap-2 absolute -top-4 -left-4 z-20 px-3.5 py-2 rounded-2xl bg-[#0D1633]/95 border border-[#F59E0B]/45 shadow-lg shadow-[#F59E0B]/20">
-              <Star className="w-4 h-4 text-[#FBBF24] fill-[#FBBF24]" />
-              <span className="text-xs font-extrabold text-white">Étoiles & Indices</span>
+        {/* COLONNE DROITE : panneau vitré avec les deux guides */}
+        <div className="min-w-0 relative flex justify-center lg:justify-end">
+          <div className="relative w-full max-w-[700px] rounded-[1.75rem] border border-[#4F8BFF]/45 bg-[#FFFFFF]/72 dark:bg-[#0A1650]/25 backdrop-blur-[3px] px-4 pt-14 pb-4 sm:px-6 shadow-[0_24px_80px_-16px_rgba(47,107,255,0.45)]">
+            {/* Onglet « Étoiles & Indices » */}
+            <div className="ql-float-slow absolute -top-px left-6 flex items-center gap-2.5 px-5 py-2.5 rounded-b-2xl rounded-t-xl bg-[var(--hp-surface)]/85 border border-[#4F8BFF]/45 backdrop-blur-md">
+              <Star className="w-6 h-6 text-[#FBBF24] fill-[#FBBF24]" />
+              <span className="text-base font-extrabold text-white">Étoiles &amp; Indices</span>
             </div>
 
-            <div className="ql-float-reverse hidden sm:flex items-center gap-2 absolute top-[38%] -right-6 z-20 px-3.5 py-2 rounded-2xl bg-[#0D1633]/95 border border-[#22D3EE]/45 shadow-lg shadow-[#06B6D4]/20">
-              <BookOpen className="w-4 h-4 text-[#22D3EE]" />
-              <span className="text-xs font-extrabold text-white">Cours Numériques</span>
-            </div>
-
-            <div className="ql-float-slow hidden sm:flex items-center gap-2 absolute top-[45%] -left-6 z-20 px-3 py-2 rounded-2xl bg-[#140E2C]/95 border border-[#A78BFA]/45 shadow-lg shadow-[#8B5CF6]/20">
-              <Trophy className="w-4 h-4 text-[#A78BFA]" />
-              <span className="text-xs font-bold text-slate-100">Badges & XP</span>
-            </div>
-
-            {/* Bulle de dialogue active centrée en haut de la scène (évite tout décalage mobile/desktop) */}
-            <div className="relative z-20 mb-3 rounded-2xl px-4 py-3 backdrop-blur-xl border border-white/15 bg-[#090F26]/90 shadow-lg">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
-                  <span
-                    className={`w-2 h-2 rounded-full animate-pulse ${
-                      activeGuide === 'male' ? 'bg-[#22D3EE]' : 'bg-[#FBBF24]'
-                    }`}
-                  />
+            {/* Bulle du guide actif */}
+            <div className="relative z-20 flex items-start gap-4 rounded-2xl px-5 py-4 border border-white/15 bg-[var(--hp-surface)]/75 backdrop-blur-md">
+              <Target className="w-11 h-11 shrink-0 text-[#38BDF8]" strokeWidth={1.6} />
+              <div className="min-w-0">
+                <p className="text-sm font-extrabold uppercase tracking-wide text-white">
                   {GUIDE_CHARACTERS[activeGuide].name} — {GUIDE_CHARACTERS[activeGuide].role}
-                </span>
+                </p>
+                <p className="mt-1 text-[13px] text-slate-200 leading-relaxed">
+                  « {DIALOGUE_SCRIPTS[activeGuide][dialogueStep[activeGuide]]} »
+                </p>
               </div>
-              <p className="text-xs text-slate-200 leading-relaxed">
-                « {DIALOGUE_SCRIPTS[activeGuide][dialogueStep[activeGuide]]} »
-              </p>
             </div>
 
-            {/* Deux guides humains 3D côte à côte */}
-            <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-4 items-end pt-2">
+            {/* Puces flottantes */}
+            <div className="ql-float-slow hidden sm:flex items-center gap-2.5 absolute top-[44%] -left-5 z-20 px-4 py-2.5 rounded-full bg-[var(--hp-surface)]/90 border border-[#4F8BFF]/45 shadow-lg">
+              <Trophy className="w-5 h-5 text-[#FBBF24]" />
+              <span className="text-sm font-bold text-white">Badges &amp; XP</span>
+            </div>
+            <div className="ql-float-reverse hidden sm:flex items-center gap-2.5 absolute top-[56%] -right-5 z-20 px-4 py-2.5 rounded-full bg-[#4F46E5]/90 border border-[#818CF8]/60 shadow-lg">
+              <PlayIcon className="w-5 h-5 text-white fill-white" />
+              <span className="text-sm font-bold text-white">Cours Numériques</span>
+            </div>
+
+            {/* Les deux guides */}
+            <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-4 items-end pt-3">
               <MoroccanGuideCharacter
                 character="male"
                 size="lg"
                 active={activeGuide === 'male'}
                 onClick={() => handleGuideClick('male')}
               />
-
               <MoroccanGuideCharacter
                 character="female"
                 size="lg"
@@ -232,35 +209,27 @@ export const HomeHero: React.FC = () => {
               />
             </div>
 
-            {/* Barre d'interaction dialogue */}
-            <div className="relative z-20 mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-slate-300">
-                <MessageCircle className="w-3.5 h-3.5 text-[#22D3EE]" />
+            {/* Barre d'interaction */}
+            <div className="relative z-20 mt-4 px-4 py-3 rounded-2xl border border-white/15 bg-[var(--hp-surface)]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span className="inline-flex items-center gap-2.5 text-slate-100">
+                <Headphones className="w-5 h-5 text-[#38BDF8]" />
                 <span>Clique sur un guide pour échanger</span>
               </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleGuideClick('male')}
-                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    activeGuide === 'male'
-                      ? 'bg-[#06B6D4]/25 text-[#22D3EE] border border-[#22D3EE]/50'
-                      : 'bg-white/5 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Tarik
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleGuideClick('female')}
-                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    activeGuide === 'female'
-                      ? 'bg-[#8B5CF6]/25 text-[#C4B5FD] border border-[#A78BFA]/50'
-                      : 'bg-white/5 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Salma
-                </button>
+              <div className="flex items-center gap-2">
+                {(['male', 'female'] as GuideCharacterId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleGuideClick(id)}
+                    className={`px-5 py-1.5 rounded-full font-bold border transition-colors cursor-pointer ${
+                      activeGuide === id
+                        ? 'bg-[#2F6BFF] border-[#60A5FA] text-white shadow-[0_0_16px_rgba(47,107,255,0.6)]'
+                        : 'bg-transparent border-[#6366F1]/60 text-slate-100 hover:border-[#60A5FA]'
+                    }`}
+                  >
+                    {GUIDE_CHARACTERS[id].name}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

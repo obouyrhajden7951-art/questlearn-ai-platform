@@ -33,7 +33,7 @@ export const HomePage = () => {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#060918] text-slate-100 selection:bg-[#22D3EE] selection:text-[#060918] overflow-x-hidden">
+    <div className="home-page student-shell ql-app-bg min-h-screen text-slate-100 selection:bg-[#22D3EE] selection:text-[#060918] overflow-x-hidden">
       <HomeNavbar />
       <main>
         <HomeHero />

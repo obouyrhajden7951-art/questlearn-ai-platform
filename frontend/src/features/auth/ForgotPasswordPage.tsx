@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Mail, ArrowLeft, Gamepad2, Info } from 'lucide-react'
+import { ThemeToggle } from '@/components/layout/ThemeToggle'
 
 export const ForgotPasswordPage = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -36,8 +37,11 @@ export const ForgotPasswordPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F8FAFC] dark:bg-[#0B0F19]">
-      <Card className="max-w-md w-full p-6 sm:p-8 space-y-6 shadow-xl border-[#E2E8F0] dark:border-[#1F2937]">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#EEF3FF] dark:bg-[#050B24]">
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle variant="segmented" />
+      </div>
+      <Card className="max-w-md w-full p-6 sm:p-8 space-y-6 shadow-xl border-[#E2E8F0] dark:border-[#1B2B5E]">
         <CardHeader className="text-center p-0">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-[#6366F1]/20">
             <Gamepad2 className="w-6 h-6" />

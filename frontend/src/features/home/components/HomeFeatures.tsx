@@ -78,7 +78,7 @@ export const HomeFeatures: React.FC = () => {
   return (
     <section
       id="fonctionnalites"
-      className="relative py-20 sm:py-24 bg-[#060918] border-t border-white/5 overflow-hidden"
+      className="relative py-20 sm:py-24 bg-[var(--hp-bg)] border-t border-white/5 overflow-hidden"
     >
       {/* Lueurs diffuses */}
       <div
@@ -93,7 +93,7 @@ export const HomeFeatures: React.FC = () => {
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
             Une forge numérique conçue pour{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A78BFA] via-[#22D3EE] to-[#FBBF24]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6D3FE0] dark:from-[#A78BFA] via-[#0A7FC4] dark:via-[#22D3EE] to-[#D97706] dark:to-[#FBBF24]">
               réussir autrement
             </span>
           </h2>
@@ -110,7 +110,7 @@ export const HomeFeatures: React.FC = () => {
               <article
                 key={feat.title}
                 style={{ transitionDelay: `${idx * 65}ms` }}
-                className={`ql-reveal group rounded-3xl bg-[#0C122B]/85 border border-white/10 p-7 backdrop-blur-md shadow-xl transition-all duration-300 hover:-translate-y-1 ${feat.glowColor}`}
+                className={`ql-reveal group rounded-3xl bg-[var(--hp-surface)]/85 border border-white/10 p-7 backdrop-blur-md shadow-xl transition-all duration-300 hover:-translate-y-1 ${feat.glowColor}`}
               >
                 <div className="flex items-start justify-between gap-3 mb-5">
                   <div

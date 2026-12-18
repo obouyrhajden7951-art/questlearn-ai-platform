@@ -28,19 +28,19 @@ export const Navbar = () => {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E2E6F0] dark:border-[#252D4A] bg-white/80 dark:bg-[#101426]/80 backdrop-blur-xl transition-colors">
+    <header className="sticky top-0 z-40 w-full border-b border-[#E2E6F0] dark:border-[#1F3068] bg-white/80 dark:bg-[#050B24]/80 backdrop-blur-xl transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#6C63FF] via-[#8B5CF6] to-[#22D3EE] flex items-center justify-center text-white shadow-md shadow-[#6C63FF]/30 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#2F6BFF] via-[#8B5CF6] to-[#22D3EE] flex items-center justify-center text-white shadow-md shadow-[#2F6BFF]/30 group-hover:scale-105 transition-transform">
             <Gamepad2 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-lg text-[#20243A] dark:text-white tracking-tight">
-                Quest<span className="text-[#6C63FF] dark:text-[#8B5CF6]">Learn</span>
+                Quest<span className="text-[#2F6BFF] dark:text-[#8B5CF6]">Learn</span>
               </span>
-              <span className="text-[10px] font-black tracking-widest text-[#6C63FF] bg-[#6C63FF]/10 border border-[#6C63FF]/30 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-black tracking-widest text-[#2F6BFF] bg-[#2F6BFF]/10 border border-[#2F6BFF]/30 px-1.5 py-0.5 rounded">
                 AI
               </span>
             </div>
@@ -50,7 +50,7 @@ export const Navbar = () => {
         {/* Center Navigation Links */}
         <div className="hidden md:flex items-center gap-3">
           <Link to="/design-system">
-            <Button variant="ghost" size="sm" leftIcon={<Palette className="w-3.5 h-3.5 text-[#6C63FF]" />}>
+            <Button variant="ghost" size="sm" leftIcon={<Palette className="w-3.5 h-3.5 text-[#2F6BFF]" />}>
               Design System
             </Button>
           </Link>
@@ -72,7 +72,7 @@ export const Navbar = () => {
             aria-label="Basculer le thème"
             title={`Basculer en mode ${theme === 'dark' ? 'clair' : 'sombre'}`}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-[#F59E0B]" /> : <Moon className="w-4 h-4 text-[#6C63FF]" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-[#F59E0B]" /> : <Moon className="w-4 h-4 text-[#2F6BFF]" />}
           </button>
 
           {isAuthenticated && user ? (

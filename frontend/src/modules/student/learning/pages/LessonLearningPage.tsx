@@ -175,7 +175,7 @@ export const LessonLearningPage: React.FC = () => {
         )}
 
         {lesson.contenuTexte && (
-          <div className="p-5 rounded-2xl bg-[#070C1F]/80 border border-white/10 text-xs sm:text-sm leading-relaxed text-slate-200 whitespace-pre-line font-sans">
+          <div className="p-5 rounded-2xl bg-[var(--ql-panel)] border border-white/10 text-xs sm:text-sm leading-relaxed text-slate-200 whitespace-pre-line font-sans">
             {lesson.contenuTexte}
           </div>
         )}

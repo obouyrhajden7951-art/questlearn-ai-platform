@@ -28,6 +28,7 @@ class ProgressionEtudiant extends Model
         'idUtilisateur',
         'idSalle',
         'statutProgressionEtudiant',
+        'scoreSalle',
         'dateDeblocage',
         'dateCompletion',
         'sourceDeblocage',
@@ -36,6 +37,7 @@ class ProgressionEtudiant extends Model
     protected function casts(): array
     {
         return [
+            'scoreSalle' => 'float',
             'dateDeblocage' => 'datetime',
             'dateCompletion' => 'datetime',
         ];

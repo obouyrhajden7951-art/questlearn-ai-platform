@@ -12,9 +12,14 @@ class EtudiantRessourceResource extends JsonResource
         return [
             'idRessource' => $this->idRessource,
             'idLecon' => $this->idLecon,
+            'idChapitre' => $this->idChapitre,
             'titreRessource' => $this->titreRessource,
             'typeRessource' => $this->typeRessource,
             'descriptionRessource' => $this->descriptionRessource,
+            'tailleOctets' => $this->tailleOctets,
+            'mimeTypeReel' => $this->mimeTypeReel,
+            'estTelechargeable' => $this->estTelechargeable ?? true,
+            'estPresentation' => (bool) ($this->estPresentation ?? false),
             'telechargementUrl' => url("/api/etudiant/ressources/{$this->idRessource}/fichier"),
         ];
     }

@@ -78,8 +78,8 @@ export const StudentLevelBar = ({ variant = 'compact', className }: StudentLevel
         to="/student/results"
         title={`Niveau ${level.level} — ${level.title} · ${totalXP} XP`}
         className={cn(
-          'hidden xl:flex items-center gap-3 pl-2 pr-4 py-1.5 rounded-2xl border transition-colors',
-          'bg-[var(--ql-card-bg)] border-[var(--ql-card-border)] hover:border-[#F5B83D]/60',
+          'hidden xl:flex items-center gap-3 h-11 pl-2 pr-4 rounded-full border transition-colors backdrop-blur-xl',
+          'bg-[var(--ql-card-bg)] border-[var(--ql-card-border)] hover:border-[#F5B83D]/60 shadow-[0_10px_28px_-14px_rgba(47,60,160,0.4)]',
           className
         )}
       >
@@ -102,7 +102,7 @@ export const StudentLevelBar = ({ variant = 'compact', className }: StudentLevel
   return (
     <div
       className={cn(
-        'rounded-3xl border p-4 sm:p-5 backdrop-blur-xl',
+        'rounded-[28px] border p-4 sm:p-5 backdrop-blur-xl',
         'bg-[var(--ql-card-bg)] border-[var(--ql-card-border)] shadow-[var(--ql-card-shadow)]',
         className
       )}

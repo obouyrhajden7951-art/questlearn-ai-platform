@@ -15,6 +15,8 @@ class SendChatMessageRequest extends FormRequest
     {
         return [
             'message' => 'required|string|min:1|max:2000',
+            'idDefi' => 'nullable|integer|exists:defi,idDefi',
+            'niveauIndice' => 'nullable|integer|between:0,3',
         ];
     }
 }

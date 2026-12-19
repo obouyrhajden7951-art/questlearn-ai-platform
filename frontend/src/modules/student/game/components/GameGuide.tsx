@@ -1,8 +1,14 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { AIAvatar } from '@/components/ai/AIAvatar'
 import { Badge } from '@/components/ui/Badge'
-import { Sparkles, MessageSquare, ChevronRight, X } from 'lucide-react'
+import { Sparkles, MessageSquare, X, Send, Lightbulb, Loader2 } from 'lucide-react'
+import { studentCompanionService } from '../services/StudentCompanionService'
 import type { AICompanionGuide } from '../types/game.types'
+
+interface ChatMessage {
+  role: 'user' | 'ia'
+  texte: string
+}
 
 interface GameGuideProps {
   companion: AICompanionGuide
@@ -11,10 +17,45 @@ interface GameGuideProps {
 
 export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }) => {
   const [isExpanded, setIsExpanded] = useState(true)
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
+  const [saisie, setSaisie] = useState('')
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
 
   const activeMessage = currentRoomId && companion.messagesContextuels[currentRoomId]
     ? companion.messagesContextuels[currentRoomId]
     : companion.conseilSalleCourante
+
+  // Une conversation de compagnon est liée à la salle courante.
+  useEffect(() => {
+    studentCompanionService.reset()
+    setChatMessages([])
+    setErreur(null)
+  }, [currentRoomId])
+
+  const envoyer = async (texte: string, niveauIndice?: number) => {
+    const contenu = texte.trim()
+    if (((!contenu && !niveauIndice) || envoi)) return
+    setEnvoi(true)
+    setErreur(null)
+    try {
+      const data = await studentCompanionService.envoyer(
+        contenu || `Donne-moi un indice de niveau ${niveauIndice} pour cette salle.`,
+        { idSalle: currentRoomId, niveauIndice },
+      )
+      const reponse = data?.aiMessage?.contenuMessageIA
+      setChatMessages((prev) => [
+        ...prev,
+        { role: 'user', texte: contenu || `Indice ${niveauIndice}` },
+        ...(reponse ? [{ role: 'ia' as const, texte: reponse }] : []),
+      ])
+      setSaisie('')
+    } catch (err: any) {
+      setErreur(err?.response?.data?.message || "Le compagnon n'est pas disponible pour le moment.")
+    } finally {
+      setEnvoi(false)
+    }
+  }
 
   if (!isExpanded) {
     return (
@@ -67,13 +108,54 @@ export const GameGuide: React.FC<GameGuideProps> = ({ companion, currentRoomId }
         </div>
       </div>
 
-      {/* Note d'information statique (sans appel automatique d'API IA) */}
-      <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
-        <span>Analyse contextuelle passive</span>
-        <span className="text-cyan-400 flex items-center gap-1 font-semibold">
-          Prêt pour la mission
-          <ChevronRight className="w-3 h-3" />
-        </span>
+      {/* Chat réel avec le compagnon IA (RAG + indices progressifs) */}
+      <div className="space-y-2 pt-1">
+        {chatMessages.length > 0 && (
+          <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl border border-white/10 bg-black/30 p-3">
+            {chatMessages.map((message, index) => (
+              <p key={index} className={`text-xs leading-relaxed ${message.role === 'user' ? 'text-cyan-200' : 'text-gray-200'}`}>
+                <strong>{message.role === 'user' ? 'Toi' : companion.nom} :</strong> {message.texte}
+              </p>
+            ))}
+          </div>
+        )}
+        {erreur && <p role="alert" className="text-[11px] text-amber-300">{erreur}</p>}
+        <div className="flex gap-2">
+          <input
+            value={saisie}
+            onChange={(event) => setSaisie(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                void envoyer(saisie)
+              }
+            }}
+            placeholder={`Demander à ${companion.nom}…`}
+            className="flex-1 rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-gray-500"
+          />
+          <button
+            type="button"
+            aria-label="Envoyer"
+            disabled={envoi || !saisie.trim()}
+            onClick={() => void envoyer(saisie)}
+            className="cursor-pointer rounded-xl border border-cyan-400/40 bg-cyan-500/20 px-3 text-cyan-300 disabled:opacity-40"
+          >
+            {envoi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {[1, 2, 3].map((niveau) => (
+            <button
+              key={niveau}
+              type="button"
+              disabled={envoi}
+              onClick={() => void envoyer('', niveau)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-200 disabled:opacity-40"
+            >
+              <Lightbulb className="h-3 w-3" /> Indice {niveau}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

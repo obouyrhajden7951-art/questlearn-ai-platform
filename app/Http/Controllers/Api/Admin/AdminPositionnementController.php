@@ -18,6 +18,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use App\Services\AI\CloudflareAIException;
+use App\Services\Positionnement\PositionnementAiGenerationService;
+use App\Services\Rag\RagRetrievalService;
+use RuntimeException;
 
 class AdminPositionnementController extends Controller
 {
@@ -247,6 +251,94 @@ class AdminPositionnementController extends Controller
 
         return response()->json([
             'data' => new ResultatPositionnementResource($resultat),
+        ], 200, [], JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    /**
+     * Génère un brouillon de questions QCM via l'IA Cloudflare (optionnel).
+     * Rien n'est persisté : l'admin relit puis ajoute les questions choisies
+     * via l'endpoint classique de création de questions.
+     */
+    public function generateQuestions(Request $request, PositionnementAiGenerationService $ai, RagRetrievalService $ragService): JsonResponse
+    {
+        $validated = $request->validate([
+            'theme' => ['required', 'string', 'max:200'],
+            'nombreQuestions' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'contexte' => ['nullable', 'string', 'max:1000'],
+            'idChapitre' => ['nullable', 'integer', 'exists:chapitre,idChapitre'],
+        ]);
+
+        $sources = [];
+        $ragContextText = null;
+        if (! empty($validated['idChapitre'])) {
+            $ragResult = $ragService->retrieve((int) $validated['idChapitre'], $validated['theme'], 5);
+            $sources = $ragResult['sources'] ?? [];
+            $extraits = [];
+            foreach ($sources as $source) {
+                $texte = trim((string) ($source['excerpt'] ?? $source['texte'] ?? $source['content'] ?? ''));
+                if ($texte !== '') {
+                    $extraits[] = $texte;
+                }
+            }
+            $ragContextText = $extraits !== [] ? implode("\n", $extraits) : null;
+        }
+
+        try {
+            $questions = $ai->generateDraft(
+                $validated['theme'],
+                (int) ($validated['nombreQuestions'] ?? 5),
+                $validated['contexte'] ?? null,
+                $ragContextText,
+            );
+        } catch (CloudflareAIException $e) {
+            if ($e->category === CloudflareAIException::CATEGORY_CONFIG_MISSING) {
+                return response()->json([
+                    'message' => "La génération IA n'est pas configurée sur ce serveur (Cloudflare Workers AI). Créez les questions manuellement en attendant.",
+                ], 503);
+            }
+
+            return response()->json([
+                'message' => 'La génération IA a échoué. Réessayez dans un instant ou créez les questions manuellement.',
+            ], 502);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        return response()->json([
+            'questions' => $questions,
+            'source' => 'cloudflare',
+            'sources' => $sources,
+        ]);
+    }
+
+    /**
+     * Enregistre la validation admin d'un diagnostic (statut + commentaire).
+     * Le score et le niveau estimé ne sont jamais modifiés ici.
+     */
+    public function validateDiagnostic(Request $request, int $id, int $studentId): JsonResponse
+    {
+        $validated = $request->validate([
+            'statutValidation' => ['required', 'in:VALIDE,REVISE'],
+            'commentaireAdmin' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $resultat = ResultatPositionnement::where('idTest', $id)
+            ->where('idUtilisateur', $studentId)
+            ->first();
+
+        if (!$resultat) {
+            return response()->json(['message' => 'Résultat introuvable pour cet étudiant et ce test.'], 404);
+        }
+
+        $resultat->update([
+            'statutValidation' => $validated['statutValidation'],
+            'commentaireAdmin' => $validated['commentaireAdmin'] ?? null,
+            'idAdminValidateur' => $request->user()->idUtilisateur,
+            'dateValidationDiagnostic' => now(),
+        ]);
+
+        return response()->json([
+            'data' => new ResultatPositionnementResource($resultat->fresh()->load('validateur')),
         ], 200, [], JSON_PRESERVE_ZERO_FRACTION);
     }
 }

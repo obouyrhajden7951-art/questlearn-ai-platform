@@ -4,8 +4,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginFormValues } from '../validation/auth.schema'
 import { authService } from '../services/authService'
-import { MOCK_CREDENTIALS } from '../services/MockAuthService'
-import { isMockEnabled } from '@/services/api'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
@@ -14,12 +12,13 @@ import { Alert } from '@/components/ui/Alert'
 import {
   Mail,
   ArrowRight,
-  ShieldCheck,
-  GraduationCap,
   Sparkles,
   Loader2,
   KeyRound,
+  GraduationCap,
+  ShieldCheck,
 } from 'lucide-react'
+import { isMockEnabled } from '@/services/api'
 
 export const LoginForm = () => {
   const navigate = useNavigate()
@@ -28,8 +27,6 @@ export const LoginForm = () => {
 
   const [authError, setAuthError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const mockActive = isMockEnabled()
-
   const {
     register,
     handleSubmit,
@@ -40,9 +37,17 @@ export const LoginForm = () => {
     defaultValues: {
       email: '',
       motDePasse: '',
-      rememberMe: true,
+      rememberMe: false,
     },
   })
+  const mockActive = isMockEnabled()
+
+  const handlePrefillAccount = async (role: 'STUDENT' | 'ADMIN') => {
+    const { MOCK_CREDENTIALS } = await import('../services/MockAuthService')
+    const credentials = MOCK_CREDENTIALS[role]
+    setValue('email', credentials.email, { shouldValidate: true })
+    setValue('motDePasse', credentials.password, { shouldValidate: true })
+  }
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true)
@@ -55,7 +60,7 @@ export const LoginForm = () => {
         rememberMe: data.rememberMe,
       })
 
-      setAuth(response.utilisateur, response.token, data.rememberMe ?? true)
+      setAuth(response.utilisateur, response.token, data.rememberMe ?? false)
 
       const from = (location.state as { from?: { pathname?: string } })?.from?.pathname
       const role = response.utilisateur.role
@@ -79,13 +84,6 @@ export const LoginForm = () => {
     } finally {
       setIsLoading(false)
     }
-  }
-
-  const handlePrefillAccount = (accountType: 'ADMIN' | 'STUDENT') => {
-    const creds = accountType === 'ADMIN' ? MOCK_CREDENTIALS.ADMIN : MOCK_CREDENTIALS.STUDENT
-    setValue('email', creds.email, { shouldValidate: true })
-    setValue('motDePasse', creds.password, { shouldValidate: true })
-    setAuthError(null)
   }
 
   return (

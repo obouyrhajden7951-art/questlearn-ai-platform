@@ -11,9 +11,14 @@ interface LaravelUserPayload {
   prenomUtilisateur?: string
   prenom?: string
   email: string
+  telephone?: string | null
+  niveauEtude?: string | null
+  etablissement?: string | null
   role: 'ADMIN' | 'ETUDIANT'
-  statut?: 'ACTIF' | 'INACTIF' | 'SUSPENDU'
+  statut?: 'ACTIF' | 'INACTIF' | 'SUSPENDU' | 'EN_ATTENTE' | 'VALIDE' | 'REFUSE'
+  statutCompte?: 'EN_ATTENTE' | 'VALIDE' | 'REFUSE' | 'SUSPENDU'
   dateCreation?: string
+  dateCreationUtilisateur?: string
   derniereConnexion?: string | null
   soldeEtoiles?: number
   idGroupe?: number | null
@@ -26,9 +31,13 @@ export function mapSanctumUser(payload: LaravelUserPayload): User {
     nom: payload.nomUtilisateur ?? payload.nom ?? '',
     prenom: payload.prenomUtilisateur ?? payload.prenom ?? '',
     email: payload.email,
+    telephone: payload.telephone ?? null,
+    niveauEtude: payload.niveauEtude ?? null,
+    etablissement: payload.etablissement ?? null,
     role: payload.role,
-    statut: payload.statut ?? 'ACTIF',
-    dateCreation: payload.dateCreation,
+    statut: payload.statutCompte ?? payload.statut ?? 'ACTIF',
+    statutCompte: payload.statutCompte,
+    dateCreation: payload.dateCreation ?? payload.dateCreationUtilisateur,
     derniereConnexion: payload.derniereConnexion ?? null,
     soldeEtoiles: payload.soldeEtoiles,
     idGroupe: payload.idGroupe ?? null,
@@ -80,7 +89,7 @@ export class SanctumAuthService implements IAuthService {
       }
 
       const utilisateur = mapSanctumUser(rawUser)
-      const rememberMe = credentials.rememberMe ?? true
+      const rememberMe = credentials.rememberMe ?? false
       storageService.setToken(response.data.token, rememberMe)
       storageService.setUser(utilisateur, rememberMe)
 
@@ -129,10 +138,28 @@ export class SanctumAuthService implements IAuthService {
     return { token, utilisateur: user }
   }
 
-  async requestPasswordReset(_email: string): Promise<{ success: boolean; message: string }> {
-    throw new Error(
-      'La réinitialisation du mot de passe doit être effectuée par votre administrateur académique.'
-    )
+  async requestPasswordReset(email: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>('/auth/forgot-password', {
+        email: email.trim(),
+      })
+      return { success: true, message: response.data.message }
+    } catch (err) {
+      throw extractApiError(err, 'Impossible de demander la réinitialisation du mot de passe.')
+    }
+  }
+
+  async resetPassword(input: {
+    token: string
+    email: string
+    password: string
+    password_confirmation: string
+  }): Promise<void> {
+    try {
+      await apiClient.post('/auth/reset-password', input)
+    } catch (err) {
+      throw extractApiError(err, 'Le lien de réinitialisation est invalide ou expiré.')
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { resetPasswordSchema, type ResetPasswordFormValues } from './validation/auth.schema'
@@ -13,11 +13,9 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle'
 
 export const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
-
   const token = searchParams.get('token') ?? ''
   const email = searchParams.get('email') ?? ''
 
@@ -40,9 +38,8 @@ export const ResetPasswordPage = () => {
         password_confirmation: data.password_confirmation,
       })
       setSuccess(true)
-      setTimeout(() => navigate('/login'), 1800)
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Le lien de réinitialisation est invalide ou expiré.')
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Le lien est invalide ou expiré.')
     } finally {
       setIsLoading(false)
     }
@@ -62,8 +59,7 @@ export const ResetPasswordPage = () => {
             Nouveau mot de passe
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Choisissez un nouveau mot de passe pour <strong>{email || 'votre compte'}</strong>.
-            Toutes vos sessions actuelles seront déconnectées.
+            Choisissez un mot de passe d’au moins 12 caractères pour {email || 'votre compte'}.
           </CardDescription>
         </CardHeader>
 
@@ -71,18 +67,23 @@ export const ResetPasswordPage = () => {
           {!token || !email ? (
             <div className="space-y-4">
               <Alert variant="error" title="Lien incomplet">
-                <p className="text-xs">Ce lien de réinitialisation est incomplet. Redemandez-en un depuis la page de récupération.</p>
+                <p className="text-xs">Ce lien est incomplet. Demandez-en un nouveau.</p>
               </Alert>
               <Link to="/forgot-password" className="block w-full">
-                <Button variant="secondary" className="w-full" leftIcon={<ArrowLeft className="w-4 h-4" />}>
-                  Demander un nouveau lien
-                </Button>
+                <Button variant="secondary" className="w-full">Demander un nouveau lien</Button>
               </Link>
             </div>
           ) : success ? (
-            <Alert variant="success" title="Mot de passe modifié">
-              <p className="text-xs">Redirection vers la connexion…</p>
-            </Alert>
+            <div className="space-y-4">
+              <Alert variant="success" title="Mot de passe modifié">
+                <p className="text-xs">Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
+              </Alert>
+              <Link to="/login" className="block w-full">
+                <Button variant="primary" className="w-full" leftIcon={<ArrowLeft className="w-4 h-4" />}>
+                  Retour à la connexion
+                </Button>
+              </Link>
+            </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <Input
@@ -109,12 +110,6 @@ export const ResetPasswordPage = () => {
               <Button type="submit" variant="primary" className="w-full" size="lg" isLoading={isLoading}>
                 Réinitialiser mon mot de passe
               </Button>
-              <div className="text-center pt-2">
-                <Link to="/login" className="text-xs font-semibold text-[#6366F1] hover:underline inline-flex items-center gap-1.5">
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Retour à la connexion</span>
-                </Link>
-              </div>
             </form>
           )}
         </CardContent>

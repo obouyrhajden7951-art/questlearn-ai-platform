@@ -36,6 +36,7 @@ class Tentative extends Model
         'nbEssais',
         'scoreTentative',
         'statutTentative',
+        'idEquipe',
     ];
 
     protected function casts(): array
@@ -77,6 +78,11 @@ class Tentative extends Model
     public function reponses(): HasMany
     {
         return $this->hasMany(ReponseEtudiant::class, 'idTentative', 'idTentative');
+    }
+
+    public function equipe(): BelongsTo
+    {
+        return $this->belongsTo(EquipeDefi::class, 'idEquipe', 'idEquipe');
     }
 
     /** Note sur 5 étoiles à partir du score sur 10. */

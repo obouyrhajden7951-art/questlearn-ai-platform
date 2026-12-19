@@ -25,6 +25,10 @@ class SecurityHeaders
             "default-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
         );
 
+        if ($request->is('api/*')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

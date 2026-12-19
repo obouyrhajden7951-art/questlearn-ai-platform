@@ -11,6 +11,7 @@ use App\Services\Statistics\HistoriqueActiviteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
 use Throwable;
 
 class AuthController extends Controller
@@ -31,7 +32,7 @@ class AuthController extends Controller
         $user = $this->authService->register($request->validated());
 
         return response()->json([
-            'message' => 'Inscription réussie',
+            'message' => 'Inscription enregistrée. Votre compte est en attente de validation par un administrateur.',
             'user' => new UtilisateurResource($user),
         ], 201);
     }
@@ -65,6 +66,51 @@ class AuthController extends Controller
             'token' => $token,
             'user' => new UtilisateurResource($user),
         ], 200);
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+        ]);
+
+        $status = Password::sendResetLink(['email' => mb_strtolower(trim($validated['email']))]);
+        if ($status === Password::RESET_THROTTLED) {
+            return response()->json(['message' => 'Veuillez patienter avant de demander un autre lien.'], 429);
+        }
+
+        return response()->json([
+            'message' => 'Si un compte existe pour cet e-mail, un lien de réinitialisation vient d’être envoyé.',
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:150'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'password_confirmation' => ['required', 'string', 'min:12'],
+        ]);
+
+        $status = Password::reset(
+            [
+                'email' => mb_strtolower(trim($validated['email'])),
+                'token' => $validated['token'],
+                'password' => $validated['password'],
+                'password_confirmation' => $validated['password_confirmation'],
+            ],
+            function ($user, string $password): void {
+                $user->forceFill(['motDePasse' => $password])->save();
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json(['message' => 'Le lien de réinitialisation est invalide ou expiré.'], 422);
+        }
+
+        return response()->json(['message' => 'Mot de passe réinitialisé avec succès.']);
     }
 
     /**

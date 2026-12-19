@@ -7,8 +7,24 @@ export interface GameRoom {
   descriptionSalleJeu?: string | null
   ordreSalleJeu: number
   typeSalle: 'NIVEAU' | 'TEST_FINAL'
+  scoreMinimumSalle?: number | null
+  nbActivitesObligatoires?: number | null
+  activitesIndispensablesJson?: number[] | null
+  deblocageSequentielDefis?: boolean
+  cleRequiseCode?: string | null
   chapitre?: { idChapitre: number; titreChapitre: string; idCours: number } | null
   typesDefisActifs?: string[]
+  defis?: Array<{
+    idDefi: number
+    titreDefi?: string | null
+    typeDefi: string
+    statutValidation: string
+    dateRetrait?: string | null
+    ordreDefi?: number
+    estObligatoire?: boolean
+    estCollaboratif?: boolean
+    tailleEquipeMax?: number | null
+  }>
 }
 
 export interface RoomPayload {
@@ -17,6 +33,11 @@ export interface RoomPayload {
   ordreSalleJeu: number
   typeSalle: 'NIVEAU' | 'TEST_FINAL'
   idChapitre?: number | null
+  scoreMinimumSalle?: number | null
+  nbActivitesObligatoires?: number | null
+  activitesIndispensablesJson?: number[] | null
+  deblocageSequentielDefis?: boolean
+  cleRequiseCode?: string | null
 }
 
 class RoomService {
@@ -48,6 +69,24 @@ class RoomService {
     const response = await adminFetch(`${this.baseUrl}/${id}`, { method: 'DELETE', headers: this.headers() })
     const json = await response.json().catch(() => ({}))
     if (!response.ok) throw new Error(json?.message || 'La suppression de la salle a échoué.')
+  }
+
+  /** Réordonne les défis d'une salle (liste complète des IDs). */
+  async reordonnerDefis(idSalle: number, ordre: number[]): Promise<void> {
+    const response = await adminFetch(`${this.baseUrl}/${idSalle}/defis/ordre`, {
+      method: 'PUT', headers: this.headers(), body: JSON.stringify({ ordre }),
+    })
+    const json = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(json?.message || 'Le réordonnancement des défis a échoué.')
+  }
+
+  /** Met à jour les options d'un défi (obligatoire, collaboratif, ordre…). */
+  async updateDefi(idDefi: number, payload: Record<string, unknown>): Promise<void> {
+    const response = await adminFetch(`/api/admin/defis/${idDefi}`, {
+      method: 'PUT', headers: this.headers(), body: JSON.stringify(payload),
+    })
+    const json = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(json?.message || 'La mise à jour du défi a échoué.')
   }
 }
 export const roomService = new RoomService()

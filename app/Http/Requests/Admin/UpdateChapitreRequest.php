@@ -17,6 +17,7 @@ class UpdateChapitreRequest extends FormRequest
             'titreChapitre' => ['sometimes', 'required', 'string', 'max:200'],
             'descriptionChapitre' => ['nullable', 'string'],
             'ordreChapitre' => ['sometimes', 'required', 'integer', 'min:1'],
+            'statutPublication' => ['sometimes', 'string', 'in:BROUILLON,PUBLIE'],
         ];
     }
 

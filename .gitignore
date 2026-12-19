@@ -1,5 +1,15 @@
 /vendor
 /.env
+/.env.*
+!/.env.example
+!/.env.production.example
+/frontend/.env
+/frontend/.env.*
+!/frontend/.env.example
+!/frontend/.env.production.example
+/rag_service/.env
+/rag_service/.env.*
+!/rag_service/.env.example
 /storage/*.key
 /bootstrap/cache/*.php
 /storage/framework/cache/data/*
@@ -7,6 +17,7 @@
 /storage/framework/views/*
 node_modules/
 /frontend/node_modules/
+/frontend/dist/
 /storage/logs/*.log
 *.bak-*
 composer.json.bak-*
@@ -14,3 +25,10 @@ questlearn_ai_final_v3.sql
 .venv/
 __pycache__/
 *.pyc
+
+# Fichiers générés à l'exécution / dumps de base (ne pas pousser)
+/storage/app/private/
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/app/ai_analyses/
+/storage/app/*.sql

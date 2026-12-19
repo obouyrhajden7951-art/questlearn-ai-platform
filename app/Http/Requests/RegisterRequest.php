@@ -6,17 +6,29 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $merge = [];
+        if ($this->has('motDePasseConfirmation') && ! $this->has('motDePasse_confirmation')) {
+            $merge['motDePasse_confirmation'] = $this->input('motDePasseConfirmation');
+        }
+        if ($this->has('nom') && ! $this->has('nomUtilisateur')) {
+            $merge['nomUtilisateur'] = $this->input('nom');
+        }
+        if ($this->has('prenom') && ! $this->has('prenomUtilisateur')) {
+            $merge['prenomUtilisateur'] = $this->input('prenom');
+        }
+        if ($merge !== []) {
+            $this->merge($merge);
+        }
+    }
+
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -25,13 +37,15 @@ class RegisterRequest extends FormRequest
             'nomUtilisateur' => ['required', 'string', 'max:100'],
             'prenomUtilisateur' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:utilisateur,email'],
-            'motDePasse' => ['required', 'string', 'min:8', 'max:255'],
+            'motDePasse' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+            'motDePasse_confirmation' => ['required', 'string'],
+            'telephone' => ['nullable', 'string', 'max:30'],
+            'niveauEtude' => ['nullable', 'string', 'max:100'],
+            'etablissement' => ['nullable', 'string', 'max:150'],
         ];
     }
 
     /**
-     * Custom messages for validation errors.
-     *
      * @return array<string, string>
      */
     public function messages(): array
@@ -48,6 +62,8 @@ class RegisterRequest extends FormRequest
             'motDePasse.required' => 'Le mot de passe est obligatoire.',
             'motDePasse.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
             'motDePasse.max' => 'Le mot de passe ne doit pas dépasser 255 caractères.',
+            'motDePasse.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
+            'motDePasse_confirmation.required' => 'La confirmation du mot de passe est obligatoire.',
         ];
     }
 }

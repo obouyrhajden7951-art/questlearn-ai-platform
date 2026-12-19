@@ -1,47 +1,42 @@
-import { useState, useRef, useEffect } from 'react'
-import { Bell, CheckCheck, AlertCircle, Award, Sparkles, X } from 'lucide-react'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { Bell, CheckCheck, AlertCircle, Award, Sparkles, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { apiClient, isMockEnabled } from '@/services/api'
+import { useAuthStore } from '@/stores/useAuthStore'
 
-export interface NotificationItem {
-  id: string
-  title: string
+export interface UserNotificationItem {
+  idNotificationUser: number
+  typeNotification: string
+  titre: string
   message: string
-  time: string
-  type: 'alert' | 'reward' | 'ai'
-  isRead: boolean
+  estLue: boolean
+  dateCreation: string | null
 }
 
 export const NotificationPopover = () => {
+  const { isAuthenticated } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    {
-      id: '1',
-      title: 'Alerte Pédagogique (3 échecs)',
-      message: 'Lucas Martin a échoué 3 fois sur le défi AES. Remédiation requise.',
-      time: 'Il y a 10 min',
-      type: 'alert',
-      isRead: false,
-    },
-    {
-      id: '2',
-      title: 'Récompense débloquée',
-      message: 'Alex Dupont a terminé la Salle 1 avec 5 étoiles intactes.',
-      time: 'Il y a 1 heure',
-      type: 'reward',
-      isRead: false,
-    },
-    {
-      id: '3',
-      title: 'Diagnostic Ada IA',
-      message: 'Analyse cognitive complétée pour le groupe Cyber 2026.',
-      time: 'Il y a 2 heures',
-      type: 'ai',
-      isRead: true,
-    },
-  ])
-
+  const [notifications, setNotifications] = useState<UserNotificationItem[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
   const menuRef = useRef<HTMLDivElement>(null)
-  const unreadCount = notifications.filter((n) => !n.isRead).length
+
+  const loadNotifications = useCallback(async () => {
+    if (!isAuthenticated || isMockEnabled()) return
+    try {
+      const response = await apiClient.get<{
+        notifications?: UserNotificationItem[]
+        unreadCount?: number
+      }>('/notifications')
+      setNotifications(Array.isArray(response.data.notifications) ? response.data.notifications : [])
+      setUnreadCount(Number(response.data.unreadCount ?? 0))
+    } catch {
+      /* ne pas bloquer l'interface si le polling échoue ponctuellement */
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    void loadNotifications()
+  }, [loadNotifications])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -49,16 +44,38 @@ export const NotificationPopover = () => {
         setIsOpen(false)
       }
     }
-    if (isOpen) document.addEventListener('mousedown', handleClickOutside)
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      void loadNotifications()
+    }
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isOpen])
+  }, [isOpen, loadNotifications])
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+  const markAsRead = async (id: number) => {
+    try {
+      await apiClient.patch(`/notifications/${id}/read`)
+      setNotifications((prev) => prev.map((n) => (n.idNotificationUser === id ? { ...n, estLue: true } : n)))
+      setUnreadCount((c) => Math.max(0, c - 1))
+    } catch {
+      /* ignoré */
+    }
   }
 
-  const removeNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
+  const markAllAsRead = async () => {
+    try {
+      await apiClient.post('/notifications/read-all')
+      setNotifications((prev) => prev.map((n) => ({ ...n, estLue: true })))
+      setUnreadCount(0)
+    } catch {
+      /* ignoré */
+    }
+  }
+
+  const iconFor = (type: string) => {
+    if (type === 'NOUVELLE_INSCRIPTION') return <UserPlus className="w-4 h-4 text-[#6366F1]" />
+    if (type === 'COMPTE_VALIDE' || type === 'COMPTE_REACTIVE') return <Award className="w-4 h-4 text-[#10B981]" />
+    if (type === 'COMPTE_REFUSE' || type === 'COMPTE_SUSPENDU') return <AlertCircle className="w-4 h-4 text-[#EF4444]" />
+    return <Sparkles className="w-4 h-4 text-[#06B6D4]" />
   }
 
   return (
@@ -81,9 +98,11 @@ export const NotificationPopover = () => {
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#0C1739] border border-[#E2E8F0] dark:border-[#1B2B5E] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between px-3 py-2 border-b border-[#E2E8F0] dark:border-[#1B2B5E]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider">Notifications</span>
+              <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider">
+                Notifications
+              </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#EF4444]/15 text-[#EF4444]">
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EF4444]/15 text-[#EF4444]">
                   {unreadCount}
                 </span>
               )}
@@ -103,32 +122,26 @@ export const NotificationPopover = () => {
               <p className="p-6 text-center text-xs text-gray-400">Aucune notification</p>
             ) : (
               notifications.map((item) => (
-                <div
-                  key={item.id}
+                <button
+                  type="button"
+                  key={item.idNotificationUser}
+                  onClick={() => !item.estLue && void markAsRead(item.idNotificationUser)}
                   className={cn(
                     'p-3 flex items-start justify-between gap-3 transition-colors',
-                    item.isRead ? 'opacity-70' : 'bg-[#2F6BFF]/5'
+                    item.estLue ? 'opacity-70' : 'bg-[#2F6BFF]/5'
                   )}
                 >
-                  <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5">
-                      {item.type === 'alert' && <AlertCircle className="w-4 h-4 text-[#EF4444]" />}
-                      {item.type === 'reward' && <Award className="w-4 h-4 text-[#F59E0B]" />}
-                      {item.type === 'ai' && <Sparkles className="w-4 h-4 text-[#06B6D4]" />}
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.title}</p>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{item.message}</p>
-                      <span className="text-[10px] text-gray-400 mt-1 block">{item.time}</span>
-                    </div>
+                  <div className="mt-0.5 shrink-0">{iconFor(item.typeNotification)}</div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.titre}</p>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{item.message}</p>
+                    {item.dateCreation && (
+                      <span className="text-[10px] text-gray-400 mt-1 block">
+                        {item.dateCreation.slice(0, 16).replace('T', ' ')}
+                      </span>
+                    )}
                   </div>
-                  <button
-                    onClick={() => removeNotification(item.id)}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
+                </button>
               ))
             )}
           </div>

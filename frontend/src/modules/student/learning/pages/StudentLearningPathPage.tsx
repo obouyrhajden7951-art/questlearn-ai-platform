@@ -37,42 +37,8 @@ interface AcademyRoomCard {
   roomId?: number
 }
 
-const CORE_ACADEMY_ROOMS: Array<{
-  theme: RoomThemeKey
-  salleNom: string
-  titre: string
-  niveau: string
-  chapitres: number
-}> = [
-  {
-    theme: 'architecture',
-    salleNom: 'Salle 01 — Architecture',
-    titre: 'Architecture des ordinateurs',
-    niveau: 'Niveau 1 • Fondations',
-    chapitres: 3,
-  },
-  {
-    theme: 'os',
-    salleNom: 'Salle 02 — Systèmes',
-    titre: "Systèmes d'exploitation",
-    niveau: 'Niveau 2 • Noyau & Processus',
-    chapitres: 4,
-  },
-  {
-    theme: 'network',
-    salleNom: 'Salle 03 — Réseaux',
-    titre: 'Réseaux informatiques',
-    niveau: 'Niveau 3 • Protocoles & Sécurité',
-    chapitres: 4,
-  },
-  {
-    theme: 'programming',
-    salleNom: 'Salle 04 — Code',
-    titre: 'Programmation',
-    niveau: 'Niveau 4 • Algorithmique & Logique',
-    chapitres: 3,
-  },
-]
+const THEMES: RoomThemeKey[] = ['architecture', 'os', 'network', 'programming', 'ai']
+const themeForIndex = (i: number): RoomThemeKey => THEMES[i % THEMES.length]
 
 export const StudentLearningPathPage: React.FC = () => {
   const navigate = useNavigate()
@@ -108,43 +74,47 @@ export const StudentLearningPathPage: React.FC = () => {
   const coursRecommande =
     path.cours.find((c) => c.idCours === path.coursRecommandeId) || path.cours[0]
 
-  // Fusionne les salles du monde de jeu avec les 4 salles informatiques thématiques
-  const rpgRooms: AcademyRoomCard[] = CORE_ACADEMY_ROOMS.map((core, idx) => {
-    const serverRoom = world?.salles[idx]
-    const linkedCourse = path.cours[idx]
-
-    const statut: AcademyRoomCard['statut'] = serverRoom
-      ? serverRoom.statut
-      : idx === 0
-        ? 'COMPLETED'
-        : idx === 1
-          ? 'IN_PROGRESS'
-          : idx === 2
-            ? 'AVAILABLE'
-            : 'LOCKED'
-
-    const progression =
-      serverRoom?.progressionPourcentage ??
-      linkedCourse?.progressionPourcentage ??
-      (statut === 'COMPLETED' ? 100 : statut === 'IN_PROGRESS' ? 55 : 0)
-
-    return {
-      id: idx + 1,
-      code: `0${idx + 1}`,
-      titre: serverRoom?.titreSalle || core.titre,
-      salleNom: serverRoom?.nomSalle || core.salleNom,
-      theme: core.theme,
-      niveau: core.niveau,
-      chapitresCount: linkedCourse?.nbChapitres || core.chapitres,
-      progression,
-      statut,
-      conditionDeblocage:
-        serverRoom?.conditionDeblocage ||
-        `Valide la Salle 0${idx} pour débloquer l'accès à ce secteur.`,
-      courseId: linkedCourse?.idCours ?? 1,
-      roomId: serverRoom?.idSalle ?? idx + 1,
-    }
-  })
+  // Donn?es dynamiques : salles r?elles du parcours (monde de jeu), sinon fallback sur les cours.
+  const serverRooms = world?.salles ?? []
+  const rpgRooms: AcademyRoomCard[] = serverRooms.length > 0
+    ? serverRooms.map((room, idx) => {
+        const linkedCourse = path.cours[idx]
+        return {
+          id: room.idSalle,
+          code: String(room.ordreSalle || idx + 1).padStart(2, '0'),
+          titre: room.titreSalle || room.nomSalle || `Salle ${idx + 1}`,
+          salleNom: room.nomSalle || `Salle ${String(idx + 1).padStart(2, '0')}`,
+          theme: themeForIndex(idx),
+          niveau: `Niveau ${room.ordreSalle || idx + 1}`,
+          chapitresCount: linkedCourse?.nbChapitres ?? 0,
+          progression: Math.round(Number(room.progressionPourcentage ?? 0)),
+          statut: room.statut,
+          conditionDeblocage: room.conditionDeblocage || `Validez la salle pr?c?dente pour d?bloquer cette salle.`,
+          courseId: linkedCourse?.idCours,
+          roomId: room.idSalle,
+        }
+      })
+    : path.cours.map((cours, idx) => {
+        const statut: AcademyRoomCard['statut'] =
+          cours.statut === 'TERMINE' ? 'COMPLETED'
+          : cours.statut === 'EN_COURS' ? 'IN_PROGRESS'
+          : cours.statut === 'VERROUILLE' ? 'LOCKED'
+          : 'AVAILABLE'
+        return {
+          id: cours.idCours,
+          code: String(idx + 1).padStart(2, '0'),
+          titre: cours.titre,
+          salleNom: `Salle ${String(idx + 1).padStart(2, '0')}`,
+          theme: themeForIndex(idx),
+          niveau: `Niveau ${idx + 1}`,
+          chapitresCount: cours.nbChapitres || 0,
+          progression: Math.round(Number(cours.progressionPourcentage ?? 0)),
+          statut,
+          conditionDeblocage: `Validez le module pr?c?dent pour d?bloquer ce module.`,
+          courseId: cours.idCours,
+          roomId: undefined,
+        }
+      })
 
   const unlockedCount = rpgRooms.filter((r) => r.statut !== 'LOCKED').length
 
@@ -307,30 +277,32 @@ export const StudentLearningPathPage: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <button
                       type="button"
-                      onClick={() => navigate(`/student/game/rooms/${room.roomId}`)}
+                      onClick={() => room.roomId ? navigate(`/student/game/rooms/${room.roomId}`) : room.courseId && navigate(`/student/courses/${room.courseId}`)}
                       className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold text-[#060918] bg-gradient-to-r from-[#22D3EE] to-[#06B6D4] hover:brightness-110 transition-all cursor-pointer"
                     >
                       {isDone ? (
                         <>
                           <CheckCircle2 className="w-4 h-4" />
-                          <span>Revoir la salle</span>
+                          <span>{room.roomId ? 'Revoir la salle' : 'Revoir le module'}</span>
                         </>
                       ) : (
                         <>
                           <Play className="w-3.5 h-3.5 fill-current" />
-                          <span>Entrer dans la salle</span>
+                          <span>{room.roomId ? 'Entrer dans la salle' : 'Continuer le module'}</span>
                         </>
                       )}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/student/courses/${room.courseId}`)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 transition-all cursor-pointer"
-                    >
-                      <span>Cours</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    {room.courseId && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/student/courses/${room.courseId}`)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 transition-all cursor-pointer"
+                      >
+                        <span>Cours</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

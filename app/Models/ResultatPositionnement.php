@@ -25,6 +25,10 @@ class ResultatPositionnement extends Model
         'scoreResultatPositionnement',
         'niveauEstime',
         'datePassage',
+        'statutValidation',
+        'commentaireAdmin',
+        'idAdminValidateur',
+        'dateValidationDiagnostic',
     ];
 
     protected function casts(): array
@@ -32,6 +36,7 @@ class ResultatPositionnement extends Model
         return [
             'scoreResultatPositionnement' => 'float',
             'datePassage' => 'datetime',
+            'dateValidationDiagnostic' => 'datetime',
         ];
     }
 
@@ -43,6 +48,11 @@ class ResultatPositionnement extends Model
     public function test(): BelongsTo
     {
         return $this->belongsTo(TestPositionnement::class, 'idTest', 'idTest');
+    }
+
+    public function validateur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'idAdminValidateur', 'idUtilisateur');
     }
 
     public function reponses(): HasMany

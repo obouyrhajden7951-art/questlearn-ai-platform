@@ -25,7 +25,7 @@ class RagCourseIndexingService
      */
     public function syncCourse(int $courseId): array
     {
-        $course = Cours::with(['chapitres.lecons.ressources.transcription'])->find($courseId);
+        $course = Cours::with(['chapitres.lecons.ressources.transcription', 'chapitres.ressourcesDirectes.transcription'])->find($courseId);
         if (! $course) {
             throw new RagServiceException("Cours {$courseId} introuvable ; aucun appel de suppression n’a été effectué.");
         }
@@ -162,6 +162,17 @@ class RagCourseIndexingService
                 $this->ignore($result, 'CHAPITRE', "Chapitre {$chapter->idChapitre} : description vide.");
             }
 
+            foreach ($chapter->ressourcesDirectes as $resource) {
+                $documents = array_merge($documents, $this->buildResourceDocuments(
+                    $course,
+                    $chapter,
+                    null,
+                    $resource,
+                    $groupIds,
+                    $result,
+                ));
+            }
+
             foreach ($chapter->lecons as $lesson) {
                 $lessonTitle = $this->cleanText((string) $lesson->titreLecon);
                 $lessonBody = $this->cleanText((string) ($lesson->contenuLecon ?? ''));
@@ -174,7 +185,7 @@ class RagCourseIndexingService
                     "lesson:{$lesson->idLecon}",
                     (int) $course->idCours,
                     (int) $chapter->idChapitre,
-                    (int) $lesson->idLecon,
+                    $lesson !== null ? (int) $lesson->idLecon : null,
                     $lessonTitle,
                     'LECON',
                     "Cours : {$courseTitle}\nChapitre : {$chapterTitle}\nLeçon : {$lessonTitle}\nContenu : {$lessonBody}",
@@ -203,7 +214,7 @@ class RagCourseIndexingService
     private function buildResourceDocuments(
         Cours $course,
         \App\Models\Chapitre $chapter,
-        \App\Models\Lecon $lesson,
+        ?\App\Models\Lecon $lesson,
         Ressource $resource,
         array $groupIds,
         array &$result,
@@ -217,7 +228,7 @@ class RagCourseIndexingService
             $this->ignore($result, 'RESSOURCE', "Ressource {$resourceId} : {$extraction['reason']}");
         } else {
             $description = $this->cleanText((string) ($resource->descriptionRessource ?? ''));
-            $text = "Cours : {$course->titreCours}\nChapitre : {$chapter->titreChapitre}\nLeçon : {$lesson->titreLecon}\nRessource : {$resourceTitle}";
+            $text = "Cours : {$course->titreCours}\nChapitre : {$chapter->titreChapitre}".($lesson !== null ? "\nLeçon : {$lesson->titreLecon}" : '')."\nRessource : {$resourceTitle}";
             if ($description !== '') {
                 $text .= "\nDescription : {$description}";
             }
@@ -226,7 +237,7 @@ class RagCourseIndexingService
                 "resource:{$resourceId}",
                 (int) $course->idCours,
                 (int) $chapter->idChapitre,
-                (int) $lesson->idLecon,
+                $lesson !== null ? (int) $lesson->idLecon : null,
                 $resourceTitle,
                 'RESSOURCE',
                 $text,
@@ -258,10 +269,10 @@ class RagCourseIndexingService
             "transcription:{$transcriptionId}",
             (int) $course->idCours,
             (int) $chapter->idChapitre,
-            (int) $lesson->idLecon,
+            $lesson !== null ? (int) $lesson->idLecon : null,
             $transcriptTitle,
             'TRANSCRIPTION',
-            "Cours : {$course->titreCours}\nChapitre : {$chapter->titreChapitre}\nLeçon : {$lesson->titreLecon}\nRessource : {$resourceTitle}\nTranscription : {$transcriptText}",
+            "Cours : {$course->titreCours}\nChapitre : {$chapter->titreChapitre}".($lesson !== null ? "\nLeçon : {$lesson->titreLecon}" : '')."\nRessource : {$resourceTitle}\nTranscription : {$transcriptText}",
             $groupIds,
             $resourceId,
             $transcriptionId,

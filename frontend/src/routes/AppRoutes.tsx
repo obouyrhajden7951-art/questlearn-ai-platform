@@ -14,6 +14,8 @@ import { HomePage } from '@/features/home/HomePage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
+import { AuthGoogleCallbackPage } from '@/features/auth/AuthGoogleCallbackPage'
 import { DesignSystemPage } from '@/features/design-system/DesignSystemPage'
 import { ForbiddenPage } from '@/features/common/ForbiddenPage'
 import { NotFoundPage } from '@/features/common/NotFoundPage'
@@ -37,7 +39,9 @@ import { ChallengeValidationPage } from '@/modules/admin/challenges/pages/Challe
 import { RoomsPage } from '@/modules/admin/rooms/pages/RoomsPage'
 import { AdminExamsView } from '@/features/admin/views/AdminExamsView'
 import { AdminStatisticsView } from '@/features/admin/views/AdminStatisticsView'
+import { AdminPositioningPage } from '@/features/admin/positioning/pages/AdminPositioningPage'
 import { AdminSettingsView } from '@/features/admin/views/AdminSettingsView'
+import { AdminFeedbackPage } from '@/features/admin/feedback/AdminFeedbackPage'
 
 // Student Views
 import { StudentDashboardPage } from '@/modules/student/dashboard/pages/StudentDashboardPage'
@@ -56,6 +60,8 @@ import { StudentGameView } from '@/features/student/views/StudentGameView'
 import { StudentChallengesView } from '@/features/student/views/StudentChallengesView'
 import { StudentResultsView } from '@/features/student/views/StudentResultsView'
 import { StudentProfileView } from '@/features/student/views/StudentProfileView'
+import { StudentGroupsView } from '@/features/student/views/StudentGroupsView'
+import { StudentPositioningPage } from '@/modules/student/positioning/pages/StudentPositioningPage'
 import { StudentAIAssistantPage } from '@/modules/student/ai/pages/StudentAIAssistantPage'
 import { StudentRewardsPage } from '@/modules/student/rewards/pages/StudentRewardsPage'
 
@@ -68,17 +74,16 @@ export const AppRoutes = () => {
       {/* 1b. PUBLIC ROUTES (Accessible à tous via MainLayout) */}
       <Route element={<MainLayout />}>
         <Route path="/design-system" element={<DesignSystemPage />} />
-
-        {/* Routes d'authentification réservées aux utilisateurs NON CONNECTÉS */}
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/register" element={<RegisterPage />} />
-        </Route>
       </Route>
 
+      {/* Routes d'authentification réservées aux utilisateurs NON CONNECTÉS (pages plein écran) */}
       <Route element={<PublicOnlyRoute />}>
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/auth/google/callback" element={<AuthGoogleCallbackPage />} />
 
       {/* 2. SYSTEM ERROR ROUTES */}
       <Route path="/403" element={<ForbiddenPage />} />
@@ -110,6 +115,8 @@ export const AppRoutes = () => {
             <Route path="/admin/challenges/:id/edit" element={<ChallengeFormPage />} />
             <Route path="/admin/exams" element={<AdminExamsView />} />
             <Route path="/admin/statistics" element={<AdminStatisticsView />} />
+            <Route path="/admin/positioning" element={<AdminPositioningPage />} />
+            <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
             <Route path="/admin/settings" element={<AdminSettingsView />} />
           </Route>
         </Route>
@@ -132,7 +139,9 @@ export const AppRoutes = () => {
             <Route path="/student/ai-assistant" element={<StudentAIAssistantPage />} />
             <Route path="/student/rewards" element={<StudentRewardsPage />} />
             <Route path="/student/results" element={<StudentResultsView />} />
+            <Route path="/student/groups" element={<StudentGroupsView />} />
             <Route path="/student/profile" element={<StudentProfileView />} />
+            <Route path="/student/positioning" element={<StudentPositioningPage />} />
           </Route>
 
           {/* Escape Game HUD Layout (Plein écran immersif) */}

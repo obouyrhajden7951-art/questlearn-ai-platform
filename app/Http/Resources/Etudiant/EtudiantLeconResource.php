@@ -15,6 +15,9 @@ class EtudiantLeconResource extends JsonResource
             'titreLecon' => $this->titreLecon,
             'contenuLecon' => $this->contenuLecon,
             'ordreLecon' => $this->ordreLecon,
+            'dureeEstimeeMinutes' => $this->dureeEstimeeMinutes ?? 15,
+            'pagesLecon' => $this->pagesLecon,
+            'blocsInteractifs' => $this->blocsInteractifs,
             'chapitre' => $this->whenLoaded('chapitre', fn () => [
                 'idChapitre' => $this->chapitre->idChapitre,
                 'titreChapitre' => $this->chapitre->titreChapitre,

@@ -58,6 +58,8 @@ class EtudiantJeuService
                     'descriptionSalleJeu' => $salle->descriptionSalleJeu,
                     'ordreSalleJeu' => $salle->ordreSalleJeu,
                     'typeSalle' => $salle->typeSalle,
+                    'deblocageSequentielDefis' => (bool) ($salle->deblocageSequentielDefis ?? false),
+                    'cleRequiseCode' => $salle->cleRequiseCode,
                     'image3dUrl' => $salle->image3d_url,
                     'scene3dUrl' => $salle->scene3d_url,
                     'chapitre' => $salle->chapitre ? [
@@ -68,12 +70,23 @@ class EtudiantJeuService
                 'progression' => [
                     'idProgression' => $progression?->idProgression,
                     'statutProgression' => $progression?->statutProgressionEtudiant ?? ProgressionEtudiant::STATUT_VERROUILLEE,
+                    'scoreSalle' => $progression?->scoreSalle,
+                    'progressionPourcentage' => match ($progression?->statutProgressionEtudiant) {
+                        ProgressionEtudiant::STATUT_TERMINEE => 100,
+                        ProgressionEtudiant::STATUT_EN_COURS => 50,
+                        default => 0,
+                    },
                     'dateDeblocage' => $progression?->dateDeblocage,
                     'dateCompletion' => $progression?->dateCompletion,
                     'sourceDeblocage' => $progression?->sourceDeblocage ?? ProgressionEtudiant::SOURCE_AUTOMATIQUE,
                 ],
             ];
         });
+
+        // Prochaine destination : première étape non terminée dans l'ordre du parcours.
+        $prochaine = $sallesAvecProgression->first(
+            fn (array $etape): bool => $etape['progression']['statutProgression'] !== ProgressionEtudiant::STATUT_TERMINEE
+        );
 
         return [
             'groupe' => [
@@ -89,6 +102,11 @@ class EtudiantJeuService
                 'titreCours' => $parcours->cours?->titreCours,
             ],
             'etapes' => $sallesAvecProgression,
+            'prochaineDestination' => $prochaine ? [
+                'idSalle' => $prochaine['salle']['idSalle'],
+                'nomSalle' => $prochaine['salle']['nomSalle'],
+                'statut' => $prochaine['progression']['statutProgression'],
+            ] : null,
         ];
     }
 

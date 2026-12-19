@@ -1,5 +1,5 @@
 import React from 'react'
-import { Lock, CheckCircle2, Play, AlertCircle, ArrowUpRight, BookOpen, Layers } from 'lucide-react'
+import { Lock, CheckCircle2, Play, AlertCircle, ArrowUpRight, BookOpen, Gamepad2, Layers } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import type { GameRoomDetails } from '../types/game.types'
 
@@ -72,7 +72,7 @@ export const GameRoomNode: React.FC<GameRoomNodeProps> = ({ room, isCurrent, onC
           onClick()
         }
       }}
-      className={`relative group rounded-2xl border transition-all duration-300 p-5 cursor-pointer flex flex-col justify-between overflow-hidden ${getContainerStyles()}`}
+      className={`relative group rounded-2xl border transition-all duration-300 p-5 cursor-pointer flex flex-col justify-between overflow-hidden [transform-style:preserve-3d] hover:[transform:rotateX(7deg)_rotateY(-9deg)_translateY(-6px)] hover:shadow-2xl hover:shadow-cyan-500/20 ${isInProgress ? 'ql-float-3d' : ''} ${getContainerStyles()}`}
     >
       {/* Halo d'ambiance si en cours */}
       {isInProgress && (
@@ -80,7 +80,7 @@ export const GameRoomNode: React.FC<GameRoomNodeProps> = ({ room, isCurrent, onC
       )}
 
       {/* Header carte */}
-      <div className="space-y-3 relative z-10">
+      <div className="space-y-3 relative z-10 [transform:translateZ(30px)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-black tracking-wider uppercase text-cyan-400">
@@ -96,12 +96,18 @@ export const GameRoomNode: React.FC<GameRoomNodeProps> = ({ room, isCurrent, onC
         </div>
 
         {/* Image miniature avec overlay */}
-        <div className="relative h-28 w-full rounded-xl overflow-hidden border border-gray-800">
-          <img
-            src={room.image3dUrl || 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'}
-            alt={room.titreSalle}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+        <div className="relative h-28 w-full rounded-xl overflow-hidden border border-gray-800 [transform:translateZ(16px)]">
+          {room.image3dUrl ? (
+            <img
+              src={room.image3dUrl}
+              alt={room.titreSalle}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-[#0B1228] via-[#151A2E] to-[#1E1B4B] flex items-center justify-center">
+              <Gamepad2 className="w-12 h-12 text-cyan-400/50" />
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-white">
             <span className="font-semibold truncate pr-2">{room.missions.length} Missions</span>
@@ -129,7 +135,7 @@ export const GameRoomNode: React.FC<GameRoomNodeProps> = ({ room, isCurrent, onC
       </div>
 
       {/* Footer avec jauge de progression ou condition de déblocage */}
-      <div className="mt-4 pt-3 border-t border-gray-800/80 relative z-10 space-y-2">
+      <div className="mt-4 pt-3 border-t border-gray-800/80 relative z-10 space-y-2 [transform:translateZ(22px)]">
         {isLocked ? (
           <div className="flex items-start gap-1.5 text-xs text-amber-400/90 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

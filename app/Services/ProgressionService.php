@@ -58,9 +58,17 @@ class ProgressionService
             throw new NotFoundHttpException("Salle non trouvée.");
         }
 
+        app(ParcoursPedagogiqueService::class)->assertSalleChapitreAccessible($etudiant, $salle);
+
         $progression = ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
             ->where('idSalle', $idSalle)
             ->first();
+
+        if (! $progression || $progression->statutProgressionEtudiant === ProgressionEtudiant::STATUT_VERROUILLEE) {
+            throw new SalleVerrouilleeException("Cette salle de jeu est verrouillée. Validez d'abord les étapes précédentes.");
+        }
+
+        $roomEval = app(RoomValidationService::class)->evaluerConditionsSalle($etudiant, $salle);
 
         return [
             'salle' => [
@@ -70,18 +78,25 @@ class ProgressionService
                 'typeSalle' => $salle->typeSalle,
                 'ordreSalleJeu' => $salle->ordreSalleJeu,
                 'image3dUrl' => $salle->image3d_url,
+                'scoreMinimumSalle' => $salle->scoreMinimumSalle,
+                'nbActivitesObligatoires' => $salle->nbActivitesObligatoires,
+                'activitesIndispensablesJson' => $salle->activitesIndispensablesJson ?? [],
+                'deblocageSequentielDefis' => (bool) ($salle->deblocageSequentielDefis ?? false),
+                'cleRequiseCode' => $salle->cleRequiseCode,
                 'chapitre' => $salle->chapitre ? [
                     'idChapitre' => $salle->chapitre->idChapitre,
                     'titreChapitre' => $salle->chapitre->titreChapitre,
                 ] : null,
             ],
             'progression' => [
-                'idProgression' => $progression?->idProgression,
-                'statutProgressionEtudiant' => $progression?->statutProgressionEtudiant ?? ProgressionEtudiant::STATUT_VERROUILLEE,
-                'dateDeblocage' => $progression?->dateDeblocage,
-                'dateCompletion' => $progression?->dateCompletion,
-                'sourceDeblocage' => $progression?->sourceDeblocage ?? ProgressionEtudiant::SOURCE_AUTOMATIQUE,
+                'idProgression' => $progression->idProgression,
+                'statutProgressionEtudiant' => $progression->statutProgressionEtudiant,
+                'scoreSalle' => $roomEval['scoreSalle'] ?? $progression->scoreSalle,
+                'dateDeblocage' => $progression->dateDeblocage,
+                'dateCompletion' => $progression->dateCompletion,
+                'sourceDeblocage' => $progression->sourceDeblocage ?? ProgressionEtudiant::SOURCE_AUTOMATIQUE,
             ],
+            'validation' => $roomEval,
         ];
     }
 
@@ -97,17 +112,55 @@ class ProgressionService
                 return;
             }
 
-            $defi = Defi::where('idDefi', $tentativeVerrouillee->idDefi)
+            $defi = Defi::with('salle.chapitre')
+                ->where('idDefi', $tentativeVerrouillee->idDefi)
                 ->where('statutValidation', Defi::STATUT_VALIDE)
                 ->first();
             if (!$defi) {
                 return;
             }
 
-            $appartenance = $etudiant->appartenances()
+            // Évaluation centralisée des conditions de réussite configurées sur la salle
+            $salleModel = $defi->salle ?? SalleJeu::find($defi->idSalle);
+            $roomEval = $salleModel
+                ? app(RoomValidationService::class)->evaluerConditionsSalle($etudiant, $salleModel)
+                : ['validee' => false, 'scoreSalle' => null];
+            $tousReussis = (bool) $roomEval['validee'];
+
+            // Clés de jeu : une réussite de défi et, si la salle est validée, la salle elle-même.
+            app(CleService::class)->evaluerRecompensesSansBloquer(
+                $etudiant,
+                CleService::EVENEMENT_DEFI_REUSSI,
+                ['idDefi' => (int) $defi->idDefi, 'idSalle' => (int) $defi->idSalle]
+            );
+            app(RecompenseService::class)->evaluerSansBloquer(
+                $etudiant,
+                CleService::EVENEMENT_DEFI_REUSSI,
+                ['idDefi' => (int) $defi->idDefi, 'idSalle' => (int) $defi->idSalle]
+            );
+            if ($tousReussis) {
+                $contexteSalle = ['idSalle' => (int) $defi->idSalle, 'score' => $roomEval['scoreSalle'] ?? null];
+                app(CleService::class)->evaluerRecompensesSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
+                app(RecompenseService::class)->evaluerSansBloquer($etudiant, CleService::EVENEMENT_SALLE_VALIDEE, $contexteSalle);
+            }
+
+            $appartenances = $etudiant->appartenances()
                 ->where('statutAppartenanceGroupe', 'ACTIF')
-                ->with('groupe.parcours')
-                ->first();
+                ->with('groupe.parcours', 'groupe.coursAssocies')
+                ->get();
+
+            $courseIdSalle = $defi->salle?->chapitre?->idCours;
+            $appartenance = $appartenances->first(function ($app) use ($courseIdSalle): bool {
+                $g = $app->groupe;
+                if (! $g || ! $g->isActif()) {
+                    return false;
+                }
+                if ($courseIdSalle && ((int) $g->idCours === (int) $courseIdSalle || $g->coursAssocies->contains('idCours', $courseIdSalle))) {
+                    return true;
+                }
+                return $g->parcours !== null;
+            }) ?? $appartenances->first();
+
             $parcours = $appartenance?->groupe?->parcours;
             $groupe = $appartenance?->groupe;
             if (!$parcours
@@ -115,6 +168,9 @@ class ProgressionService
                 || !$groupe->cours?->isPublie()
                 || $parcours->statutParcours === Parcours::STATUT_BROUILLON
                 || (int) $parcours->idCours !== (int) $groupe->idCours) {
+                if ($tousReussis && $defi->salle?->idChapitre) {
+                    app(ParcoursPedagogiqueService::class)->synchroniserApresReussiteSalle($etudiant, (int) $defi->idSalle);
+                }
                 return;
             }
 
@@ -122,21 +178,11 @@ class ProgressionService
                 ->where('idSalle', $defi->idSalle)
                 ->first();
             if (!$etapeActuelle) {
+                if ($tousReussis && $defi->salle?->idChapitre) {
+                    app(ParcoursPedagogiqueService::class)->synchroniserApresReussiteSalle($etudiant, (int) $defi->idSalle);
+                }
                 return;
             }
-
-            // Une salle est terminée lorsque chacun de ses défis validés a été réussi.
-            $defisValides = Defi::where('idSalle', $defi->idSalle)
-                ->where('statutValidation', Defi::STATUT_VALIDE)
-                ->pluck('idDefi');
-            $defisReussis = Tentative::where('idUtilisateur', $etudiant->idUtilisateur)
-                ->whereIn('idDefi', $defisValides)
-                ->where('statutTentative', 'REUSSIE')
-                ->select('idDefi')
-                ->distinct()
-                ->get()
-                ->count();
-            $tousReussis = $defisValides->isNotEmpty() && $defisReussis === $defisValides->count();
 
             if (!$tousReussis) {
                 return;
@@ -150,12 +196,13 @@ class ProgressionService
                 return;
             }
             $salleVientDEtreTerminee = $progressionActuelle->statutProgressionEtudiant !== ProgressionEtudiant::STATUT_TERMINEE;
-            if ($salleVientDEtreTerminee) {
-                $progressionActuelle->update([
-                    'statutProgressionEtudiant' => ProgressionEtudiant::STATUT_TERMINEE,
-                    'dateCompletion' => now(),
-                ]);
+            $progressionActuelle->update([
+                'statutProgressionEtudiant' => ProgressionEtudiant::STATUT_TERMINEE,
+                'scoreSalle' => $roomEval['scoreSalle'] ?? $progressionActuelle->scoreSalle,
+                'dateCompletion' => $progressionActuelle->dateCompletion ?? now(),
+            ]);
 
+            if ($salleVientDEtreTerminee) {
                 $this->xpService->attribuerXPParCode(
                     $etudiant,
                     'SALLE_TERMINEE',
@@ -177,9 +224,11 @@ class ProgressionService
 
             foreach ($etapes as $etape) {
                 $estEtapeSuivante = (int) $etape->ordreEtapeParcours === (int) $etapeActuelle->ordreEtapeParcours + 1;
+                // Le test final s'ouvre quand tous les niveaux du parcours sont terminés,
+                // quel que soit leur nombre (et non un nombre fixe de 5).
                 $estTestFinalAccessible = $etape->salle?->typeSalle === SalleJeu::TYPE_TEST_FINAL
-                    && $niveaux->count() === 5
-                    && $niveauxTermines === 5;
+                    && $niveaux->isNotEmpty()
+                    && $niveauxTermines >= $niveaux->count();
                 if (!$estEtapeSuivante && !$estTestFinalAccessible) {
                     continue;
                 }
@@ -198,6 +247,10 @@ class ProgressionService
             }
 
             $this->attribuerXPParcoursSiTermine($etudiant, $parcours, $etapes);
+
+            if ($defi->salle?->idChapitre) {
+                app(ParcoursPedagogiqueService::class)->synchroniserApresReussiteSalle($etudiant, (int) $defi->idSalle);
+            }
         }, 3);
     }
 

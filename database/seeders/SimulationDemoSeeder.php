@@ -4,12 +4,17 @@ namespace Database\Seeders;
 
 use App\Models\{AppartenanceGroupe, Chapitre, Cours, EtapeParcours, Groupe, Lecon, Parcours, SalleJeu, Utilisateur};
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /** Données minimales pour essayer le Simulation Studio. Usage : php artisan db:seed --class=SimulationDemoSeeder */
 class SimulationDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('SimulationDemoSeeder is restricted to local/testing environments.');
+        }
+
         $admin = Utilisateur::where('role', Utilisateur::ROLE_ADMIN)->firstOrFail();
         $etudiant = Utilisateur::where('email', 'etudiant.demo@questlearn.example')->firstOrFail();
 

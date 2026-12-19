@@ -10,6 +10,7 @@ use App\Models\Tentative;
 use App\Models\Utilisateur;
 use App\Services\AI\DifficultyTrackingService;
 use Illuminate\Support\Facades\Log;
+use App\Services\AI\CloudflareAIClient;
 
 class AIAnalysisService
 {
@@ -30,15 +31,17 @@ class AIAnalysisService
         } else {
             // Résolution dynamique du fournisseur selon .env et configuration
             $driver = config('services.ai.provider', env('AI_PROVIDER', 'gemini'));
-            $apiKey = config('services.ai.api_key', env('AI_API_KEY'));
 
-            if (empty($apiKey) || app()->environment('testing')) {
-                // Fournisseur mock simulé si clé absente ou environnement de test
+            if (app()->environment('testing')) {
                 $this->provider = new MockAnalysisProvider();
             } elseif ($driver === 'openai') {
                 $this->provider = new OpenAIAnalysisAdapter();
-            } else {
+            } elseif ($driver === 'gemini') {
                 $this->provider = new GeminiAnalysisAdapter();
+            } elseif ($driver === 'cloudflare') {
+                $this->provider = new CloudflareAnalysisAdapter(app(CloudflareAIClient::class));
+            } else {
+                throw new AIProviderException("Le fournisseur d'analyse IA « {$driver} » n'est pas pris en charge.");
             }
         }
     }
@@ -193,6 +196,10 @@ PROMPT;
      */
     public function analyzeStudent(Utilisateur $etudiant, Utilisateur $adminUtilisateur, bool $forceMock = false): array
     {
+        if ($forceMock && ! app()->environment(['local', 'testing'])) {
+            throw new AIProviderException('Le mode de simulation IA est désactivé hors des environnements local et de test.');
+        }
+
         $startTime = microtime(true);
         $data = $this->collectStudentPedagogicalData($etudiant);
         $prompt = $this->buildSystemPrompt();

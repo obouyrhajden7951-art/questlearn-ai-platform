@@ -45,8 +45,17 @@ class TentativeService
             if (!$defi->isValide()) {
                 throw new DefiNotAccessibleException("Ce défi n'a pas encore été validé par l'administration.");
             }
-            if ($defi->typeDefi !== Defi::TYPE_QCM) {
-                throw new UnprocessableEntityHttpException('Seuls les défis QCM sont pris en charge pour les tentatives.');
+            if (!in_array($defi->typeDefi, [
+                Defi::TYPE_QCM,
+                Defi::TYPE_VRAI_FAUX,
+                Defi::TYPE_OUVERT,
+                Defi::TYPE_ASSOCIATION,
+                Defi::TYPE_VIDEO_INTERACTIVE,
+                Defi::TYPE_DEBUG,
+                Defi::TYPE_ENIGME,
+                Defi::TYPE_AUTRE,
+            ], true)) {
+                throw new UnprocessableEntityHttpException('Ce type de défi ne peut pas encore recevoir de tentative.');
             }
             $sallesAutorisees = $this->etudiantDefiService->getSallesAutoriseesIds($etudiant);
             if (!in_array((int) $defi->idSalle, $sallesAutorisees, true)) {
@@ -66,6 +75,29 @@ class TentativeService
                 throw new DefiNotAccessibleException('Un défi retiré ne peut pas démarrer une nouvelle tentative.');
             }
 
+            if ($defi->salle) {
+                app(ParcoursPedagogiqueService::class)->assertSalleChapitreAccessible($etudiant, $defi->salle);
+            }
+
+            // Un défi peut lui-même exiger une clé de jeu.
+            app(CleService::class)->assertDefiAccessible($etudiant, $defi);
+
+            // Déblocage séquentiel configurable : les défis obligatoires précédents
+            // doivent être réussis avant de commencer celui-ci.
+            app(DefiOrdreService::class)->assertDefiAccessible($etudiant, $defi);
+
+            // Un défi collaboratif exige une équipe active avant toute tentative.
+            $idEquipe = null;
+            if ($defi->estCollaboratif) {
+                $equipe = app(EquipeService::class)->equipeActivePourDefi($etudiant, (int) $defi->idDefi);
+                if (! $equipe) {
+                    throw new UnprocessableEntityHttpException(
+                        'Rejoignez ou créez une équipe avant de commencer ce défi collaboratif.'
+                    );
+                }
+                $idEquipe = (int) $equipe->idEquipe;
+            }
+
             $progression = ProgressionEtudiant::where('idUtilisateur', $etudiant->idUtilisateur)
                 ->where('idSalle', $defi->idSalle)
                 ->lockForUpdate()
@@ -76,8 +108,8 @@ class TentativeService
             ], true)) {
                 throw new SalleVerrouilleeException('La salle associée à ce défi n’est pas jouable.');
             }
-            if (!$defi->questions()->where('typeQuestionDefi', QuestionDefi::TYPE_QCM)->exists()) {
-                throw new UnprocessableEntityHttpException('Ce défi QCM ne contient aucune question exploitable.');
+            if (!$defi->questions()->exists()) {
+                throw new UnprocessableEntityHttpException('Ce défi ne contient aucune question exploitable.');
             }
 
             if (Tentative::where('idUtilisateur', $etudiant->idUtilisateur)
@@ -109,6 +141,7 @@ class TentativeService
                 'nbEssais' => 0,
                 'scoreTentative' => 0,
                 'statutTentative' => Tentative::STATUT_EN_COURS,
+                'idEquipe' => $idEquipe,
             ])->load(['defi.questions.options', 'reponses']);
         }, 3);
     }
@@ -121,7 +154,7 @@ class TentativeService
         ?int $idOption,
         ?string $contenuReponse,
     ): ReponseEtudiant {
-        return DB::transaction(function () use ($etudiant, $idTentative, $idQuestion, $idOption): ReponseEtudiant {
+        return DB::transaction(function () use ($etudiant, $idTentative, $idQuestion, $idOption, $contenuReponse): ReponseEtudiant {
             $tentative = Tentative::where('idTentative', $idTentative)
                 ->where('idUtilisateur', $etudiant->idUtilisateur)
                 ->lockForUpdate()
@@ -134,26 +167,19 @@ class TentativeService
             }
 
             $defi = Defi::where('idDefi', $tentative->idDefi)->first();
-            if (!$defi || $defi->typeDefi !== Defi::TYPE_QCM) {
-                throw new UnprocessableEntityHttpException('Ce type de défi ne peut pas recevoir de réponse dans cette phase.');
+            if (!$defi) {
+                throw new UnprocessableEntityHttpException('Défi associé introuvable.');
             }
 
-            $question = QuestionDefi::where('idQuestion', $idQuestion)
+            $question = QuestionDefi::with('defi')->where('idQuestion', $idQuestion)
                 ->where('idDefi', $tentative->idDefi)
                 ->lockForUpdate()
                 ->first();
             if (!$question) {
                 throw new UnprocessableEntityHttpException('Cette question n’appartient pas au défi de cette tentative.');
             }
-            if ($question->typeQuestionDefi !== QuestionDefi::TYPE_QCM || $idOption === null) {
+            if ($defi->typeDefi === Defi::TYPE_QCM && ($question->typeQuestionDefi !== QuestionDefi::TYPE_QCM || $idOption === null)) {
                 throw new UnprocessableEntityHttpException('Une option valide est obligatoire pour une question QCM.');
-            }
-
-            $option = OptionReponse::where('idOption', $idOption)
-                ->where('idQuestion', $question->idQuestion)
-                ->first();
-            if (!$option) {
-                throw new InvalidOptionException("L'option {$idOption} ne correspond pas à la question {$question->idQuestion}.");
             }
 
             $dernierEssai = (int) ReponseEtudiant::where('idTentative', $tentative->idTentative)
@@ -164,13 +190,17 @@ class TentativeService
                 throw new UnprocessableEntityHttpException('Le nombre maximal d’essais enregistré pour cette question est atteint.');
             }
 
-            $correction = $this->correctionService->corrigerReponse($question, (int) $option->idOption, $numeroEssai);
+            $correction = $this->correctionService->corrigerReponseDetaillee(
+                $question,
+                $idOption,
+                $contenuReponse,
+                $numeroEssai
+            );
             $reponse = ReponseEtudiant::create([
                 'idTentative' => $tentative->idTentative,
                 'idQuestion' => $question->idQuestion,
-                'idOption' => $option->idOption,
-                // La représentation est tirée du choix validé en base, jamais du texte client.
-                'contenuReponseEtudiant' => $option->texteOptionReponse,
+                'idOption' => $idOption,
+                'contenuReponseEtudiant' => $correction['representation'],
                 'estCorrecteReponseEtudiant' => $correction['estCorrecte'],
                 'numeroEssai' => $numeroEssai,
                 'pointsObtenus' => $correction['pointsObtenus'],
@@ -178,6 +208,9 @@ class TentativeService
             ]);
 
             $tentative->update(['nbEssais' => $tentative->reponses()->count()]);
+
+            // Conserve la contribution individuelle au résultat collectif.
+            app(EquipeService::class)->enregistrerContribution($etudiant, $tentative, $reponse);
 
             return $reponse->load('tentative');
         }, 3);
@@ -224,6 +257,10 @@ class TentativeService
             if ($statutFinal === Tentative::STATUT_ECHOUEE) {
                 $this->starService->debiterEchecTentative($etudiant, (int) $tentative->idTentative);
                 $this->notificationService->verifierBlocageEtNotifier($etudiant, (int) $tentative->idDefi);
+                $defiRef = Defi::find($tentative->idDefi);
+                if ($defiRef) {
+                    app(RoomValidationService::class)->synchroniserEtatSalle($etudiant, (int) $defiRef->idSalle);
+                }
             } else {
                 $defiValide = Defi::where('idDefi', $tentative->idDefi)
                     ->where('statutValidation', Defi::STATUT_VALIDE)
@@ -275,6 +312,15 @@ class TentativeService
 
             return $tentative->fresh(['defi.questions', 'reponses']);
         }, 3);
+
+        // Défi collaboratif : agrège les contributions de l'équipe puis resynchronise la salle.
+        if ($tentativeFinalisee->idEquipe) {
+            app(EquipeService::class)->recalculerResultat((int) $tentativeFinalisee->idEquipe);
+            $idSalle = $tentativeFinalisee->defi?->idSalle;
+            if ($idSalle) {
+                app(RoomValidationService::class)->synchroniserEtatSalle($etudiant, (int) $idSalle);
+            }
+        }
 
         if ($tentativeFinalisee->isReussie()) {
             $this->badgeService->verifierEtAttribuerSansBloquer($etudiant);

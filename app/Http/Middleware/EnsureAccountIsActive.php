@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AuthService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,7 +11,7 @@ class EnsureAccountIsActive
 {
     /**
      * Handle an incoming request.
-     * Rejects requests if the authenticated account is inactive (statutUtilisateur = 0).
+     * Rejects requests if the authenticated account is not validated/active.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -18,7 +19,8 @@ class EnsureAccountIsActive
 
         if ($user && ! $user->isActive()) {
             return response()->json([
-                'message' => 'Ce compte est inactif ou désactivé.',
+                'message' => AuthService::blockedMessageFor($user),
+                'statutCompte' => $user->statutCompte,
             ], 403);
         }
 

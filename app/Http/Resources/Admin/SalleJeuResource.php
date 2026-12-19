@@ -16,6 +16,11 @@ class SalleJeuResource extends JsonResource
             'descriptionSalleJeu' => $this->descriptionSalleJeu,
             'ordreSalleJeu' => $this->ordreSalleJeu,
             'typeSalle' => $this->typeSalle,
+            'scoreMinimumSalle' => $this->scoreMinimumSalle,
+            'nbActivitesObligatoires' => $this->nbActivitesObligatoires,
+            'activitesIndispensablesJson' => $this->activitesIndispensablesJson ?? [],
+            'deblocageSequentielDefis' => (bool) ($this->deblocageSequentielDefis ?? false),
+            'cleRequiseCode' => $this->cleRequiseCode,
             'cheminImage3d' => $this->cheminImage3d,
             'image3dUrl' => $this->image3d_url,
             'cheminScene3d' => $this->cheminScene3d,
@@ -33,6 +38,18 @@ class SalleJeuResource extends JsonResource
                 ->whereNull('dateRetrait')
                 ->pluck('typeDefi')
                 ->values()),
+            // Liste minimale des défis pour configurer les activités indispensables côté admin.
+            'defis' => $this->whenLoaded('defis', fn () => $this->defis->map(fn ($defi) => [
+                'idDefi' => $defi->idDefi,
+                'titreDefi' => $defi->titreDefi,
+                'typeDefi' => $defi->typeDefi,
+                'statutValidation' => $defi->statutValidation,
+                'dateRetrait' => $defi->dateRetrait,
+                'ordreDefi' => (int) ($defi->ordreDefi ?? 1),
+                'estObligatoire' => (bool) ($defi->estObligatoire ?? true),
+                'estCollaboratif' => (bool) ($defi->estCollaboratif ?? false),
+                'tailleEquipeMax' => $defi->tailleEquipeMax,
+            ])->values()),
         ];
     }
 }

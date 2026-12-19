@@ -12,11 +12,16 @@ class RessourceResource extends JsonResource
         return [
             'idRessource' => $this->idRessource,
             'idLecon' => $this->idLecon,
+            'idChapitre' => $this->idChapitre,
             'titreRessource' => $this->titreRessource,
             'typeRessource' => $this->typeRessource,
             'descriptionRessource' => $this->descriptionRessource,
+            'urlExterne' => $this->urlExterne,
             'dateAjout' => $this->dateAjout?->toISOString(),
-            'telechargementUrl' => url("/api/admin/ressources/{$this->idRessource}/fichier"),
+
+            'telechargementUrl' => $this->cheminFichier
+                ? url("/api/admin/ressources/{$this->idRessource}/fichier")
+                : null,
         ];
     }
 }

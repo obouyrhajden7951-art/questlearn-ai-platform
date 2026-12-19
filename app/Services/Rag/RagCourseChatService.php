@@ -31,26 +31,36 @@ class RagCourseChatService
      */
     public function answer(Utilisateur $student, ConversationIA $conversation, string $question, array $history): array
     {
-        $group = $this->groupAccess->getGroupeActifCoherent($student);
-        if (! $group) {
+        $groups = $this->groupAccess->getGroupesActifsCoherents($student);
+        if ($groups->isEmpty()) {
+            throw new CourseNotAccessibleException();
+        }
+
+        $candidateCourseIds = $this->groupAccess->getCoursAutorisesIds($student);
+        $allowedCourseIds = [];
+        foreach ($candidateCourseIds as $candidateCourseId) {
+            try {
+                $course = $this->courseAccess->verifyCourseAccess((int) $candidateCourseId, $student);
+                $allowedCourseIds[] = (int) $course->idCours;
+            } catch (CourseNotAccessibleException) {
+                // Exclure les cours verrouillés (ex. code d'accès non saisi) pour garantir l'isolation
+            }
+        }
+
+        if ($allowedCourseIds === []) {
             throw new CourseNotAccessibleException();
         }
 
         $chapter = null;
         if ($conversation->idChapitre !== null) {
             $chapter = Chapitre::find((int) $conversation->idChapitre);
-            if (! $chapter) {
+            if (! $chapter || ! in_array((int) $chapter->idCours, $allowedCourseIds, true)) {
                 throw new CourseNotAccessibleException();
             }
-            if ((int) $chapter->idCours !== (int) $group->idCours) {
-                throw new CourseNotAccessibleException();
-            }
+            $allowedCourseIds = [(int) $chapter->idCours];
         }
 
-        /** @var Cours $course */
-        $course = $this->courseAccess->verifyCourseAccess((int) $group->idCours, $student);
-        $allowedCourseIds = [(int) $course->idCours];
-        $allowedGroupIds = [(int) $group->idGroupe];
+        $allowedGroupIds = $groups->pluck('idGroupe')->map(static fn ($id): int => (int) $id)->all();
 
         $response = $this->ragClient->chat([
             'request_id' => (string) Str::uuid(),
@@ -125,10 +135,13 @@ class RagCourseChatService
             'lesson' => $documentId === $lessonId && $chapterId !== null
                 && Lecon::query()->where('idLecon', $documentId)->where('idChapitre', $chapterId)
                     ->whereHas('chapitre', fn ($query) => $query->where('idCours', $source['course_id']))->exists(),
-            'resource' => $chapterId !== null && $lessonId !== null
-                && Ressource::query()->where('idRessource', $documentId)->where('idLecon', $lessonId)
+            'resource' => $chapterId !== null && (
+                ($lessonId !== null && Ressource::query()->where('idRessource', $documentId)->where('idLecon', $lessonId)
                     ->whereHas('lecon', fn ($query) => $query->where('idLecon', $lessonId)->where('idChapitre', $chapterId)
-                        ->whereHas('chapitre', fn ($chapterQuery) => $chapterQuery->where('idCours', $source['course_id'])))->exists(),
+                        ->whereHas('chapitre', fn ($chapterQuery) => $chapterQuery->where('idCours', $source['course_id'])))->exists())
+                || ($lessonId === null && Ressource::query()->where('idRessource', $documentId)->where('idChapitre', $chapterId)
+                    ->whereHas('chapitre', fn ($chapterQuery) => $chapterQuery->where('idCours', $source['course_id']))->exists())
+            ),
             'transcription' => $chapterId !== null && $lessonId !== null
                 && Transcription::query()->where('idTranscription', $documentId)
                     ->whereHas('ressource', fn ($resourceQuery) => $resourceQuery

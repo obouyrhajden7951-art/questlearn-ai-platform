@@ -129,8 +129,6 @@ export const AdminDashboardPage = () => {
       ) : data ? (
         <div className="space-y-6">
 
-          
-
           {/* B — KPI Stats */}
           <StatsOverview stats={data.stats} />
 

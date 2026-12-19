@@ -13,9 +13,30 @@
 // ---- Statuts ---------------------------------------------------------------------------
 
 export type TentativeStatut = 'EN_COURS' | 'REUSSIE' | 'ECHOUEE' | 'ANNULEE'
-export type QuestionType = 'QCM_UNIQUE' | 'QCM_MULTIPLE' | 'TEXTE'
-export type ChallengeType = 'QCM' | 'TEXTE_COURT' | 'VIDEO_INTERACTIVE' | 'EXERCICE_PRATIQUE' | 'DEFI_GROUPE'
-export type ChallengeDifficulty = 'FACILE' | 'MOYEN' | 'DIFFICILE' | 'EXPERT'
+export type QuestionType =
+  | 'QCM'
+  | 'QCM_UNIQUE'
+  | 'QCM_MULTIPLE'
+  | 'VRAI_FAUX'
+  | 'TEXTE'
+  | 'ASSOCIATION'
+  | 'VIDEO_INTERACTIVE'
+  | 'DEBUG'
+  | 'AUTRE'
+export type ChallengeType =
+  | 'QCM'
+  | 'VRAI_FAUX'
+  | 'OUVERT'
+  | 'ASSOCIATION'
+  | 'VIDEO_INTERACTIVE'
+  | 'GLISSER_DEPOSER'
+  | 'DEBUG'
+  | 'ENIGME'
+  | 'AUTRE'
+  | 'TEXTE_COURT'
+  | 'EXERCICE_PRATIQUE'
+  | 'DEFI_GROUPE'
+export type ChallengeDifficulty = 'FACILE' | 'MOYEN' | 'DIFFICILE' | 'EXPERT' | 'DEBUTANT' | 'INTERMEDIAIRE' | 'AVANCE'
 
 // ---- Défi côté étudiant (GET /api/etudiant/defis/:id — EtudiantDefiResource) ----------
 
@@ -31,6 +52,14 @@ export interface StudentChallengeQuestion {
   typeQuestionDefi: QuestionType
   baremeQuestionDefi: number
   ordreQuestionDefi: number
+  timestampVideoSecondes?: number | null
+  langageCode?: string | null
+  codeInitial?: string | null
+  criteresPublics?: {
+    longueurMinimale?: number
+    elementsGauche?: string[]
+    elementsDroite?: string[]
+  } | null
   options: StudentChallengeOption[]
 }
 
@@ -55,6 +84,9 @@ export interface StudentChallenge {
   consigne: string
   typeDefi: ChallengeType
   scoreMinimum: number      // seuil sur 10 pour valider le défi
+  niveauDifficulte?: string
+  dureeIndicativeMinutes?: number
+  objectifsLies?: string[]
   contenuConfiguration?: Record<string, unknown> | null
   salle?: StudentChallengeSalle | null
   questions: StudentChallengeQuestion[]
@@ -84,6 +116,10 @@ export interface StudentAttemptAnswer {
   // Seulement après soumission :
   pointsObtenus?: number
   estCorrecteReponseEtudiant?: boolean
+  explicationReponse?: string | null
+  notionLiee?: string | null
+  conseilRevision?: string
+  ressourceRevision?: { idRessource: number; titreRessource: string; typeRessource: string } | null
 }
 
 export interface StudentAttempt {
@@ -103,6 +139,7 @@ export interface StudentAttempt {
     consigne: string
     typeDefi: ChallengeType
     scoreMinimum: number
+    explicationPedagogique?: string | null
     salle?: { idSalle: number; nomSalle: string } | null
   } | null
   reponses?: StudentAttemptAnswer[]

@@ -8,6 +8,7 @@ use App\Models\Lecon;
 use App\Models\Ressource;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use App\Services\Rag\RagAutoIndexingService;
 
 class LeconService
 {
@@ -36,6 +37,10 @@ class LeconService
             'titreLecon' => $data['titreLecon'],
             'contenuLecon' => $data['contenuLecon'] ?? null,
             'ordreLecon' => $ordre,
+            'statutPublication' => $data['statutPublication'] ?? Lecon::STATUT_PUBLIE,
+            'dureeEstimeeMinutes' => $data['dureeEstimeeMinutes'] ?? 15,
+            'blocsInteractifs' => $data['blocsInteractifs'] ?? null,
+            'pagesLecon' => $data['pagesLecon'] ?? null,
         ]);
     }
 
@@ -93,7 +98,25 @@ class LeconService
             $lecon->contenuLecon = $data['contenuLecon'];
         }
 
+        if (isset($data['statutPublication'])) {
+            $lecon->statutPublication = $data['statutPublication'];
+        }
+
+        if (isset($data['dureeEstimeeMinutes'])) {
+            $lecon->dureeEstimeeMinutes = (int) $data['dureeEstimeeMinutes'];
+        }
+
+        if (array_key_exists('blocsInteractifs', $data)) {
+            $lecon->blocsInteractifs = $data['blocsInteractifs'];
+        }
+
+        if (array_key_exists('pagesLecon', $data)) {
+            $lecon->pagesLecon = $data['pagesLecon'];
+        }
+
         $lecon->save();
+
+        app(RagAutoIndexingService::class)->indexLesson($lecon);
 
         return $lecon->fresh(['chapitre.cours', 'ressources']);
     }

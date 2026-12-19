@@ -33,22 +33,36 @@ class Ressource extends Model
 
     protected $fillable = [
         'idLecon',
+        'idChapitre',
         'titreRessource',
         'typeRessource',
         'cheminFichier',
+        'urlExterne',
         'descriptionRessource',
+        'tailleOctets',
+        'mimeTypeReel',
+        'estTelechargeable',
+        'estPresentation',
     ];
 
     protected function casts(): array
     {
         return [
             'dateAjout' => 'datetime',
+            'tailleOctets' => 'integer',
+            'estTelechargeable' => 'boolean',
+            'estPresentation' => 'boolean',
         ];
     }
 
     public function lecon(): BelongsTo
     {
         return $this->belongsTo(Lecon::class, 'idLecon', 'idLecon');
+    }
+
+    public function chapitre(): BelongsTo
+    {
+        return $this->belongsTo(Chapitre::class, 'idChapitre', 'idChapitre');
     }
 
     public function transcription(): HasOne

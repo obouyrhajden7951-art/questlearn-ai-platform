@@ -16,11 +16,22 @@ class GroupeResource extends JsonResource
             'descriptionGroupe' => $this->descriptionGroupe,
             'statutGroupe' => $this->statutGroupe,
             'dateCreationGroupe' => $this->dateCreationGroupe?->toISOString(),
+            'dateArchivage' => $this->dateArchivage?->toISOString(),
             'cours' => $this->when($this->relationLoaded('cours') && $this->cours, fn () => [
                 'idCours' => $this->cours->idCours,
                 'titreCours' => $this->cours->titreCours,
                 'statutCours' => $this->cours->statutCours,
             ]),
+            'coursAssocies' => $this->when(
+                $this->relationLoaded('coursAssocies'),
+                fn () => $this->coursAssocies->map(fn ($c) => [
+                    'idCours' => $c->idCours,
+                    'titreCours' => $c->titreCours,
+                    'statutCours' => $c->statutCours,
+                    'estPrincipal' => (bool) ($c->pivot?->estPrincipal ?? ($c->idCours === $this->idCours)),
+                    'dateAssociation' => $c->pivot?->dateAssociation,
+                ])->values()
+            ),
             'parcours' => $this->when($this->relationLoaded('parcours') && $this->parcours, fn () => [
                 'idParcours' => $this->parcours->idParcours,
                 'nomParcours' => $this->parcours->nomParcours,

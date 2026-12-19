@@ -22,8 +22,14 @@ class EtudiantResource extends JsonResource
             'nomUtilisateur' => $this->nomUtilisateur,
             'prenomUtilisateur' => $this->prenomUtilisateur,
             'email' => $this->email,
+            'telephone' => $this->telephone,
+            'niveauEtude' => $this->niveauEtude,
+            'etablissement' => $this->etablissement,
             'role' => $this->role,
             'statutUtilisateur' => (bool) $this->statutUtilisateur,
+            'statutCompte' => $this->statutCompte ?? ($this->statutUtilisateur ? 'VALIDE' : 'SUSPENDU'),
+            'motifDecision' => $this->motifDecision,
+            'dateDecisionStatut' => $this->dateDecisionStatut?->toISOString(),
             'dateCreationUtilisateur' => $this->dateCreationUtilisateur?->toISOString(),
             'groupeActuel' => $currentGroupe ? [
                 'idGroupe' => $currentGroupe->idGroupe,
@@ -34,6 +40,20 @@ class EtudiantResource extends JsonResource
             'historiqueAppartenances' => $this->when(
                 $this->relationLoaded('appartenances'),
                 fn () => AppartenanceResource::collection($this->appartenances)
+            ),
+            'decisionsCompte' => $this->when(
+                $this->relationLoaded('decisionsCompte'),
+                fn () => $this->decisionsCompte->map(fn ($d) => [
+                    'idDecisionCompte' => $d->idDecisionCompte,
+                    'ancienStatut' => $d->ancienStatut,
+                    'nouveauStatut' => $d->nouveauStatut,
+                    'motif' => $d->motif,
+                    'dateDecision' => $d->dateDecision?->toISOString(),
+                    'admin' => $d->relationLoaded('admin') && $d->admin ? [
+                        'idUtilisateur' => $d->admin->idUtilisateur,
+                        'nomComplet' => trim($d->admin->prenomUtilisateur.' '.$d->admin->nomUtilisateur),
+                    ] : null,
+                ])
             ),
         ];
     }

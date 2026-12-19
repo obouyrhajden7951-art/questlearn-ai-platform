@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import {
@@ -12,8 +13,6 @@ import {
   Award,
   BarChart3,
   Settings,
-  ChevronLeft,
-  ChevronRight,
   Gamepad2,
   DoorOpen,
   X,
@@ -21,18 +20,14 @@ import {
 } from 'lucide-react'
 
 export interface AdminSidebarProps {
-  isCollapsed: boolean
-  onToggleCollapse: () => void
-  isMobileOpen: boolean
-  onCloseMobile: () => void
+  /** Le menu est masqué par défaut et s'ouvre via le bouton du header */
+  isOpen: boolean
+  onClose: () => void
 }
 
-export const AdminSidebar = ({
-  isCollapsed,
-  onToggleCollapse,
-  isMobileOpen,
-  onCloseMobile,
-}: AdminSidebarProps) => {
+export const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
+  const isCollapsed = false
+  const onCloseMobile = onClose
   const adminLinks = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/admin/students', label: 'Étudiants', icon: Users },
@@ -72,8 +67,10 @@ export const AdminSidebar = ({
 
         {/* Mobile close button */}
         <button
+          type="button"
           onClick={onCloseMobile}
-          className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-white"
+          className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer"
+          aria-label="Fermer le menu"
         >
           <X className="w-5 h-5" />
         </button>
@@ -116,41 +113,49 @@ export const AdminSidebar = ({
         })}
       </nav>
 
-      {/* Collapse button at bottom for desktop */}
-      <div className="hidden md:flex p-3 border-t border-[#E2E8F0] dark:border-[#1F2937]">
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center gap-2 p-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1F2937] transition-colors cursor-pointer"
-        >
-          {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          {!isCollapsed && <span>Réduire la barre</span>}
-        </button>
-      </div>
     </div>
   )
 
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isOpen, onClose])
+
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside
+      {/* Voile sombre : cliquer dessus ferme le menu */}
+      <div
         className={cn(
-          'hidden md:block shrink-0 bg-white dark:bg-[#111827] border-r border-[#E2E8F0] dark:border-[#1F2937] transition-all duration-200 z-30',
-          isCollapsed ? 'w-20' : 'w-64'
+          'fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm transition-opacity duration-300',
+          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Menu latéral : toute la hauteur, caché par défaut */}
+      <aside
+        id="admin-sidebar"
+        aria-label="Menu latéral"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={cn(
+          'fixed inset-y-0 left-0 z-[70] h-dvh w-72 max-w-[85vw] bg-white dark:bg-[#111827] border-r border-[#E2E8F0] dark:border-[#1F2937] shadow-2xl',
+          'transition-transform duration-300 ease-out will-change-transform',
+          isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
         {sidebarContent}
       </aside>
-
-      {/* Mobile Sidebar Overlay */}
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-72 bg-white dark:bg-[#111827] h-full shadow-2xl">
-            {sidebarContent}
-          </div>
-          <div className="flex-1" onClick={onCloseMobile} />
-        </div>
-      )}
     </>
   )
 }

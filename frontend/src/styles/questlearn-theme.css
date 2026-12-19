@@ -127,6 +127,32 @@
   backdrop-filter: blur(18px);
 }
 
+/* Mode clair de l'espace étudiant : mêmes accents (cyan/indigo/or),
+   surfaces claires. Scopé .ql-theme-light pour ne pas toucher au sombre. */
+.ql-theme-light .ql-card {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-color: #E2E8F0;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+  backdrop-filter: none;
+}
+
+.ql-theme-light .ql-card-cyan {
+  background: linear-gradient(155deg, #EFF6FF 0%, #FFFFFF 100%);
+  border-color: rgba(6, 182, 212, 0.45);
+  box-shadow: 0 12px 32px -12px rgba(6, 182, 212, 0.25);
+  backdrop-filter: none;
+}
+
+.ql-theme-light [class*="bg-[#0"] { background-color: #FFFFFF !important; }
+.ql-theme-light [class*="bg-[#1"] { background-color: #F1F5F9 !important; }
+.ql-theme-light [class*="bg-white/"] { background-color: rgba(15, 23, 42, 0.05) !important; }
+.ql-theme-light [class*="border-white/"] { border-color: #E2E8F0 !important; }
+.ql-theme-light [class*="text-white"] { color: #0F172A !important; }
+.ql-theme-light [class*="text-slate-100"],
+.ql-theme-light [class*="text-slate-200"],
+.ql-theme-light [class*="text-slate-300"],
+.ql-theme-light [class*="text-slate-400"] { color: #475569 !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .ql-guide-breathe-male,
   .ql-guide-breathe-female,

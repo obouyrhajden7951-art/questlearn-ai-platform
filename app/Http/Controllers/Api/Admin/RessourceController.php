@@ -48,6 +48,36 @@ class RessourceController extends Controller
     }
 
     /**
+     * Upload and attach a resource directly to a chapter (multipart/form-data).
+     *
+     * POST /api/admin/chapitres/{idChapitre}/ressources
+     */
+    public function storeForChapter(StoreRessourceRequest $request, int $idChapitre): JsonResponse
+    {
+        $file = $request->file('fichier');
+        $ressource = $this->ressourceService->createRessourceForChapter($idChapitre, $request->validated(), $file);
+
+        return response()->json([
+            'message' => 'Ressource ajoutée avec succès',
+            'ressource' => new RessourceResource($ressource),
+        ], 201);
+    }
+
+    /**
+     * List all resources attached directly to a chapter.
+     *
+     * GET /api/admin/chapitres/{idChapitre}/ressources
+     */
+    public function indexForChapter(int $idChapitre): JsonResponse
+    {
+        $ressources = $this->ressourceService->getRessourcesByChapitre($idChapitre);
+
+        return response()->json([
+            'ressources' => RessourceResource::collection($ressources),
+        ], 200);
+    }
+
+    /**
      * Download or view a resource file (ADMIN).
      *
      * GET /api/admin/ressources/{id}/fichier

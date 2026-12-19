@@ -43,6 +43,16 @@ export interface StarHistoryItem {
   dateTransaction: string
 }
 
+export interface RewardKeyItem {
+  idCle: number
+  codeCle: string
+  nomCle: string
+  descriptionCle?: string | null
+  obtenues: number
+  consommees: number
+  solde: number
+}
+
 export interface StudentRewardsSummary {
   source: 'api' | 'mock'
   totalXP: number
@@ -51,6 +61,8 @@ export interface StudentRewardsSummary {
   nextLevelXP: number
   levelProgressPercent: number
   starsBalance: number
+  clesBalance: number
+  clesCatalogue: RewardKeyItem[]
   badgesObtainedCount: number
   badgesAvailableCount: number
   completedChallengesCount: number
@@ -64,12 +76,13 @@ export interface StudentRewardsSummary {
 export const studentRewardsService = {
   async getRewardsSummary(): Promise<StudentRewardsSummary> {
     try {
-      const [statsRes, badgesRes, xpHistRes, starsRes, starsHistRes] = await Promise.all([
+      const [statsRes, badgesRes, xpHistRes, starsRes, starsHistRes, clesRes] = await Promise.all([
         apiClient.get('/etudiant/gamification/statistics'),
         apiClient.get('/etudiant/gamification/badges'),
         apiClient.get('/etudiant/gamification/xp/history', { params: { per_page: 20 } }).catch(() => null),
         apiClient.get('/etudiant/stars').catch(() => null),
         apiClient.get('/etudiant/stars/history').catch(() => null),
+        apiClient.get('/etudiant/cles').catch(() => null),
       ])
 
       const stats = statsRes.data?.data ?? {}
@@ -111,6 +124,17 @@ export const studentRewardsService = {
           }))
         : []
 
+      const rawCles = Array.isArray(clesRes?.data?.data) ? clesRes.data.data : []
+      const clesCatalogue: RewardKeyItem[] = rawCles.map((c: any) => ({
+        idCle: Number(c.idCle),
+        codeCle: String(c.codeCle ?? ''),
+        nomCle: String(c.nomCle ?? 'Clé'),
+        descriptionCle: c.descriptionCle ?? null,
+        obtenues: Number(c.obtenues ?? 0),
+        consommees: Number(c.consommees ?? 0),
+        solde: Number(c.solde ?? 0),
+      }))
+
       return {
         source: 'api',
         totalXP,
@@ -119,6 +143,8 @@ export const studentRewardsService = {
         nextLevelXP: levelInfo.nextLevelXP,
         levelProgressPercent: levelInfo.progressPercent,
         starsBalance,
+        clesBalance: Number(clesRes?.data?.soldeTotal ?? clesCatalogue.reduce((sum, c) => sum + c.solde, 0)),
+        clesCatalogue,
         badgesObtainedCount: Number(stats.nombreBadgesObtenus ?? badgesCatalogue.filter((b) => b.obtenu).length),
         badgesAvailableCount: Number(stats.nombreBadgesDisponibles ?? badgesCatalogue.filter((b) => !b.obtenu).length),
         completedChallengesCount: Number(stats.nombreDefisReussisDistincts ?? 0),
@@ -152,6 +178,8 @@ export const studentRewardsService = {
         nextLevelXP: g.nextLevelXP,
         levelProgressPercent: g.levelProgressPercent,
         starsBalance: g.starsBalance,
+        clesBalance: 0,
+        clesCatalogue: [],
         badgesObtainedCount: g.badges.length,
         badgesAvailableCount: 2,
         completedChallengesCount: g.completedChallengesCount,

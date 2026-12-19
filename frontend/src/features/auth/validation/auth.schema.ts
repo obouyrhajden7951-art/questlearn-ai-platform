@@ -22,3 +22,15 @@ export const forgotPasswordSchema = z.object({
 })
 
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>
+
+export const resetPasswordSchema = z.object({
+  password: z
+    .string()
+    .min(12, 'Le mot de passe doit comporter au moins 12 caractères'),
+  password_confirmation: z.string().min(1, 'Confirmez votre nouveau mot de passe'),
+}).refine((values) => values.password === values.password_confirmation, {
+  path: ['password_confirmation'],
+  message: 'Les mots de passe ne correspondent pas',
+})
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>

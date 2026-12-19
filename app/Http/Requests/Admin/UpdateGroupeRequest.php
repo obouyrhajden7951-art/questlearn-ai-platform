@@ -16,9 +16,11 @@ class UpdateGroupeRequest extends FormRequest
         return [
             'nomGroupe' => ['sometimes', 'required', 'string', 'max:100'],
             'descriptionGroupe' => ['nullable', 'string'],
-            'statutGroupe' => ['sometimes', 'required', 'in:ACTIF,INACTIF'],
+            'statutGroupe' => ['sometimes', 'required', 'in:ACTIF,INACTIF,ARCHIVE'],
             'idCours' => ['sometimes', 'required', 'integer', 'exists:cours,idCours'],
             'idParcours' => ['sometimes', 'required', 'integer', 'exists:parcours,idParcours'],
+            'idCoursMultiples' => ['sometimes', 'array'],
+            'idCoursMultiples.*' => ['integer', 'exists:cours,idCours'],
         ];
     }
 

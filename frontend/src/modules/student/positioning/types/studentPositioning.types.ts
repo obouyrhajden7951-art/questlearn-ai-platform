@@ -64,6 +64,15 @@ export interface CurrentTestResponse {
   test: StudentPositioningTest
 }
 
+/** Verrou « test avant le cours » : requis = un test publié existe pour le groupe/cours de l'étudiant. */
+export interface CourseGateStatus {
+  requis: boolean
+  dejaPasse: boolean
+  titreTest?: string
+  niveau?: string
+  statutValidation?: string
+}
+
 export interface SubmitAnswer {
   idQuestionTest: number
   idOptionTest?: number | null

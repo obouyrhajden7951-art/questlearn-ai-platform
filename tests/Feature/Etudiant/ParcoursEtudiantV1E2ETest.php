@@ -10,6 +10,7 @@ use App\Models\Groupe;
 use App\Models\Lecon;
 use App\Models\OptionReponse;
 use App\Models\Parcours;
+use App\Models\ProgressionLecon;
 use App\Models\ProgressionEtudiant;
 use App\Models\QuestionDefi;
 use App\Models\SalleJeu;
@@ -72,6 +73,16 @@ class ParcoursEtudiantV1E2ETest extends TestCase
             'titreLecon' => 'Leçon Pilote',
             'contenuLecon' => 'CONTENU_PILOTE_LECON_V1 : les boucles permettent de répéter des instructions.',
             'ordreLecon' => 1,
+        ]);
+
+        // Apprentissage du chapitre déjà effectué : la salle associée est débloquée.
+        ProgressionLecon::create([
+            'idUtilisateur' => $this->etudiant->idUtilisateur,
+            'idLecon' => $this->lecon->idLecon,
+            'statutLecon' => ProgressionLecon::STATUT_TERMINEE,
+            'pourcentage' => 100,
+            'dateDebut' => now(),
+            'dateCompletion' => now(),
         ]);
 
         $parcours = Parcours::create([
@@ -299,7 +310,7 @@ class ParcoursEtudiantV1E2ETest extends TestCase
         $this->assertDatabaseHas('progression_etudiant', [
             'idUtilisateur' => $this->etudiant->idUtilisateur,
             'idSalle' => $this->salle1->idSalle,
-            'statutProgressionEtudiant' => 'DEBLOQUEE',
+            'statutProgressionEtudiant' => 'EN_COURS',
         ]);
         // Notification admin créée après le 3ᵉ échec, étoiles débitées (solde initial 5)
         $this->assertDatabaseHas('notification_admin', [

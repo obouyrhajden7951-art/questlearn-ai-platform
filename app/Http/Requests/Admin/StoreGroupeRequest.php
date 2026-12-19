@@ -18,6 +18,8 @@ class StoreGroupeRequest extends FormRequest
             'idParcours' => ['required', 'integer', 'exists:parcours,idParcours'],
             'nomGroupe' => ['required', 'string', 'max:100'],
             'descriptionGroupe' => ['nullable', 'string'],
+            'idCoursMultiples' => ['sometimes', 'array'],
+            'idCoursMultiples.*' => ['integer', 'exists:cours,idCours'],
         ];
     }
 

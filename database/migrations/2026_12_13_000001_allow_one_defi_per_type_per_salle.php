@@ -9,18 +9,39 @@ return new class extends Migration
     // Une salle accepte un défi de chaque type (ex. un QCM et une vidéo interactive).
     public function up(): void
     {
-        Schema::table('defi', function (Blueprint $table): void {
-            // Le nouvel index est créé avant la suppression : la clé étrangère sur idSalle en a besoin.
-            $table->unique(['idSalle', 'typeDefi'], 'uq_defi_salle_type');
-            $table->dropUnique('uq_defi_salle');
+        if (! Schema::hasTable('defi')) {
+            return;
+        }
+
+        $hasTypeIndex = Schema::hasIndex('defi', 'uq_defi_salle_type');
+        $hasSingleRoomIndex = Schema::hasIndex('defi', 'uq_defi_salle');
+
+        Schema::table('defi', function (Blueprint $table) use ($hasTypeIndex, $hasSingleRoomIndex): void {
+            if (! $hasTypeIndex) {
+                $table->unique(['idSalle', 'typeDefi'], 'uq_defi_salle_type');
+            }
+            if ($hasSingleRoomIndex) {
+                $table->dropUnique('uq_defi_salle');
+            }
         });
     }
 
     public function down(): void
     {
-        Schema::table('defi', function (Blueprint $table): void {
-            $table->unique('idSalle', 'uq_defi_salle');
-            $table->dropUnique('uq_defi_salle_type');
+        if (! Schema::hasTable('defi')) {
+            return;
+        }
+
+        $hasTypeIndex = Schema::hasIndex('defi', 'uq_defi_salle_type');
+        $hasSingleRoomIndex = Schema::hasIndex('defi', 'uq_defi_salle');
+
+        Schema::table('defi', function (Blueprint $table) use ($hasTypeIndex, $hasSingleRoomIndex): void {
+            if (! $hasSingleRoomIndex) {
+                $table->unique('idSalle', 'uq_defi_salle');
+            }
+            if ($hasTypeIndex) {
+                $table->dropUnique('uq_defi_salle_type');
+            }
         });
     }
 };

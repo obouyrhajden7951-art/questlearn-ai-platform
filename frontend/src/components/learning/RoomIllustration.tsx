@@ -1,7 +1,7 @@
 import React from 'react'
-import { Cpu, Server, Network, Code2, Shield, Sparkles } from 'lucide-react'
+import { Cpu, Server, Network, Code2, Shield, Sparkles, Bot } from 'lucide-react'
 
-export type RoomThemeKey = 'architecture' | 'os' | 'network' | 'programming' | 'security'
+export type RoomThemeKey = 'architecture' | 'os' | 'network' | 'programming' | 'security' | 'ai'
 
 export function inferRoomTheme(title: string): RoomThemeKey {
   const lower = title.toLowerCase()
@@ -70,6 +70,14 @@ const THEME_CONFIG: Record<
     iconBg: 'bg-[#6366F1]/20 text-[#A5B4FC] border-[#6366F1]/40',
     badgeLabel: 'Cybersécurité & IA',
     Icon: Shield,
+  },
+  ai: {
+    gradient: 'from-[#1C1240] via-[#121636] to-[#080E24]',
+    border: 'border-[#8B5CF6]/35',
+    accentText: 'text-[#C4B5FD]',
+    iconBg: 'bg-[#8B5CF6]/20 text-[#C4B5FD] border-[#A78BFA]/40',
+    badgeLabel: 'Intelligence artificielle',
+    Icon: Bot,
   },
 }
 

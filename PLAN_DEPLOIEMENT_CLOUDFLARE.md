@@ -1,4 +1,4 @@
-# Plan de déploiement Cloudflare — QuestLearn AI V1 (Phase 1 : préparation, aucun déploiement)
+# Plan de déploiement Cloudflare — QuestLearn AI V1 (préparation, aucun déploiement)
 
 > **Aucun domaine n'est inventé dans ce plan.** Les noms ci-dessous sont des gabarits
 > (`<DOMAINE>`, `<SOUS-DOMAINE>`) à remplacer par ceux que le propriétaire fournira.
@@ -6,23 +6,27 @@
 
 ## 1. Principe
 
-Cloudflare protège et expose le site ; il n'héberge ni Laravel ni MySQL. Il faut donc un **serveur d'origine**
-(Option A) ou un hébergeur compatible (Option B), plus les services IA séparés si conservés.
+Cloudflare Pages héberge le frontend React statique. Laravel, le service RAG et MySQL restent sur un VPS ;
+Cloudflare ne fournit pas l'exécution PHP/Python ni la base de données pour cette architecture.
 
 ```
-Navigateur ──HTTPS──▶ Cloudflare (DNS + WAF + cache statique) ──HTTPS Full(strict)──▶ Origine
-                                                                                      ├─ Nginx/Apache + PHP-FPM (Laravel)
-                                                                                      ├─ MariaDB (privé, jamais exposé)
-                                                                                      ├─ Stockage privé PDF (disque local)
-                                                                                      └─ IA (privé) : FastAPI:8010 · Ollama:11434 · Chroma:8000
+Navigateur ──HTTPS──▶ Cloudflare Pages (frontend) ──HTTPS API──▶ VPS
+                                                               ├─ Nginx + PHP-FPM (Laravel, document root=public/)
+                                                               ├─ MySQL/MariaDB (privé, jamais exposé)
+                                                               ├─ Stockage privé PDF
+                                                               └─ RAG privé : FastAPI:8010 · vecteurs/embeddings
 ```
+
+Le navigateur appelle l'API Laravel directement via `VITE_API_URL` (HTTPS). Le backend autorise uniquement
+l'origine Pages déclarée dans `CORS_ALLOWED_ORIGINS`. Les identifiants MySQL et les secrets Workers AI/RAG
+restent sur le VPS, jamais dans les variables `VITE_*`.
 
 ## 2. Option A — VPS dédié (recommandée pour cette architecture)
 
 | Besoin | Dimensionnement indicatif (à chiffrer chez le fournisseur) |
 |---|---|
-| Laravel + MariaDB + frontend statique | 2 vCPU / 4 Go RAM suffisent pour un lancement V1 à trafic modéré |
-| + Ollama local (`llama3.2:3b` Q4 + `bge-m3`) | prévoir **8 Go RAM minimum, 16 Go confortables** + SSD rapide (modèles ~2–3 Go, KV-cache en RAM) ; CPU sans GPU = réponses lentes |
+| Laravel + MySQL + RAG | à dimensionner selon stockage PDF, embeddings et trafic ; frontend servi par Pages |
+| + Ollama local (`llama3.2:3b` Q4 + `bge-m3`) | prévoir **8 Go RAM minimum, 16 Go confortables** + SSD rapide ; CPU sans GPU = réponses lentes |
 | Alternative IA sans LLM local | le code supporte déjà des fournisseurs externes (`llm_provider=xai` côté RAG ; agent admin via Cloudflare Workers AI) → VPS 2 vCPU/4 Go + coûts d'API au volume, à comparer |
 
 - **Avantages** : contrôle complet (Docker possible, FastAPI/Ollama/Chroma sur le même hôte en réseau privé,
@@ -52,8 +56,8 @@ mais ne peut pas être assumé compatible avec Docker/Ollama/Chroma. À retenir 
 
 | Nom | Type | Cible | Proxy |
 |---|---|---|---|
-| `<DOMAINE>` (apex) | A/AAAA ou CNAME selon l'hébergeur | IP origine ou cible Tunnel | **Activé** (orange) |
-| `api.<DOMAINE>` (optionnel) | CNAME | même origine | Activé — utile si l'API doit avoir ses propres règles WAF/cache |
+| `<FRONTEND_DOMAIN>` | CNAME Pages fourni par Cloudflare | projet Pages | Activé |
+| `api.<DOMAIN>` | A/AAAA ou CNAME fourni par l'hébergeur | VPS / Tunnel | **Activé** (orange) |
 | `admin.<DOMAINE>` (optionnel, **non recommandé en V1** : l'admin est déjà protégé par rôle côté app ; un sous-domaine séparé n'ajoute de valeur qu'avec Access Policy, hors périmètre) | — | — | — |
 
 Règles : aucun enregistrement ne doit pointer directement les ports internes ; DNS-only (gris) interdit pour
@@ -71,7 +75,8 @@ l'apex et l'API en production (exposition de l'IP origine).
 
 - Mode **Full (strict)** ; « Always Use HTTPS » activé ; HSTS chez Cloudflare (après validation HTTPS complet).
 - Certificat origine : Origin CA CF ou Let's Encrypt avec renouvellement automatique documenté.
-- Laravel : `APP_URL=https://<DOMAINE>`, `trustProxies` plages CF (plan sécurité S5), cookies sécurisés (`SESSION_SECURE_COOKIE=true`).
+- Laravel : `APP_URL=https://api.<DOMAIN>`, `FRONTEND_URL=https://<FRONTEND_DOMAIN>`, `CORS_ALLOWED_ORIGINS=https://<FRONTEND_DOMAIN>`,
+`trustProxies` limité aux plages CF, cookies sécurisés (`SESSION_SECURE_COOKIE=true`).
 
 ## 7. WAF, rate limiting, bots (règles à créer après mise en ligne, plan gratuit inclus)
 
@@ -112,9 +117,18 @@ l'apex et l'API en production (exposition de l'IP origine).
 2. Déployer le code (branche release), `composer install --no-dev`, config prod (gates du plan sécurité).
 3. Base neuve : migrations **relues** puis exécutées sur la base de production vierge
    (jamais de copie de la base locale sans décision explicite du propriétaire).
-4. Build frontend (`VITE_API_URL=https://<DOMAINE>/api`, `VITE_USE_MOCK_DATA=false`), upload des assets.
-5. DNS Cloudflare + certificat origine + Full(strict) + règles WAF/cache ci-dessus.
+4. Configurer les variables Cloudflare Pages (`VITE_API_URL=https://api.<DOMAIN>/api`, `VITE_USE_MOCK_DATA=false`), commande `npm run build`, répertoire `frontend/dist`.
+5. Déployer le frontend sur Pages, puis configurer DNS/CORS/certificat API + Full(strict) + règles WAF/cache ci-dessus.
 6. Services IA : démarrer FastAPI/Ollama/Chroma en privé, tester le chatbot, sinon laisser le repli 503 propre.
 7. Comptes initiaux (admin fort créé hors dépôt), tests E2E publics (parcours étudiant + admin),
    vérifications de la section sécurité (ports fermés, zéro secret exposé).
 8. Sauvegarde initiale + test de restauration en isolé avant ouverture.
+
+## 12. Configuration encore requise
+
+- Domaine frontend, domaine API, fournisseur VPS et accès SSH.
+- Hôte MySQL privé, nom de base et compte SQL à privilèges minimaux, transmis uniquement via le gestionnaire de secrets du VPS.
+- SMTP opérationnel pour la réinitialisation de mot de passe.
+- Variables `CF_ACCOUNT_ID` / `CF_API_TOKEN` pour Workers AI et secret RAG privé. Ne jamais les configurer dans Cloudflare Pages.
+- Les fichiers `.env.production.example` et `frontend/.env.production.example` sont des modèles sans secrets. Le build Pages échoue volontairement si `VITE_API_URL` n'est pas une URL HTTPS valide.
+- Aucune migration, connexion ou écriture n'a été exécutée sur une base de production ; effectuer sauvegarde et revue des migrations avant le premier `migrate --force`.

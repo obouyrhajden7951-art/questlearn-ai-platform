@@ -225,7 +225,7 @@ class XPEventIntegrationTest extends TestCase
 
         $this->assertSame(Tentative::STATUT_ECHOUEE, $this->tentative->fresh()->statutTentative);
         $this->assertDatabaseCount('transaction_xp', 0);
-        $this->assertSame(ProgressionEtudiant::STATUT_DEBLOQUEE, $this->progression->fresh()->statutProgressionEtudiant);
+        $this->assertSame(ProgressionEtudiant::STATUT_EN_COURS, $this->progression->fresh()->statutProgressionEtudiant);
     }
 
     public function test_tentative_en_cours_ne_genere_aucun_xp(): void

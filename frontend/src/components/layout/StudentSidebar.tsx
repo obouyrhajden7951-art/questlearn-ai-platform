@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useStudentLevelStore } from '@/stores/useStudentLevelStore'
@@ -13,6 +13,7 @@ import {
   Trophy,
   Award,
   User,
+  Users,
   LogOut,
   X,
   Star,
@@ -21,8 +22,9 @@ import {
 } from 'lucide-react'
 
 export interface StudentSidebarProps {
-  isMobileOpen: boolean
-  onCloseMobile: () => void
+  /** Le menu est masqué par défaut et s'ouvre via le bouton du header */
+  isOpen: boolean
+  onClose: () => void
 }
 
 const STUDENT_NAV_ITEMS = [
@@ -36,16 +38,13 @@ const STUDENT_NAV_ITEMS = [
   { to: '/student/profile', label: 'Mon profil', icon: User },
 ]
 
-export const StudentSidebar: React.FC<StudentSidebarProps> = ({
-  isMobileOpen,
-  onCloseMobile,
-}) => {
+export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose }) => {
   const { user, logout } = useAuthStore()
   const level = useStudentLevelStore((s) => s.level)
   const navigate = useNavigate()
 
   const handleLogout = () => {
-    onCloseMobile()
+    onClose()
     useStudentLevelStore.getState().reset()
     logout()
     navigate('/login', { replace: true })
@@ -58,7 +57,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
       <div className="h-20 px-5 flex items-center justify-between shrink-0">
         <Link
           to="/student/dashboard"
-          onClick={onCloseMobile}
+          onClick={onClose}
           className="flex items-center gap-3 group"
         >
           <BrandMark />
@@ -72,8 +71,8 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
 
         <button
           type="button"
-          onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          onClick={onClose}
+          className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           aria-label="Fermer le menu"
         >
           <X className="w-5 h-5" />
@@ -115,7 +114,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={onCloseMobile}
+              onClick={onClose}
               className={({ isActive }) =>
                 cn(
                   'group flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all duration-150 border',
@@ -151,7 +150,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
         <div className="pt-3 mt-3 border-t border-white/10">
           <Link
             to="/student/game"
-            onClick={onCloseMobile}
+            onClick={onClose}
             className="flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-[#F5B83D]/15 via-[#8B5CF6]/15 to-[#2F6BFF]/15 border border-[#F5B83D]/35 hover:border-[#FBBF24]/70 text-white transition-all"
           >
             <div className="flex items-center gap-2.5 min-w-0">
@@ -189,26 +188,47 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({
     </div>
   )
 
+  // Fermeture avec la touche Échap + blocage du scroll de la page quand le menu est ouvert
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isOpen, onClose])
+
   return (
     <>
-      {/* Sidebar fixe Desktop (lg+) */}
-      <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen z-30">
+      {/* Voile sombre : cliquer dessus ferme le menu */}
+      <div
+        className={cn(
+          'fixed inset-0 z-[60] bg-[#030614]/70 backdrop-blur-sm transition-opacity duration-300',
+          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Menu latéral : occupe toute la hauteur, caché par défaut */}
+      <aside
+        id="student-sidebar"
+        aria-label="Menu latéral"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={cn(
+          'fixed inset-y-0 left-0 z-[70] h-dvh w-72 max-w-[85vw] shadow-2xl',
+          'transition-transform duration-300 ease-out will-change-transform',
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
+      >
         {sidebarContent}
       </aside>
-
-      {/* Drawer Mobile / Tablette */}
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-[#030614]/80 backdrop-blur-sm"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside className="relative w-72 max-w-[84vw] h-full z-10 shadow-2xl">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
     </>
   )
 }

@@ -16,6 +16,12 @@ class QuestionDefiResource extends JsonResource
             'typeQuestionDefi' => $this->typeQuestionDefi,
             'baremeQuestionDefi' => (float) $this->baremeQuestionDefi,
             'ordreQuestionDefi' => $this->ordreQuestionDefi,
+            'criteresCorrection' => $this->criteresCorrection,
+            'explicationReponse' => $this->explicationReponse,
+            'timestampVideoSecondes' => $this->timestampVideoSecondes,
+            'langageCode' => $this->langageCode,
+            'codeInitial' => $this->codeInitial,
+            'casTests' => $this->casTests,
             'options' => OptionReponseResource::collection($this->whenLoaded('options')),
         ];
     }

@@ -36,7 +36,16 @@ class DefiService
         // Valider selon le type de défi
         switch ($typeDefi) {
             case Defi::TYPE_QCM:
-                // Optionnel ou structure QCM : peut spécifier randomize, displayMode, timer, etc.
+                break;
+            case Defi::TYPE_VRAI_FAUX:
+                if (isset($config['affirmations']) && !is_array($config['affirmations'])) {
+                    throw new DefiValidationException("La configuration d'un défi VRAI_FAUX doit contenir un tableau d'affirmations.");
+                }
+                break;
+            case Defi::TYPE_OUVERT:
+                if (isset($config['criteres']) && !is_array($config['criteres'])) {
+                    throw new DefiValidationException("La configuration d'un défi OUVERT doit contenir des critères explicites de correction.");
+                }
                 break;
             case Defi::TYPE_ASSOCIATION:
                 if (isset($config['paires']) && !is_array($config['paires'])) {
@@ -44,7 +53,7 @@ class DefiService
                 }
                 break;
             case Defi::TYPE_VIDEO_INTERACTIVE:
-                if (empty($config['urlVideo']) && empty($config['cheminVideo']) && empty($config['pointsInteraction'])) {
+                if (empty($config['urlVideo']) && empty($config['cheminVideo']) && empty($config['pointsInteraction']) && empty($config['idRessourceVideo'])) {
                     throw new DefiValidationException("La configuration d'un défi VIDEO_INTERACTIVE doit spécifier des points d'interaction ou une vidéo.");
                 }
                 break;
@@ -59,9 +68,6 @@ class DefiService
                 }
                 break;
             case Defi::TYPE_ENIGME:
-                if (empty($config['indicesVisuels']) && empty($config['formatAttendu']) && empty($config['texteEnigme'])) {
-                    // Libre
-                }
                 break;
         }
 
@@ -100,8 +106,20 @@ class DefiService
         $typeDefi = $data['typeDefi'];
         $config = $this->validateConfigurationSchema($typeDefi, $data['contenuConfiguration']);
 
+        $ordreDefi = isset($data['ordreDefi'])
+            ? (int) $data['ordreDefi']
+            : ((int) Defi::where('idSalle', $idSalle)->max('ordreDefi')) + 1;
+        if ($ordreDefi < 1) {
+            throw new UnprocessableEntityHttpException("L'ordre du défi doit être supérieur ou égal à 1.");
+        }
+
         return Defi::create([
             'idSalle' => $idSalle,
+            'ordreDefi' => $ordreDefi,
+            'estObligatoire' => array_key_exists('estObligatoire', $data) ? (bool) $data['estObligatoire'] : true,
+            'estCollaboratif' => (bool) ($data['estCollaboratif'] ?? false),
+            'tailleEquipeMax' => $data['tailleEquipeMax'] ?? null,
+            'cleRequiseCode' => $data['cleRequiseCode'] ?? null,
             'idUtilisateurValidateur' => null,
             'idAnalyse' => $data['idAnalyse'] ?? null,
             'titreDefi' => $data['titreDefi'],
@@ -112,6 +130,12 @@ class DefiService
             'statutValidation' => Defi::STATUT_A_VALIDER,
             'dateGeneration' => now(),
             'dateValidation' => null,
+            'niveauDifficulte' => $data['niveauDifficulte'] ?? 'INTERMEDIAIRE',
+            'dureeIndicativeMinutes' => (int) ($data['dureeIndicativeMinutes'] ?? 10),
+            'explicationPedagogique' => $data['explicationPedagogique'] ?? null,
+            'objectifsLies' => $data['objectifsLies'] ?? null,
+            'versionDefi' => (int) ($data['versionDefi'] ?? 1),
+            'sourceGeneration' => $data['sourceGeneration'] ?? 'MANUEL',
         ])->load(['salle.chapitre']);
     }
 
@@ -143,6 +167,10 @@ class DefiService
         }
 
         $perPage = isset($filters['per_page']) ? (int) $filters['per_page'] : 15;
+        if (! empty($filters['idSalle'])) {
+            return $query->orderBy('ordreDefi')->orderBy('idDefi')->paginate($perPage);
+        }
+
         return $query->orderBy('idDefi', 'desc')->paginate($perPage);
     }
 
@@ -205,6 +233,27 @@ class DefiService
             if (isset($data['consigne'])) {
                 $defi->consigne = $data['consigne'];
             }
+            if (array_key_exists('niveauDifficulte', $data)) {
+                $defi->niveauDifficulte = $data['niveauDifficulte'];
+            }
+            if (array_key_exists('dureeIndicativeMinutes', $data)) {
+                $defi->dureeIndicativeMinutes = (int) $data['dureeIndicativeMinutes'];
+            }
+            if (array_key_exists('explicationPedagogique', $data)) {
+                $defi->explicationPedagogique = $data['explicationPedagogique'];
+            }
+            if (array_key_exists('objectifsLies', $data)) {
+                $defi->objectifsLies = $data['objectifsLies'];
+            }
+            foreach (['ordreDefi', 'estObligatoire', 'estCollaboratif', 'tailleEquipeMax', 'cleRequiseCode'] as $champExtension) {
+                if (array_key_exists($champExtension, $data)) {
+                    $defi->{$champExtension} = $data[$champExtension];
+                }
+            }
+            if (isset($data['ordreDefi']) && (int) $data['ordreDefi'] < 1) {
+                throw new UnprocessableEntityHttpException("L'ordre du défi doit être supérieur ou égal à 1.");
+            }
+            $defi->versionDefi = max(1, (int) $defi->versionDefi) + 1;
 
             $defi->typeDefi = $typeDefi;
             if ($defi->statutValidation !== Defi::STATUT_A_VALIDER) {
@@ -215,6 +264,47 @@ class DefiService
             $defi->save();
 
             return $defi->fresh(['salle.chapitre', 'questions.options', 'indices']);
+        }, 3);
+    }
+
+    /**
+     * Réordonne les défis d'une salle (liste complète des IDs dans l'ordre voulu).
+     *
+     * @param  list<int>  $idsDefis
+     * @return \Illuminate\Database\Eloquent\Collection<int, Defi>
+     */
+    public function reordonnerDefis(int $idSalle, array $idsDefis): \Illuminate\Database\Eloquent\Collection
+    {
+        return DB::transaction(function () use ($idSalle, $idsDefis): \Illuminate\Database\Eloquent\Collection {
+            $salle = SalleJeu::whereKey($idSalle)->lockForUpdate()->first();
+            if (! $salle) {
+                throw new NotFoundHttpException('Salle de jeu non trouvée.');
+            }
+
+            $defis = Defi::where('idSalle', $idSalle)->lockForUpdate()->get()->keyBy('idDefi');
+            $ids = array_values(array_map('intval', $idsDefis));
+
+            if ($defis->isEmpty()
+                || count($ids) !== $defis->count()
+                || count(array_unique($ids)) !== count($ids)
+                || array_diff($ids, $defis->keys()->all()) !== []) {
+                throw new UnprocessableEntityHttpException(
+                    'La liste d’ordre doit contenir exactement une fois chaque défi de la salle.'
+                );
+            }
+
+            if (DB::table('tentative')->whereIn('idDefi', $defis->keys()->all())->exists()) {
+                throw new ConflictHttpException(
+                    'Impossible de réordonner les défis : des tentatives étudiantes existent déjà pour cette salle.'
+                );
+            }
+
+            foreach ($ids as $index => $idDefi) {
+                $defis[$idDefi]->ordreDefi = $index + 1;
+                $defis[$idDefi]->save();
+            }
+
+            return Defi::where('idSalle', $idSalle)->orderBy('ordreDefi')->orderBy('idDefi')->get();
         }, 3);
     }
 

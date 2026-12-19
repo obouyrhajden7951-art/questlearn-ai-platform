@@ -15,6 +15,10 @@ class LeconResource extends JsonResource
             'titreLecon' => $this->titreLecon,
             'contenuLecon' => $this->contenuLecon,
             'ordreLecon' => $this->ordreLecon,
+            'statutPublication' => $this->statutPublication ?? 'PUBLIE',
+            'dureeEstimeeMinutes' => $this->dureeEstimeeMinutes ?? 15,
+            'pagesLecon' => $this->pagesLecon,
+            'blocsInteractifs' => $this->blocsInteractifs,
             'nombreRessources' => $this->ressources_count ?? ($this->relationLoaded('ressources') ? $this->ressources->count() : null),
             'ressources' => RessourceResource::collection($this->whenLoaded('ressources')),
             'chapitre' => $this->when($this->relationLoaded('chapitre') && $this->chapitre, fn () => [

@@ -16,12 +16,88 @@ class StudentStatisticsService
      */
     public function tableauDeBord(int $idUtilisateur): array
     {
+        $user = DB::table('utilisateur')
+            ->where('idUtilisateur', $idUtilisateur)
+            ->select('prenomUtilisateur', 'nomUtilisateur')
+            ->first();
+
         return [
+            'prenom' => $user?->prenomUtilisateur ?? 'Étudiant',
             'indicateurs' => $this->indicateursPrincipaux($idUtilisateur),
             'progression' => $this->progressionSalles($idUtilisateur),
             'evolution_scores' => $this->evolutionScores($idUtilisateur),
             'activites_recentes' => $this->activitesRecentes($idUtilisateur),
+            'prochaines_activites' => $this->prochainesActivites($idUtilisateur),
         ];
+    }
+
+    /** Retourne les prochaines activités réelles à réaliser (chapitre en cours, leçon, évaluation, escape game). */
+    public function prochainesActivites(int $idUtilisateur): array
+    {
+        $items = [];
+
+        $chaptersInProgress = DB::table('progression_chapitre as pc')
+            ->join('chapitre as ch', 'ch.idChapitre', '=', 'pc.idChapitre')
+            ->join('cours as c', 'c.idCours', '=', 'ch.idCours')
+            ->where('pc.idUtilisateur', $idUtilisateur)
+            ->whereIn('pc.statutProgressionChapitre', ['DEBLOQUEE', 'EN_COURS'])
+            ->orderBy('ch.ordreChapitre')
+            ->limit(4)
+            ->select(
+                'ch.idChapitre',
+                'ch.idCours',
+                'ch.titreChapitre',
+                'c.titreCours',
+                'pc.statutProgressionChapitre',
+                'pc.pourcentageProgression',
+                'pc.evaluationValidee',
+                'pc.escapeGameDebloque',
+                'pc.escapeGameTermine'
+            )
+            ->get();
+
+        foreach ($chaptersInProgress as $ch) {
+            if ($ch->escapeGameDebloque && ! $ch->escapeGameTermine) {
+                $items[] = [
+                    'type' => 'ESCAPE_GAME',
+                    'titre' => "Escape Game : {$ch->titreChapitre}",
+                    'sousTitre' => $ch->titreCours,
+                    'route' => "/student/courses/{$ch->idCours}/chapters/{$ch->idChapitre}",
+                    'pourcentage' => (int) $ch->pourcentageProgression,
+                ];
+            } else {
+                $items[] = [
+                    'type' => 'CHAPITRE',
+                    'titre' => "Continuer : {$ch->titreChapitre}",
+                    'sousTitre' => $ch->titreCours,
+                    'route' => "/student/courses/{$ch->idCours}/chapters/{$ch->idChapitre}",
+                    'pourcentage' => (int) $ch->pourcentageProgression,
+                ];
+            }
+        }
+
+        if ($items === []) {
+            $unlockedRooms = DB::table('progression_etudiant as pe')
+                ->join('salle_jeu as s', 's.idSalle', '=', 'pe.idSalle')
+                ->where('pe.idUtilisateur', $idUtilisateur)
+                ->whereIn('pe.statutProgressionEtudiant', ['DEBLOQUEE', 'EN_COURS'])
+                ->orderBy('s.ordreSalleJeu')
+                ->limit(3)
+                ->select('s.idSalle', 's.nomSalle', 'pe.statutProgressionEtudiant')
+                ->get();
+
+            foreach ($unlockedRooms as $r) {
+                $items[] = [
+                    'type' => 'SALLE_JEU',
+                    'titre' => "Mission Escape Game : {$r->nomSalle}",
+                    'sousTitre' => 'Salle débloquée',
+                    'route' => "/student/game/rooms/{$r->idSalle}",
+                    'pourcentage' => $r->statutProgressionEtudiant === 'EN_COURS' ? 50 : 0,
+                ];
+            }
+        }
+
+        return $items;
     }
 
     // -------------------------------------------------------------------------

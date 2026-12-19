@@ -2,14 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\{AppartenanceGroupe, Chapitre, Cours, Groupe, Lecon, Parcours, Utilisateur};
+use App\Models\{AppartenanceGroupe, Chapitre, Cours, EtapeParcours, Groupe, Lecon, Parcours, SalleJeu, Utilisateur};
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /** Données minimales pour essayer le Simulation Studio. Usage : php artisan db:seed --class=SimulationDemoSeeder */
 class SimulationDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('SimulationDemoSeeder is restricted to local/testing environments.');
+        }
+
         $admin = Utilisateur::where('role', Utilisateur::ROLE_ADMIN)->firstOrFail();
         $etudiant = Utilisateur::where('email', 'etudiant.demo@questlearn.example')->firstOrFail();
 
@@ -25,6 +30,15 @@ class SimulationDemoSeeder extends Seeder
         ]);
 
         $parcours = Parcours::firstOrCreate(['idCours' => $cours->idCours, 'nomParcours' => 'Parcours démo'], ['statutParcours' => 'ACTIF']);
+        // Salle de jeu vide : c'est ici que `php artisan game:match` créera le jeu d'association.
+        $salle = SalleJeu::firstOrCreate(['idChapitre' => $chapitre->idChapitre], ['nomSalle' => 'Salle démo', 'ordreSalleJeu' => 1, 'typeSalle' => 'NIVEAU']);
+        EtapeParcours::firstOrCreate(['idParcours' => $parcours->idParcours, 'idSalle' => $salle->idSalle], ['ordreEtapeParcours' => 1]);
+
+        // Une salle de jeu pour ce chapitre : nécessaire pour la commande game:match.
+        $salle = SalleJeu::firstOrCreate(['idChapitre' => $chapitre->idChapitre], ['nomSalle' => 'Salle démo', 'ordreSalleJeu' => 1, 'typeSalle' => 'NIVEAU']);
+        EtapeParcours::firstOrCreate(['idParcours' => $parcours->idParcours, 'idSalle' => $salle->idSalle], ['ordreEtapeParcours' => 1]);
+        $this->command?->info("Salle de jeu créée : ID {$salle->idSalle}. Pour le jeu d'association : php artisan game:match {$salle->idSalle}");
+
         $groupe = Groupe::firstOrCreate(['nomGroupe' => 'Groupe démo'], [
             'idCours' => $cours->idCours, 'idParcours' => $parcours->idParcours, 'statutGroupe' => 'ACTIF',
         ]);

@@ -14,7 +14,8 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle'
 
 export const ForgotPasswordPage = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
-  const [submittedEmail, setSubmittedEmail] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   const {
@@ -27,10 +28,13 @@ export const ForgotPasswordPage = () => {
 
   const onSubmit = async (data: ForgotPasswordFormValues) => {
     setIsLoading(true)
+    setSubmitError(null)
     try {
-      await authService.requestPasswordReset(data.email)
-      setSubmittedEmail(data.email)
+      const result = await authService.requestPasswordReset(data.email)
+      setSuccessMessage(result.message)
       setIsSubmitted(true)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Impossible d’envoyer la demande.')
     } finally {
       setIsLoading(false)
     }
@@ -57,14 +61,8 @@ export const ForgotPasswordPage = () => {
         <CardContent className="p-0">
           {isSubmitted ? (
             <div className="space-y-4">
-              <Alert variant="info" title="Simulation de Récupération (Mode Démo)">
-                <p className="text-xs text-gray-600 dark:text-gray-300">
-                  La demande de réinitialisation pour <strong>{submittedEmail}</strong> a été simulée avec succès.
-                </p>
-                <p className="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1 italic">
-                  <Info className="w-3.5 h-3.5 shrink-0" />
-                  Note d'architecture : Aucun email réel n'a été émis (serveur SMTP non raccordé en Phase 3).
-                </p>
+              <Alert variant="info" title="Vérifiez votre boîte e-mail">
+                <p className="text-xs text-gray-600 dark:text-gray-300">{successMessage}</p>
               </Alert>
 
               <Link to="/login" className="block w-full">
@@ -76,14 +74,19 @@ export const ForgotPasswordPage = () => {
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <Input
-                label="Adresse Email"
+                label="Adresse e-mail"
                 type="email"
                 autoComplete="email"
-                placeholder="ex: student@questlearn.test"
+                placeholder="nom@exemple.fr"
                 leftIcon={<Mail className="w-4 h-4" />}
                 error={errors.email?.message}
                 {...register('email')}
               />
+              {submitError && (
+                <Alert variant="error" title="Demande impossible">
+                  <p className="text-xs">{submitError}</p>
+                </Alert>
+              )}
 
               <Button
                 type="submit"
@@ -92,7 +95,7 @@ export const ForgotPasswordPage = () => {
                 size="lg"
                 isLoading={isLoading}
               >
-                Envoyer les instructions (Simulé)
+                Envoyer les instructions
               </Button>
 
               <div className="text-center pt-2">

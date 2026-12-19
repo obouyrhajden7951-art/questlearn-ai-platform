@@ -26,7 +26,7 @@ export const storageService = {
     }
   },
 
-  setToken(token: string, rememberMe: boolean = true): void {
+  setToken(token: string, rememberMe: boolean = false): void {
     try {
       const local = getStorage('local')
       const session = getStorage('session')
@@ -76,7 +76,7 @@ export const storageService = {
     }
   },
 
-  setUser<T>(user: T, rememberMe: boolean = true): void {
+  setUser<T>(user: T, rememberMe: boolean = false): void {
     try {
       const serialized = JSON.stringify(user)
       const local = getStorage('local')

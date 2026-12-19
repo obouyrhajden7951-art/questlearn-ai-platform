@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios'
 import { apiClient } from '@/services/api'
 import type {
+  CourseGateStatus,
   CurrentTestResponse,
   StudentPositioningResult,
   StudentPositioningTest,
@@ -94,9 +95,47 @@ async function getMyResult(resultId: number): Promise<StudentPositioningResult> 
   }
 }
 
+/**
+ * Statut du verrou « test de positionnement avant le cours » pour le groupe
+ * actif de l'étudiant : requis=true uniquement si un test publié existe pour
+ * son groupe/cours. Si l'étudiant l'a passé, expose son niveau estimé.
+ * En cas d'erreur réseau, l'appelant doit traiter le cours comme ouvert
+ * (fail-open) plutôt que bloquer à tort.
+ */
+async function getCourseGate(): Promise<CourseGateStatus> {
+  const current = await getCurrentTest()
+  if (!current) {
+    return { requis: false, dejaPasse: false }
+  }
+  if (!current.dejaPasse) {
+    return { requis: true, dejaPasse: false, titreTest: current.test.titreTestPositionnement }
+  }
+
+  let niveau: string | undefined
+  let statutValidation: string | undefined
+  if (current.dernierResultatId !== null) {
+    try {
+      const result = await getMyResult(current.dernierResultatId)
+      niveau = result.niveauEstime
+      statutValidation = result.statutValidation
+    } catch {
+      /* le niveau restera masqué, le cours reste débloqué */
+    }
+  }
+
+  return {
+    requis: true,
+    dejaPasse: true,
+    titreTest: current.test.titreTestPositionnement,
+    niveau,
+    statutValidation,
+  }
+}
+
 export const studentPositioningApi = {
   getCurrentTest,
   submitTest,
   listMyResults,
   getMyResult,
+  getCourseGate,
 }

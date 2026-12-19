@@ -19,6 +19,8 @@ import { roomService, type GameRoom } from '@/modules/admin/rooms/services/RoomS
 import { computeChallengeStats } from '../utils/challengeRules'
 import { ChallengeStatsCards } from '../components/ChallengeStatsCards'
 import { DifficultyBadge, StatusBadge, TypeBadge } from '../components/ChallengeStatusBadge'
+import { CloudflareGeneratorModal } from '@/features/admin/ai/CloudflareGeneratorModal'
+import { apiClient } from '@/services/api'
 import type { Challenge, ChallengeDifficulty } from '../types/challenges.types'
 
 const DIFFICULTY_RANK: Record<ChallengeDifficulty, number> = {
@@ -52,6 +54,27 @@ export const ChallengesListPage: React.FC = () => {
   const [genLoading, setGenLoading] = useState(false)
   const [genError, setGenError] = useState<string | null>(null)
   const [genSuccess, setGenSuccess] = useState<string | null>(null)
+  const [cfModalOpen, setCfModalOpen] = useState(false)
+  const [cfChapters, setCfChapters] = useState<Array<{ idChapitre: number; titreChapitre: string }>>([])
+
+  const openCloudflareStudio = async () => {
+    setCfModalOpen(true)
+    if (cfChapters.length === 0) {
+      try {
+        const res = await apiClient.get('/admin/cours', { params: { per_page: 50 } })
+        const list = res.data?.data?.data ?? res.data?.data ?? []
+        const flat: Array<{ idChapitre: number; titreChapitre: string }> = []
+        for (const c of list) {
+          for (const ch of c.chapitres ?? []) {
+            flat.push({ idChapitre: ch.idChapitre, titreChapitre: `${c.titreCours} — ${ch.titreChapitre}` })
+          }
+        }
+        setCfChapters(flat)
+      } catch {
+        setCfChapters([])
+      }
+    }
+  }
 
   const loadChallenges = async () => {
     setLoading(true)
@@ -75,7 +98,9 @@ export const ChallengesListPage: React.FC = () => {
     if (rooms.length === 0) {
       try {
         const all = await roomService.getAll()
-        const taken = new Set(challenges.map((c) => c.idSalle))
+        // Une salle accepte plusieurs défis (un par type) : le générateur produit un QCM,
+        // seules les salles ayant déjà un QCM sont donc indisponibles.
+        const taken = new Set(challenges.filter((c) => c.typeDefi === 'QCM').map((c) => c.idSalle))
         setRooms(all.filter((r) => r.typeSalle === 'NIVEAU' && r.idChapitre && !taken.has(r.idSalle)))
       } catch (error) {
         setGenError(error instanceof Error ? error.message : 'Impossible de charger les salles.')
@@ -189,6 +214,14 @@ export const ChallengesListPage: React.FC = () => {
             leftIcon={<Sparkles className="w-4 h-4" />}
           >
             Générer avec l'IA
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void openCloudflareStudio()}
+            leftIcon={<Sparkles className="w-4 h-4" />}
+          >
+            Studio Cloudflare + RAG
           </Button>
           <Button
             variant="primary"
@@ -429,6 +462,12 @@ export const ChallengesListPage: React.FC = () => {
           </div>
         )}
       </div>
+      <CloudflareGeneratorModal
+        isOpen={cfModalOpen}
+        onClose={() => setCfModalOpen(false)}
+        chapters={cfChapters}
+        onGenerated={() => void loadChallenges()}
+      />
     </div>
   )
 }

@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\SalleJeu;
 use App\Models\Chapitre;
+use App\Models\ProgressionChapitre;
+use App\Models\ProgressionEtudiant;
+use App\Models\Tentative;
 use App\Exceptions\InvalidSalleTypeChapitreException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -50,6 +53,35 @@ class SalleJeuService
     }
 
     /**
+     * Empêche de réaffecter une salle à un autre chapitre (ou de changer son type)
+     * lorsque des progressions ou tentatives étudiantes existent déjà :
+     * les résultats enregistrés resteraient sinon rattachés au mauvais chapitre.
+     */
+    protected function assertConfigurationModifiable(SalleJeu $salle, ?int $nouveauChapitreId, string $nouveauType): void
+    {
+        $chapitreChange = (int) ($salle->idChapitre ?? 0) !== (int) ($nouveauChapitreId ?? 0);
+        $typeChange = (string) $salle->typeSalle !== $nouveauType;
+
+        if (! $chapitreChange && ! $typeChange) {
+            return;
+        }
+
+        $progressionSalle = ProgressionEtudiant::where('idSalle', $salle->idSalle)->exists();
+        $tentativeExistante = Tentative::whereHas('defi', fn ($q) => $q->where('idSalle', $salle->idSalle))->exists();
+        $chapitreProgresse = $salle->idChapitre
+            ? ProgressionChapitre::where('idChapitre', $salle->idChapitre)
+                ->whereIn('statutProgressionChapitre', [ProgressionChapitre::STATUT_EN_COURS, ProgressionChapitre::STATUT_TERMINEE])
+                ->exists()
+            : false;
+
+        if ($progressionSalle || $tentativeExistante || $chapitreProgresse) {
+            throw new UnprocessableEntityHttpException(
+                "Impossible de réaffecter cette salle ou d'en changer le type : des progressions ou des tentatives étudiantes y sont déjà enregistrées. Créez une nouvelle salle si nécessaire."
+            );
+        }
+    }
+
+    /**
      * Créer une salle de jeu avec upload optionnel de l'image 3D et scène 3D.
      */
     public function createSalle(array $data, ?UploadedFile $image3d = null, ?UploadedFile $scene3d = null): SalleJeu
@@ -90,6 +122,13 @@ class SalleJeuService
                 'descriptionSalleJeu' => $data['descriptionSalleJeu'] ?? null,
                 'ordreSalleJeu' => (int)$data['ordreSalleJeu'],
                 'typeSalle' => $typeSalle,
+                'scoreMinimumSalle' => array_key_exists('scoreMinimumSalle', $data) && $data['scoreMinimumSalle'] !== null && $data['scoreMinimumSalle'] !== ''
+                    ? (float) $data['scoreMinimumSalle'] : null,
+                'nbActivitesObligatoires' => array_key_exists('nbActivitesObligatoires', $data) && $data['nbActivitesObligatoires'] !== null && $data['nbActivitesObligatoires'] !== ''
+                    ? (int) $data['nbActivitesObligatoires'] : null,
+                'activitesIndispensablesJson' => $this->normaliserActivitesIndispensables($data['activitesIndispensablesJson'] ?? null),
+                'deblocageSequentielDefis' => (bool) ($data['deblocageSequentielDefis'] ?? false),
+                'cleRequiseCode' => $data['cleRequiseCode'] ?? null,
                 'cheminImage3d' => $cheminImage3d,
                 'cheminScene3d' => $cheminScene3d,
             ]);
@@ -107,7 +146,7 @@ class SalleJeuService
      */
     public function getSalles(array $filters = []): LengthAwarePaginator
     {
-        $query = SalleJeu::with(['chapitre:idChapitre,titreChapitre,idCours', 'defis:idDefi,idSalle,typeDefi,statutValidation,dateRetrait']);
+        $query = SalleJeu::with(['chapitre:idChapitre,titreChapitre,idCours', 'defis:idDefi,idSalle,titreDefi,typeDefi,statutValidation,dateRetrait,ordreDefi']);
 
         if (!empty($filters['typeSalle'])) {
             $query->where('typeSalle', $filters['typeSalle']);
@@ -143,6 +182,73 @@ class SalleJeuService
     }
 
     /**
+     * Résultats par étudiant pour une salle : statut de progression, score et tentatives.
+     */
+    public function getResultatsEtudiants(int $idSalle): array
+    {
+        $salle = SalleJeu::with(['chapitre:idChapitre,titreChapitre,idCours', 'defis:idDefi,idSalle,titreDefi,statutValidation,dateRetrait,ordreDefi'])
+            ->find($idSalle);
+        if (! $salle) {
+            throw new NotFoundHttpException("Salle de jeu non trouvée.");
+        }
+
+        $progressions = ProgressionEtudiant::where('idSalle', $idSalle)
+            ->with('utilisateur:idUtilisateur,nomUtilisateur,prenomUtilisateur,email')
+            ->get();
+
+        $tentatives = Tentative::whereHas('defi', fn ($q) => $q->where('idSalle', $idSalle))
+            ->get(['idTentative', 'idUtilisateur', 'idDefi', 'statutTentative', 'scoreTentative', 'dateDebutTentative', 'dateFinTentative'])
+            ->groupBy('idUtilisateur');
+
+        $etudiants = $progressions->map(function (ProgressionEtudiant $prog) use ($tentatives): array {
+            $t = $tentatives->get($prog->idUtilisateur, collect());
+            $reussies = $t->where('statutTentative', Tentative::STATUT_REUSSIE)->count();
+            $echouees = $t->where('statutTentative', Tentative::STATUT_ECHOUEE)->count();
+
+            return [
+                'idUtilisateur' => $prog->idUtilisateur,
+                'nom' => trim(($prog->utilisateur?->prenomUtilisateur ?? '') . ' ' . ($prog->utilisateur?->nomUtilisateur ?? '')),
+                'email' => $prog->utilisateur?->email,
+                'statutSalle' => $prog->statutProgressionEtudiant,
+                'scoreSalle' => $prog->scoreSalle,
+                'dateDeblocage' => $prog->dateDeblocage?->toIso8601String(),
+                'dateCompletion' => $prog->dateCompletion?->toIso8601String(),
+                'tentatives' => [
+                    'total' => $t->count(),
+                    'reussies' => $reussies,
+                    'echouees' => $echouees,
+                ],
+                'enEchec' => $prog->statutProgressionEtudiant !== ProgressionEtudiant::STATUT_TERMINEE && $echouees > 0,
+            ];
+        })->values();
+
+        return [
+            'salle' => [
+                'idSalle' => $salle->idSalle,
+                'nomSalle' => $salle->nomSalle,
+                'typeSalle' => $salle->typeSalle,
+                'scoreMinimumSalle' => $salle->scoreMinimumSalle,
+                'nbActivitesObligatoires' => $salle->nbActivitesObligatoires,
+                'activitesIndispensablesJson' => $salle->activitesIndispensablesJson ?? [],
+                'nbDefis' => $salle->defis->count(),
+                'chapitre' => $salle->chapitre ? [
+                    'idChapitre' => $salle->chapitre->idChapitre,
+                    'titreChapitre' => $salle->chapitre->titreChapitre,
+                    'idCours' => $salle->chapitre->idCours,
+                ] : null,
+            ],
+            'resume' => [
+                'validees' => $etudiants->where('statutSalle', ProgressionEtudiant::STATUT_TERMINEE)->count(),
+                'enCours' => $etudiants->where('statutSalle', ProgressionEtudiant::STATUT_EN_COURS)->count(),
+                'disponibles' => $etudiants->where('statutSalle', ProgressionEtudiant::STATUT_DEBLOQUEE)->count(),
+                'verrouillees' => $etudiants->where('statutSalle', ProgressionEtudiant::STATUT_VERROUILLEE)->count(),
+                'enEchec' => $etudiants->where('enEchec', true)->count(),
+            ],
+            'etudiants' => $etudiants->all(),
+        ];
+    }
+
+    /**
      * Mettre à jour une salle de jeu.
      */
     public function updateSalle(int $idSalle, array $data, ?UploadedFile $image3d = null, ?UploadedFile $scene3d = null): SalleJeu
@@ -157,6 +263,7 @@ class SalleJeuService
             ? (!empty($data['idChapitre']) ? (int)$data['idChapitre'] : null)
             : $salle->idChapitre;
 
+        $this->assertConfigurationModifiable($salle, $idChapitre, $typeSalle);
         $this->validateTypeAndChapitre($typeSalle, $idChapitre, $salle->idSalle);
 
         if (isset($data['ordreSalleJeu']) && (int)$data['ordreSalleJeu'] < 1) {
@@ -203,6 +310,38 @@ class SalleJeuService
         if (isset($data['ordreSalleJeu'])) {
             $salle->ordreSalleJeu = (int)$data['ordreSalleJeu'];
         }
+        if (array_key_exists('scoreMinimumSalle', $data)) {
+            $salle->scoreMinimumSalle = $data['scoreMinimumSalle'] !== null && $data['scoreMinimumSalle'] !== ''
+                ? (float) $data['scoreMinimumSalle'] : null;
+        }
+        if (array_key_exists('nbActivitesObligatoires', $data)) {
+            $salle->nbActivitesObligatoires = $data['nbActivitesObligatoires'] !== null && $data['nbActivitesObligatoires'] !== ''
+                ? (int) $data['nbActivitesObligatoires'] : null;
+        }
+        if (array_key_exists('activitesIndispensablesJson', $data)) {
+            $salle->activitesIndispensablesJson = $this->normaliserActivitesIndispensables($data['activitesIndispensablesJson'] ?? null, $salle->idSalle);
+        }
+
+        $aDesTentatives = Tentative::whereHas('defi', fn ($q) => $q->where('idSalle', $salle->idSalle))->exists();
+        if (array_key_exists('deblocageSequentielDefis', $data)) {
+            $nouveauSequentiel = (bool) $data['deblocageSequentielDefis'];
+            if ($nouveauSequentiel !== (bool) $salle->deblocageSequentielDefis && $aDesTentatives) {
+                throw new UnprocessableEntityHttpException(
+                    'Impossible de changer le mode de déblocage séquentiel : des tentatives étudiantes existent déjà.'
+                );
+            }
+            $salle->deblocageSequentielDefis = $nouveauSequentiel;
+        }
+        if (array_key_exists('cleRequiseCode', $data)) {
+            $nouvelleCle = $data['cleRequiseCode'] ?: null;
+            if ($nouvelleCle !== $salle->cleRequiseCode && $aDesTentatives) {
+                throw new UnprocessableEntityHttpException(
+                    'Impossible de changer la clé requise : des tentatives étudiantes existent déjà.'
+                );
+            }
+            $salle->cleRequiseCode = $nouvelleCle;
+        }
+
         $salle->typeSalle = $typeSalle;
         $salle->idChapitre = $idChapitre;
 
@@ -278,5 +417,50 @@ class SalleJeuService
         if (! $usedBySalle && ! $usedByPersonnage) {
             Storage::disk('public')->delete($path);
         }
+    }
+
+    /**
+     * Normalise la liste des activités indispensables (IDs de défis valides de la salle).
+     *
+     * @param  mixed  $raw
+     * @return list<int>|null
+     */
+    private function normaliserActivitesIndispensables(mixed $raw, ?int $idSalle = null): ?array
+    {
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $raw = json_last_error() === JSON_ERROR_NONE ? $decoded : array_filter(array_map('trim', explode(',', $raw)));
+        }
+
+        if (! is_array($raw)) {
+            return null;
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map(static function ($v): int {
+            return is_numeric($v) ? (int) $v : 0;
+        }, $raw), static fn (int $v): bool => $v > 0)));
+
+        if ($ids === [] || $idSalle === null) {
+            return $ids === [] ? null : $ids;
+        }
+
+        $validIds = DB::table('defi')
+            ->where('idSalle', $idSalle)
+            ->whereIn('idDefi', $ids)
+            ->whereNull('dateRetrait')
+            ->pluck('idDefi')
+            ->map(static fn ($v): int => (int) $v)
+            ->all();
+
+        $invalid = array_values(array_diff($ids, $validIds));
+        if ($invalid !== []) {
+            throw new UnprocessableEntityHttpException('Certaines activités indispensables ne font pas partie de cette salle: ' . implode(', ', $invalid));
+        }
+
+        return $ids;
     }
 }

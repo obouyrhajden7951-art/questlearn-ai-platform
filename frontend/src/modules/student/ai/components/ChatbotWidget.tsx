@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Bot, Loader2, MessageCircle, Plus, Send, Sparkles, X } from 'lucide-react'
+import { Bot, Headset, Loader2, Plus, Send, Sparkles, X } from 'lucide-react'
 import {
   studentAIChatService,
   type AIChatConversation,
@@ -305,9 +305,9 @@ export const ChatbotWidget: React.FC = () => {
         onClick={handleToggle}
         aria-label={isOpen ? 'Fermer le chatbot' : 'Ouvrir le chatbot du cours'}
         title="Tuteur IA du cours"
-        className="fixed bottom-5 right-4 sm:right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#6366F1] to-[#06B6D4] text-white shadow-lg shadow-black/50 transition hover:scale-105 active:scale-95"
+        className="fixed bottom-5 right-4 sm:right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#2F6BFF] to-[#2F6BFF] text-white shadow-[0_12px_30px_-8px_rgba(47,107,255,0.7)] transition hover:scale-105 active:scale-95"
       >
-        {isOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+        {isOpen ? <X className="h-6 w-6" /> : <Headset className="h-6 w-6" />}
       </button>
     </>
   )

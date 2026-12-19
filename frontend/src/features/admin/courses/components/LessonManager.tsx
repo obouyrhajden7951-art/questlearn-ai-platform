@@ -1,23 +1,39 @@
 import React, { useState } from 'react'
-import { Edit, FileText, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, Edit, Eye, FileText, Globe, EyeOff, Plus, Sparkles, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { Modal } from '@/components/ui/Modal'
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
+import { InteractiveLessonEditor } from './InteractiveLessonEditor'
+import { InteractiveLessonRenderer } from '@/modules/student/learning/components/InteractiveLessonRenderer'
 import { courseApi, courseApiErrorMessage } from '../services/courseApi'
+import type { LessonBlock } from '@/types/lessonBlocks.types'
 import type { LessonExtended, ResourceExtended } from '../types/courses.types'
 
-export interface LessonManagerProps { chapterId: number; lessons: LessonExtended[]; onUpdate: () => void }
+export interface LessonManagerProps {
+  chapterId: number
+  lessons: LessonExtended[]
+  onUpdate: () => void
+}
 
 export const LessonManager: React.FC<LessonManagerProps> = ({ chapterId, lessons, onUpdate }) => {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<LessonExtended | null>(null)
+  const [previewLesson, setPreviewLesson] = useState<LessonExtended | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
+  const [blocks, setBlocks] = useState<LessonBlock[]>([])
+  const [statutPublication, setStatutPublication] = useState<'BROUILLON' | 'PUBLIE'>('PUBLIE')
+  const [dureeMinutes, setDureeMinutes] = useState(15)
+  const [aiSourceId, setAiSourceId] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [aiNote, setAiNote] = useState('')
+
   const [resourceLesson, setResourceLesson] = useState<number | null>(null)
   const [resourceTitle, setResourceTitle] = useState('')
   const [resourceType, setResourceType] = useState('PDF')
@@ -28,21 +44,33 @@ export const LessonManager: React.FC<LessonManagerProps> = ({ chapterId, lessons
   const ACCEPT_BY_TYPE: Record<string, string> = {
     PDF: '.pdf',
     VIDEO: '.mp4,.mov,.avi,.webm,.mkv',
-    IMAGE: '.jpg,.jpeg,.png,.webp,.gif,.svg',
-    SCHEMA: '.png,.jpg,.jpeg,.svg,.drawio,.json,.xml,.pdf',
+    IMAGE: '.jpg,.jpeg,.png,.webp,.gif',
+    SCHEMA: '.png,.jpg,.jpeg,.drawio,.json,.xml,.pdf',
     AUTRE: '.txt,.zip,.docx,.xlsx,.pptx,.csv,.md,.tar,.gz',
   }
   const detectType = (file: File): string => {
     const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
     if (ext === 'pdf') return 'PDF'
     if (['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(ext)) return 'VIDEO'
-    if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext)) return 'IMAGE'
+    if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) return 'IMAGE'
     return 'AUTRE'
   }
-  const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} o` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`
+  const formatSize = (bytes: number) =>
+    bytes < 1024
+      ? `${bytes} o`
+      : bytes < 1024 * 1024
+        ? `${Math.round(bytes / 1024)} Ko`
+        : `${(bytes / 1024 / 1024).toFixed(1)} Mo`
+
   const openResourceForm = (lessonId: number) => {
-    setResourceLesson(lessonId); setResourceTitle(''); setResourceType('PDF'); setResourceDescription(''); setResourceFile(null); setError('')
+    setResourceLesson(lessonId)
+    setResourceTitle('')
+    setResourceType('PDF')
+    setResourceDescription('')
+    setResourceFile(null)
+    setError('')
   }
+
   const onPickFile = (file: File | null) => {
     setResourceFile(file)
     if (!file) return
@@ -52,42 +80,149 @@ export const LessonManager: React.FC<LessonManagerProps> = ({ chapterId, lessons
   const resourceFileTooLarge = resourceFile !== null && resourceFile.size > MAX_FILE_SIZE
 
   const openForm = (lesson?: LessonExtended) => {
-    setEditing(lesson ?? null); setTitle(lesson?.titreLecon ?? ''); setContent(lesson?.contenuLecon ?? '')
-    setError(''); setOpen(true)
+    setEditing(lesson ?? null)
+    setTitle(lesson?.titreLecon ?? '')
+    setContent(lesson?.contenuLecon ?? '')
+    setBlocks(Array.isArray(lesson?.blocsInteractifs) ? lesson!.blocsInteractifs : [])
+    setStatutPublication(lesson?.statutPublication ?? 'PUBLIE')
+    setDureeMinutes(lesson?.dureeEstimeeMinutes ?? 15)
+    const firstPdf = lesson?.ressources?.find(
+      (r) => !r.urlExterne && (r.typeRessource === 'PDF' || /\.pdf$/i.test(r.cheminFichier ?? ''))
+    )
+    setAiSourceId(firstPdf ? String(firstPdf.idRessource) : '')
+    setAiNote('')
+    setGenerating(false)
+    setError('')
+    setOpen(true)
   }
+
+  const generateContent = async () => {
+    if (!editing || generating) return
+    setGenerating(true)
+    setError('')
+    setAiNote('')
+    try {
+      const result = await courseApi.generateLessonContent(editing.idLecon, {
+        ressourceId: aiSourceId ? Number(aiSourceId) : undefined,
+        titreLecon: title.trim() || undefined,
+      })
+      setContent(result.contenuLecon)
+      setAiNote(
+        `Contenu généré depuis « ${result.titreRessource} » (IA locale). Relisez-le, ajustez si besoin, puis cliquez Enregistrer.`
+      )
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'La génération IA a échoué (Ollama doit être démarré sur le serveur).'))
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  const moveLesson = async (index: number, direction: 'up' | 'down') => {
+    const target = direction === 'up' ? index - 1 : index + 1
+    if (target < 0 || target >= lessons.length || saving) return
+    const reordered = [...lessons]
+    ;[reordered[index], reordered[target]] = [reordered[target], reordered[index]]
+    setSaving(true)
+    setError('')
+    try {
+      await courseApi.reorderLessons(chapterId, reordered.map((lesson) => lesson.idLecon))
+      onUpdate()
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible de réordonner les leçons.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const togglePublish = async (lesson: LessonExtended) => {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const nextStatus = lesson.statutPublication === 'BROUILLON' ? 'PUBLIE' : 'BROUILLON'
+      await courseApi.publishLesson(lesson.idLecon, nextStatus)
+      onUpdate()
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible de modifier le statut de publication.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const save = async () => {
     if (!title.trim() || saving) return
-    setSaving(true); setError('')
+    setSaving(true)
+    setError('')
     try {
-      const data = { titreLecon: title.trim(), contenuLecon: content.trim() || null }
+      const data = {
+        titreLecon: title.trim(),
+        contenuLecon: content.trim() || null,
+        statutPublication,
+        dureeEstimeeMinutes: Math.max(1, dureeMinutes),
+        blocsInteractifs: blocks,
+      }
       if (editing) await courseApi.updateLesson(editing.idLecon, data)
       else await courseApi.createLesson(chapterId, data)
-      setOpen(false); onUpdate()
-    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible d’enregistrer la leçon.')) }
-    finally { setSaving(false) }
+      setOpen(false)
+      onUpdate()
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible d’enregistrer la leçon.'))
+    } finally {
+      setSaving(false)
+    }
   }
+
   const remove = async () => {
     if (deletingId === null || saving) return
-    setSaving(true); setError('')
-    try { await courseApi.deleteLesson(deletingId); setDeletingId(null); onUpdate() }
-    catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de supprimer la leçon.')); setDeletingId(null) }
-    finally { setSaving(false) }
+    setSaving(true)
+    setError('')
+    try {
+      await courseApi.deleteLesson(deletingId)
+      setDeletingId(null)
+      onUpdate()
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible de supprimer la leçon.'))
+      setDeletingId(null)
+    } finally {
+      setSaving(false)
+    }
   }
+
   const upload = async () => {
     if (!resourceLesson || !resourceTitle.trim() || !resourceFile || resourceFileTooLarge || saving) return
-    setSaving(true); setError('')
+    setSaving(true)
+    setError('')
     try {
-      await courseApi.uploadResource(resourceLesson, { titreRessource: resourceTitle.trim(), typeRessource: resourceType, descriptionRessource: resourceDescription.trim() || undefined, fichier: resourceFile })
-      setResourceLesson(null); setResourceTitle(''); setResourceDescription(''); setResourceFile(null); onUpdate()
-    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de téléverser la ressource.')) }
-    finally { setSaving(false) }
+      await courseApi.uploadResource(resourceLesson, {
+        titreRessource: resourceTitle.trim(),
+        typeRessource: resourceType,
+        descriptionRessource: resourceDescription.trim() || undefined,
+        fichier: resourceFile,
+      })
+      setResourceLesson(null)
+      setResourceTitle('')
+      setResourceDescription('')
+      setResourceFile(null)
+      onUpdate()
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible de téléverser la ressource.'))
+    } finally {
+      setSaving(false)
+    }
   }
+
   const download = async (resource: ResourceExtended) => {
     try {
       const blob = await courseApi.downloadResource(resource.idRessource)
-      const url = URL.createObjectURL(blob); const anchor = document.createElement('a')
-      anchor.href = url; anchor.download = resource.titreRessource; anchor.click(); URL.revokeObjectURL(url)
-    } catch (cause) { setError(courseApiErrorMessage(cause, 'Impossible de télécharger la ressource.')) }
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = resource.titreRessource
+      anchor.click()
+      URL.revokeObjectURL(url)
+    } catch (cause) {
+      setError(courseApiErrorMessage(cause, 'Impossible de télécharger la ressource.'))
+    }
   }
 
   return <div className="space-y-3 pt-2">

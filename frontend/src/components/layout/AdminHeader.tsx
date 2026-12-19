@@ -4,18 +4,22 @@ import { ThemeToggle } from './ThemeToggle'
 import { Menu, Search } from 'lucide-react'
 
 export interface AdminHeaderProps {
-  onToggleMobile: () => void
+  onToggleMenu: () => void
+  isMenuOpen?: boolean
   onOpenSearch: () => void
 }
 
-export const AdminHeader = ({ onToggleMobile, onOpenSearch }: AdminHeaderProps) => {
+export const AdminHeader = ({ onToggleMenu, isMenuOpen = false, onOpenSearch }: AdminHeaderProps) => {
   return (
     <header className="sticky top-0 z-20 h-[72px] w-full border-b border-[var(--ql-header-border)] bg-[var(--ql-header-bg)] backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center gap-3 transition-colors">
-      {/* Menu mobile */}
+      {/* Bouton menu (toutes tailles d'écran) : ouvre/ferme le menu latéral */}
       <button
-        onClick={onToggleMobile}
-        className="md:hidden p-2 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] cursor-pointer"
-        aria-label="Ouvrir le menu"
+        type="button"
+        onClick={onToggleMenu}
+        className="p-2 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--ql-input-bg)] border border-[var(--ql-card-border)] hover:border-[#2F6BFF]/50 cursor-pointer shrink-0 transition-colors"
+        aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-expanded={isMenuOpen}
+        aria-controls="admin-sidebar"
       >
         <Menu className="w-5 h-5" />
       </button>

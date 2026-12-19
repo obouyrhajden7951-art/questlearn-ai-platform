@@ -39,7 +39,9 @@ class CompanionController extends Controller
         $interaction = $this->companionService->sendMessage(
             $request->user(),
             $id,
-            $request->input('message')
+            $request->input('message'),
+            $request->input('idDefi') !== null ? (int) $request->input('idDefi') : null,
+            (int) $request->input('niveauIndice', 0)
         );
 
         return response()->json([
@@ -48,6 +50,7 @@ class CompanionController extends Controller
             'data' => [
                 'userMessage' => new MessageIAResource($interaction['userMessage']),
                 'aiMessage' => new MessageIAResource($interaction['aiMessage']),
+                'sources' => $interaction['sources'],
             ],
         ], 200);
     }
@@ -63,6 +66,20 @@ class CompanionController extends Controller
             'success' => true,
             'message' => 'Historique des conversations avec le compagnon récupéré.',
             'data' => ConversationIAResource::collection($conversations)->response()->getData(true),
+        ]);
+    }
+
+    /**
+     * Clôturer une conversation avec le compagnon.
+     */
+    public function close(Request $request, int $id): JsonResponse
+    {
+        $conversation = $this->companionService->closeConversation($request->user(), $id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Conversation avec le compagnon clôturée.',
+            'data' => new ConversationIAResource($conversation),
         ]);
     }
 

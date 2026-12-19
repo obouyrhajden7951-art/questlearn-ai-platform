@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ClipboardList, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, Loader2, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { apiClient } from '@/services/api'
 import { courseApi } from '../../courses/services/courseApi'
 import type { CourseExtended } from '../../courses/types/courses.types'
-import { positioningApi } from '../services/positioningApi'
+import { positioningApi, type AiDraftQuestion, type AiDraftSource } from '../services/positioningApi'
 import type {
   AdminQuestionPayload,
   AdminResultatPositionnement,
@@ -90,6 +90,19 @@ export const AdminPositioningPage: React.FC = () => {
     { texteOptionTest: '', estCorrecteOptionTest: false },
   ])
   const [deletingQuestionId, setDeletingQuestionId] = useState<number | null>(null)
+
+  // Génération IA de questions (brouillons relus avant ajout au test)
+  const [aiTheme, setAiTheme] = useState('')
+  const [aiNombre, setAiNombre] = useState('5')
+  const [aiContexte, setAiContexte] = useState('')
+  const [aiChapterId, setAiChapterId] = useState<number | ''>('')
+  const [aiChapters, setAiChapters] = useState<Array<{ idChapitre: number; titreChapitre: string }>>([])
+  const [aiDrafts, setAiDrafts] = useState<AiDraftQuestion[] | null>(null)
+  const [aiSources, setAiSources] = useState<AiDraftSource[]>([])
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const [aiAdded, setAiAdded] = useState<number[]>([])
+  const [aiAddingIndex, setAiAddingIndex] = useState<number | null>(null)
 
   const loadAll = useCallback(async () => {
     setLoading(true)
@@ -207,10 +220,20 @@ export const AdminPositioningPage: React.FC = () => {
     setQuestionsTestId(test.idTest === questionsTestId ? null : test.idTest)
     setResultsTestId(null)
     resetQuestionForm()
+    setAiDrafts(null)
+    setAiSources([])
+    setAiAdded([])
+    setAiError(null)
+    setAiChapterId('')
     if (test.idTest !== questionsTestId) {
       try {
         const detailed = await positioningApi.getTest(test.idTest)
         setTests((prev) => prev.map((t) => (t.idTest === detailed.idTest ? detailed : t)))
+        try {
+          setAiChapters(await courseApi.getChapters(test.idCours))
+        } catch {
+          setAiChapters([])
+        }
       } catch (err) {
         setPageError(err instanceof Error ? err.message : 'Impossible de charger les questions.')
       }
@@ -325,6 +348,52 @@ export const AdminPositioningPage: React.FC = () => {
       setPageError(err instanceof Error ? err.message : 'Impossible d\'enregistrer la validation du diagnostic.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const runAiGeneration = async () => {
+    if (!aiTheme.trim() || aiBusy) return
+    setAiBusy(true)
+    setAiError(null)
+    try {
+      const result = await positioningApi.generateAiQuestions({
+        theme: aiTheme.trim(),
+        nombreQuestions: Number(aiNombre) || 5,
+        contexte: aiContexte.trim() || undefined,
+        idChapitre: aiChapterId === '' ? undefined : Number(aiChapterId),
+      })
+      setAiDrafts(result.questions)
+      setAiSources(result.sources ?? [])
+      setAiAdded([])
+      if (result.questions.length === 0) {
+        setAiError('Aucune question exploitable générée. Précisez le thème ou créez les questions manuellement ci-dessous.')
+      }
+    } catch (err) {
+      setAiDrafts(null)
+      setAiError(err instanceof Error ? err.message : 'La génération IA a échoué.')
+    } finally {
+      setAiBusy(false)
+    }
+  }
+
+  const addAiDraft = async (index: number, draft: AiDraftQuestion) => {
+    if (questionsTestId === null || aiAddingIndex !== null || aiAdded.includes(index)) return
+    setAiAddingIndex(index)
+    setAiError(null)
+    try {
+      await positioningApi.addQuestion(questionsTestId, {
+        enonceQuestionTest: draft.enonceQuestionTest,
+        typeQuestionTest: 'QCM',
+        baremeQuestionTest: Number(questionBareme) || 10,
+        options: draft.options,
+      })
+      setAiAdded((prev) => [...prev, index])
+      const detailed = await positioningApi.getTest(questionsTestId)
+      setTests((prev) => prev.map((t) => (t.idTest === detailed.idTest ? { ...t, questions: detailed.questions, nombreQuestions: detailed.questions?.length } : t)))
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Impossible d\'ajouter la question générée.')
+    } finally {
+      setAiAddingIndex(null)
     }
   }
 

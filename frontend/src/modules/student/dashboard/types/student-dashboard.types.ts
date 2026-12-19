@@ -87,6 +87,14 @@ export interface WeeklyGoal {
   recompenseEtoiles: number
 }
 
+export interface NextLearningActivity {
+  type: 'CHAPITRE' | 'ESCAPE_GAME' | 'SALLE_JEU' | 'EVALUATION'
+  titre: string
+  sousTitre: string
+  route: string
+  pourcentage: number
+}
+
 export interface StudentDashboardData {
   welcomeMessage: {
     prenom: string
@@ -105,6 +113,7 @@ export interface StudentDashboardData {
     enCours: StudentChallengeItem[]
   }
   recentActivities: StudentActivityItem[]
+  nextActivities?: NextLearningActivity[]
   aiCompanion: StudentAICompanion
   weeklyGoals: WeeklyGoal[]
 }

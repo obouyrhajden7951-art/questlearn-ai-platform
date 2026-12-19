@@ -23,6 +23,7 @@ class ConversationIA extends Model
     protected $fillable = [
         'idUtilisateur',
         'idChapitre',
+        'idSalle',
         'idPersonnage',
         'typeConversation',
         'dateDebutConversationIA',
@@ -50,6 +51,11 @@ class ConversationIA extends Model
     public function personnage(): BelongsTo
     {
         return $this->belongsTo(PersonnageIA::class, 'idPersonnage', 'idPersonnage');
+    }
+
+    public function salle(): BelongsTo
+    {
+        return $this->belongsTo(SalleJeu::class, 'idSalle', 'idSalle');
     }
 
     public function messages(): HasMany

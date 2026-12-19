@@ -21,17 +21,19 @@ class StoreRessourceRequest extends FormRequest
         $mimeRules = ['required', 'file', "max:{$maxKb}"];
 
         if ($type === Ressource::TYPE_PDF) {
-            $mimeRules[] = 'mimes:pdf';
+            $mimeRules[] = 'extensions:pdf';
         } elseif ($type === Ressource::TYPE_IMAGE) {
-            $mimeRules[] = 'mimes:jpg,jpeg,png,webp,gif,svg';
+            $mimeRules[] = 'extensions:jpg,jpeg,png,webp,gif,svg';
         } elseif ($type === Ressource::TYPE_VIDEO) {
-            $mimeRules[] = 'mimes:mp4,mov,avi,webm,mkv';
+            $mimeRules[] = 'extensions:mp4,mov,avi,webm,mkv';
         }
 
         return [
             'titreRessource' => ['required', 'string', 'max:200'],
             'typeRessource' => ['required', Rule::in(Ressource::TYPES)],
             'descriptionRessource' => ['nullable', 'string'],
+            'estTelechargeable' => ['sometimes', 'boolean'],
+            'estPresentation' => ['sometimes', 'boolean'],
             'fichier' => $mimeRules,
         ];
     }

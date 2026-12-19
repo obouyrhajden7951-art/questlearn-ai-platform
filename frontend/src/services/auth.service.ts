@@ -1,7 +1,8 @@
 import { apiClient, isMockEnabled } from './api'
-import type { LoginCredentials, RegisterData, AuthResponse } from '@/types/auth.types'
+import type { LoginCredentials, RegisterData, AuthResponse, RegisterResponse } from '@/types/auth.types'
 import type { User } from '@/types/user.types'
 import { MOCK_ADMIN_USER, MOCK_STUDENT_USER } from '@/mocks/data/users.mock'
+import { mapSanctumUser } from '@/features/auth/services/SanctumAuthService'
 
 export const authService = {
   /**
@@ -9,7 +10,6 @@ export const authService = {
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     if (isMockEnabled()) {
-      // Simulation Mock
       await new Promise((resolve) => setTimeout(resolve, 400))
       const isAdmin = credentials.email.toLowerCase().includes('admin')
       const user: User = isAdmin ? MOCK_ADMIN_USER : MOCK_STUDENT_USER
@@ -25,9 +25,9 @@ export const authService = {
   },
 
   /**
-   * Inscription d'un nouvel étudiant
+   * Inscription d'un nouvel étudiant (statut initial EN_ATTENTE)
    */
-  async register(data: RegisterData): Promise<AuthResponse> {
+  async register(data: RegisterData): Promise<RegisterResponse> {
     if (isMockEnabled()) {
       await new Promise((resolve) => setTimeout(resolve, 500))
       const newUser: User = {
@@ -35,20 +35,43 @@ export const authService = {
         nom: data.nom,
         prenom: data.prenom,
         email: data.email,
-        role: data.role || 'ETUDIANT',
-        statut: 'ACTIF',
+        telephone: data.telephone || null,
+        niveauEtude: data.niveauEtude || null,
+        etablissement: data.etablissement || null,
+        role: 'ETUDIANT',
+        statut: 'EN_ATTENTE',
+        statutCompte: 'EN_ATTENTE',
         dateCreation: new Date().toISOString(),
         soldeEtoiles: 5,
       }
       return {
-        token: `mock_jwt_token_register_${Date.now()}`,
         utilisateur: newUser,
-        message: 'Compte créé avec succès (Mode Mock)',
+        message: 'Inscription enregistrée. Votre compte est en attente de validation par un administrateur.',
       }
     }
 
-    const response = await apiClient.post<AuthResponse>('/auth/register', data)
-    return response.data
+    const response = await apiClient.post<{
+      message: string
+      user?: any
+      utilisateur?: any
+      token?: string
+    }>('/auth/register', {
+      nomUtilisateur: data.nom.trim(),
+      prenomUtilisateur: data.prenom.trim(),
+      email: data.email.trim(),
+      motDePasse: data.motDePasse,
+      motDePasse_confirmation: data.motDePasseConfirmation,
+      telephone: data.telephone?.trim() || null,
+      niveauEtude: data.niveauEtude?.trim() || null,
+      etablissement: data.etablissement?.trim() || null,
+    })
+
+    const rawUser = response.data.user ?? response.data.utilisateur
+    return {
+      message: response.data.message,
+      utilisateur: mapSanctumUser(rawUser),
+      token: response.data.token,
+    }
   },
 
   /**
@@ -71,7 +94,7 @@ export const authService = {
       return MOCK_STUDENT_USER
     }
 
-    const response = await apiClient.get<{ utilisateur: User }>('/auth/me')
-    return response.data.utilisateur
+    const response = await apiClient.get<{ utilisateur?: User; user?: User }>('/auth/me')
+    return (response.data.utilisateur ?? response.data.user)!
   },
 }

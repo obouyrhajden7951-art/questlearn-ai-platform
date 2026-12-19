@@ -20,7 +20,13 @@ class UtilisateurResource extends JsonResource
             'nomUtilisateur' => $this->nomUtilisateur,
             'prenomUtilisateur' => $this->prenomUtilisateur,
             'email' => $this->email,
+            'telephone' => $this->telephone,
+            'niveauEtude' => $this->niveauEtude,
+            'etablissement' => $this->etablissement,
             'role' => $this->role,
+            'statutUtilisateur' => (bool) $this->statutUtilisateur,
+            'statutCompte' => $this->statutCompte ?? ($this->statutUtilisateur ? 'VALIDE' : 'SUSPENDU'),
+            'dateCreationUtilisateur' => $this->dateCreationUtilisateur?->toISOString(),
         ];
     }
 }

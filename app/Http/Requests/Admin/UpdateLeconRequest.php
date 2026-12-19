@@ -17,6 +17,10 @@ class UpdateLeconRequest extends FormRequest
             'titreLecon' => ['sometimes', 'required', 'string', 'max:200'],
             'contenuLecon' => ['nullable', 'string'],
             'ordreLecon' => ['sometimes', 'required', 'integer', 'min:1'],
+            'statutPublication' => ['sometimes', 'string', 'in:BROUILLON,PUBLIE'],
+            'dureeEstimeeMinutes' => ['sometimes', 'integer', 'min:1', 'max:600'],
+            'blocsInteractifs' => ['nullable', 'array'],
+            'pagesLecon' => ['nullable', 'array'],
         ];
     }
 

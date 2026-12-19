@@ -22,6 +22,12 @@ class ChatbotDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('ChatbotDemoSeeder refusé hors environnement local ou de test.');
+
+            return;
+        }
+
         $adminPassword = (string) env('CHATBOT_DEMO_ADMIN_PASSWORD', 'Admin12345!');
         $studentPassword = (string) env('CHATBOT_DEMO_STUDENT_PASSWORD', 'Etudiant123!');
 

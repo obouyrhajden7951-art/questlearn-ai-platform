@@ -7,6 +7,7 @@
  */
 
 import type { CourseStatus, ResourceType } from '@/types/course.types'
+import type { LessonBlock } from '@/types/lessonBlocks.types'
 
 export type { CourseStatus, ResourceType }
 
@@ -113,6 +114,9 @@ export interface LessonExtended {
   typeContenu?: ContentType
   dureeEstimee?: string
   statutLecon?: LessonStatus
+  statutPublication?: 'BROUILLON' | 'PUBLIE'
+  dureeEstimeeMinutes?: number
+  blocsInteractifs?: LessonBlock[] | null
   ressources?: ResourceExtended[]
 }
 
@@ -127,6 +131,7 @@ export interface ResourceExtended {
   titreRessource: string
   typeRessource: ExtendedResourceType
   cheminFichier?: string
+  urlExterne?: string | null
   descriptionRessource: string | null
   tailleFichier?: string
   dateAjout: string

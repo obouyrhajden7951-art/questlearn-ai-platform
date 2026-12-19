@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Utilisateur;
+use App\Services\AI\Analysis\AIAnalysisService;
+use App\Services\AI\Analysis\MockAnalysisProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -33,10 +35,7 @@ class SecurityV1Test extends TestCase
             'HTTP_ORIGIN' => 'https://evil.example',
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
         ]);
-        // Le middleware répond toujours la 1ʳᵉ origine autorisée : le navigateur
-        // bloquera l'origine inconnue car la valeur ne correspond pas à son Origin.
-        $refused->assertHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
-        $this->assertNotEquals('https://evil.example', $refused->headers->get('Access-Control-Allow-Origin'));
+        $refused->assertHeaderMissing('Access-Control-Allow-Origin');
     }
 
     public function test_security_headers_present_and_hsts_absent_over_http(): void
@@ -153,6 +152,47 @@ class SecurityV1Test extends TestCase
 
         $this->assertDatabaseMissing('utilisateur', ['email' => 'admin.demo@questlearn.example']);
         $this->assertDatabaseMissing('utilisateur', ['email' => 'etudiant.demo@questlearn.example']);
+    }
+
+    public function test_simulation_demo_seeder_is_refused_in_production(): void
+    {
+        config(['app.env' => 'production']);
+        $this->app->instance('env', 'production');
+        $this->expectException(\RuntimeException::class);
+
+        (new \Database\Seeders\SimulationDemoSeeder)->run();
+    }
+
+    public function test_unconfigured_ai_analysis_does_not_fall_back_to_mock_in_production(): void
+    {
+        config([
+            'app.env' => 'production',
+            'services.ai.provider' => 'cloudflare',
+            'services.agent_ai.account_id' => null,
+            'services.agent_ai.api_token' => null,
+            'services.agent_ai.model' => '@cf/meta/llama-3.2-3b-instruct',
+        ]);
+        $this->app->instance('env', 'production');
+
+        $service = new AIAnalysisService;
+
+        $this->assertNotInstanceOf(MockAnalysisProvider::class, $service->getProvider());
+        $this->assertFalse($service->getProvider()->isConfigured());
+    }
+
+    public function test_forced_mock_analysis_is_rejected_in_production(): void
+    {
+        config(['app.env' => 'production']);
+        $this->app->instance('env', 'production');
+        $student = $this->phase4User(['role' => 'ETUDIANT']);
+        $admin = $this->phase4User(['role' => 'ADMIN']);
+
+        try {
+            (new AIAnalysisService(new MockAnalysisProvider))->analyzeStudent($student, $admin, true);
+            $this->fail('Production must reject forced mock analysis.');
+        } catch (\App\Exceptions\AIProviderException $exception) {
+            $this->assertStringContainsString('désactivé', $exception->getMessage());
+        }
     }
 
     public function test_create_admin_command_creates_admin_from_environment_password(): void

@@ -19,12 +19,17 @@ import type {
  */
 export const buildRoomActivities = (
   challenges: Array<{ idDefi: number; typeDefi?: string }>,
-  simulations: Array<{ id: number; idChapitre?: number }>,
+  simulations: Array<{ id: number; idChapitre?: number; idSalle?: number | null }>,
   idChapitre?: number,
+  idSalle?: number,
 ): GameActivity[] => {
   const qcm = challenges.find((c) => c.typeDefi === 'QCM')
   const video = challenges.find((c) => c.typeDefi === 'VIDEO_INTERACTIVE')
-  const simulation = (idChapitre ? simulations.find((s) => s.idChapitre === idChapitre) : undefined) ?? (idChapitre ? undefined : simulations[0])
+  // Un jeu lié à cette salle passe en premier ; sinon un jeu du chapitre qui n'est lié à aucune salle.
+  const simulation =
+    (idSalle ? simulations.find((s) => s.idSalle === idSalle) : undefined) ??
+    (idChapitre ? simulations.find((s) => !s.idSalle && s.idChapitre === idChapitre) : undefined) ??
+    (idChapitre ? undefined : simulations[0])
 
   return [
     {
@@ -75,7 +80,8 @@ export const studentGameService = {
                   : s.progression?.statutProgression === 'DEBLOQUEE'
                     ? 'AVAILABLE'
                     : 'LOCKED',
-            progressionPourcentage: s.progression?.statutProgression === 'TERMINEE' ? 100 : 0,
+            progressionPourcentage: Number(s.progression?.progressionPourcentage
+              ?? (s.progression?.statutProgression === 'TERMINEE' ? 100 : 0)),
             image3dUrl: s.salle?.image3dUrl || undefined,
             introductionNarrative: s.salle?.descriptionSalleJeu || 'Bienvenue dans cette salle de jeu.',
             objectifsPedagogiques: ['Accomplir les missions requises.'],
@@ -84,7 +90,9 @@ export const studentGameService = {
 
           const completedCount = mappedRooms.filter((r) => r.statut === 'COMPLETED').length
           const unlockedCount = mappedRooms.filter((r) => r.statut !== 'LOCKED').length
+          const prochaineId = Number(data.prochaineDestination?.idSalle)
           const currentRoom =
+            (prochaineId ? mappedRooms.find((r) => r.idSalle === prochaineId) : undefined) ||
             mappedRooms.find((r) => r.statut === 'IN_PROGRESS') ||
             mappedRooms.find((r) => r.statut === 'AVAILABLE') ||
             mappedRooms[0]
@@ -119,7 +127,20 @@ export const studentGameService = {
 
   async getRoomById(roomId: number): Promise<GameRoomDetails | null> {
     const mockRoom = await mockGameService.getRoomById(roomId)
-    if (!mockRoom) return null
+    // Une salle réelle peut avoir un ID > 5 : le mock ne doit pas bloquer sa consultation.
+    const baseRoom: GameRoomDetails = mockRoom ?? ({
+      idSalle: roomId,
+      nomSalle: `Salle #${roomId}`,
+      titreSalle: `Salle #${roomId}`,
+      descriptionSalle: '',
+      ambiance: 'CYBER',
+      ordreSalle: roomId,
+      statut: 'AVAILABLE',
+      progressionPourcentage: 0,
+      introductionNarrative: 'Bienvenue dans cette salle de jeu.',
+      objectifsPedagogiques: [],
+      missions: [],
+    } as GameRoomDetails)
 
     // 1. La salle réelle (créée par l'admin), son chapitre et son cours, via le parcours de l'étudiant
     let dbSalle: any = null
@@ -159,7 +180,7 @@ export const studentGameService = {
     }
 
     // 3. Les simulations publiées pour le cours de l'étudiant
-    let simulations: Array<{ id: number; idChapitre?: number }> = []
+    let simulations: Array<{ id: number; idChapitre?: number; idSalle?: number | null }> = []
     try {
       const res = await apiClient.get('/etudiant/simulations')
       simulations = Array.isArray(res.data?.data) ? res.data.data : []
@@ -170,11 +191,11 @@ export const studentGameService = {
     // Salle trouvée en base : ses informations (nom, cours, chapitre) et ses seuls défis remplacent les données de démonstration.
     const room: GameRoomDetails = dbSalle
       ? {
-          ...mockRoom,
-          nomSalle: dbSalle.nomSalle ?? mockRoom.nomSalle,
-          titreSalle: dbSalle.nomSalle ?? mockRoom.titreSalle,
+          ...baseRoom,
+          nomSalle: dbSalle.nomSalle ?? baseRoom.nomSalle,
+          titreSalle: dbSalle.nomSalle ?? baseRoom.titreSalle,
           descriptionSalle: dbSalle.descriptionSalleJeu || '',
-          introductionNarrative: dbSalle.descriptionSalleJeu || mockRoom.introductionNarrative,
+          introductionNarrative: dbSalle.descriptionSalleJeu || baseRoom.introductionNarrative,
           coursAssocie: dbParcours?.idCours
             ? { idCours: Number(dbParcours.idCours), titreCours: dbParcours.titreCours || `Cours #${dbParcours.idCours}` }
             : undefined,
@@ -183,11 +204,11 @@ export const studentGameService = {
             : undefined,
           missions: challengeMissions,
         }
-      : { ...mockRoom, missions: [...challengeMissions, ...mockRoom.missions] }
+      : { ...baseRoom, missions: [...challengeMissions, ...baseRoom.missions] }
 
     return {
       ...room,
-      activites: buildRoomActivities(roomChallenges, simulations, room.chapitreAssocie?.idChapitre),
+      activites: buildRoomActivities(roomChallenges, simulations, room.chapitreAssocie?.idChapitre, roomId),
     }
   },
 
@@ -200,6 +221,21 @@ export const studentGameService = {
   },
 
   async canAccessRoom(roomId: number): Promise<{ canAccess: boolean; reason?: string }> {
-    return await mockGameService.canAccessRoom(roomId)
+    try {
+      const res = await apiClient.get(`/etudiant/progress/rooms/${roomId}`)
+      const data = res.data?.data
+      const statut = data?.progression?.statutProgressionEtudiant
+      if (statut === 'VERROUILLEE') {
+        return { canAccess: false, reason: "Cette salle est verrouillée. Terminez le chapitre et validez les prérequis précédents." }
+      }
+      return { canAccess: true }
+    } catch (err: any) {
+      const message = err?.response?.data?.message
+      if (err?.response?.status === 403 || err?.response?.status === 404) {
+        return { canAccess: false, reason: message || 'Cette salle est verrouillée ou inaccessible.' }
+      }
+      // fallback legacy
+      return await mockGameService.canAccessRoom(roomId)
+    }
   },
 }

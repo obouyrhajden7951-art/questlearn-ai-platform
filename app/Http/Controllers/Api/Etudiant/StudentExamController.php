@@ -90,6 +90,14 @@ class StudentExamController extends Controller
             ], 403);
         }
 
+        $gate = app(\App\Services\ParcoursPedagogiqueService::class)->peutAccederExamenFinal($user, (int) $examen->idCours);
+        if (! $gate['autorise']) {
+            return response()->json([
+                'statut' => 'erreur',
+                'message' => $gate['motif'] ?? 'Validez d\'abord toutes les salles de jeu des chapitres pour accéder à l\'examen final.',
+            ], 403);
+        }
+
         return response()->json([
             'statut'  => 'succes',
             'donnees' => new StudentExamenResource($examen),
@@ -112,6 +120,14 @@ class StudentExamController extends Controller
             return response()->json([
                 'statut'  => 'erreur',
                 'message' => 'Accès refusé pour cet examen.',
+            ], 403);
+        }
+
+        $gate = app(\App\Services\ParcoursPedagogiqueService::class)->peutAccederExamenFinal($user, (int) $examen->idCours);
+        if (! $gate['autorise']) {
+            return response()->json([
+                'statut'  => 'erreur',
+                'message' => $gate['motif'] ?? 'Validez d\'abord toutes les salles de jeu des chapitres pour démarrer l\'examen final.',
             ], 403);
         }
 

@@ -12,6 +12,9 @@ class Chapitre extends Model
 {
     use HasFactory;
 
+    public const STATUT_BROUILLON = 'BROUILLON';
+    public const STATUT_PUBLIE = 'PUBLIE';
+
     protected $table = 'chapitre';
     protected $primaryKey = 'idChapitre';
     public $incrementing = true;
@@ -23,6 +26,7 @@ class Chapitre extends Model
         'titreChapitre',
         'descriptionChapitre',
         'ordreChapitre',
+        'statutPublication',
     ];
 
     protected function casts(): array
@@ -50,5 +54,25 @@ class Chapitre extends Model
     public function ressources(): HasManyThrough
     {
         return $this->hasManyThrough(Ressource::class, Lecon::class, 'idChapitre', 'idLecon', 'idChapitre', 'idLecon');
+    }
+
+    public function ressourcesDirectes(): HasMany
+    {
+        return $this->hasMany(Ressource::class, 'idChapitre', 'idChapitre')->orderBy('idRessource', 'asc');
+    }
+
+    public function salleJeu(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(SalleJeu::class, 'idChapitre', 'idChapitre');
+    }
+
+    public function evaluation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(EvaluationChapitre::class, 'idChapitre', 'idChapitre');
+    }
+
+    public function progressions(): HasMany
+    {
+        return $this->hasMany(ProgressionChapitre::class, 'idChapitre', 'idChapitre');
     }
 }

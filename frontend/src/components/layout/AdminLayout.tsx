@@ -7,8 +7,7 @@ import { CampusBackground } from './CampusBackground'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 
 export const AdminLayout = () => {
-  const [isCollapsed, setIsCollapsed] = useState(false)
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const location = useLocation()
 
@@ -37,19 +36,15 @@ export const AdminLayout = () => {
 
   return (
     <div className="admin-shell ql-app-bg relative min-h-screen flex text-[var(--color-text-primary)] transition-colors duration-300">
-      <AdminSidebar
-        isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
-        isMobileOpen={isMobileOpen}
-        onCloseMobile={() => setIsMobileOpen(false)}
-      />
+      <AdminSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Image de campus en filigrane derrière l'en-tête de page */}
         <CampusBackground soft />
 
         <AdminHeader
-          onToggleMobile={() => setIsMobileOpen(true)}
+          onToggleMenu={() => setIsSidebarOpen((open) => !open)}
+          isMenuOpen={isSidebarOpen}
           onOpenSearch={() => setIsSearchOpen(true)}
         />
 

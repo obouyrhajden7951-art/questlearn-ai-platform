@@ -18,6 +18,7 @@ import {
   type GuideCharacterId,
 } from '@/components/characters/MoroccanGuides'
 import { LoginForm } from './components/LoginForm'
+import { GoogleAuthButton } from './components/GoogleAuthButton'
 
 const LOGIN_QUOTES: Record<GuideCharacterId, string> = {
   male: 'Connecte-toi pour reprendre tes explorations, débloquer de nouvelles salles et cumuler des étoiles.',
@@ -36,10 +37,11 @@ export const LoginPage = () => {
           src={academyDay}
           alt=""
           aria-hidden="true"
-          className="dark:hidden w-full h-full object-cover object-center"
+          className="dark:hidden w-full h-full object-cover object-center blur-[3px] scale-105"
         />
-        <div className="dark:hidden absolute inset-0 bg-gradient-to-r from-white/70 via-white/35 to-white/10" />
-        <div className="dark:hidden absolute inset-0 bg-gradient-to-t from-[#EAF1FF]/90 via-transparent to-white/40" />
+        <div className="dark:hidden absolute inset-0 bg-gradient-to-r from-white/40 via-white/20 to-white/5" />
+        <div className="dark:hidden absolute inset-0 bg-gradient-to-t from-[#EAF1FF]/50 via-transparent to-white/15" />
+        <div className="dark:hidden absolute inset-0 bg-[#2A3A9A]/10" />
 
         {/* Mode sombre : campus de nuit */}
         <img

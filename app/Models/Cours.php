@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
@@ -27,12 +28,20 @@ class Cours extends Model
         'titreCours',
         'descriptionCours',
         'statutCours',
+        'accesParCodeRequis',
+        'categorie',
+        'niveauDifficulte',
+        'dureeEstimeeHeures',
+        'objectifsResume',
     ];
 
     protected function casts(): array
     {
         return [
             'dateCreationCours' => 'datetime',
+            'accesParCodeRequis' => 'boolean',
+            'dureeEstimeeHeures' => 'integer',
+            'objectifsResume' => 'array',
         ];
     }
 
@@ -74,5 +83,16 @@ class Cours extends Model
     public function groupes(): HasMany
     {
         return $this->hasMany(Groupe::class, 'idCours', 'idCours');
+    }
+
+    public function groupesAssocies(): BelongsToMany
+    {
+        return $this->belongsToMany(Groupe::class, 'groupe_cours', 'idCours', 'idGroupe')
+            ->withPivot(['idGroupeCours', 'idParcours', 'estPrincipal', 'dateAssociation']);
+    }
+
+    public function codesAcces(): HasMany
+    {
+        return $this->hasMany(CodeAccesCours::class, 'idCours', 'idCours')->orderByDesc('idCodeAcces');
     }
 }

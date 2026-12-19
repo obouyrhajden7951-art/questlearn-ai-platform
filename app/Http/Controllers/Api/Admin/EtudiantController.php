@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateEtudiantRequest;
 use App\Http\Requests\Admin\UpdateStatutEtudiantRequest;
 use App\Http\Resources\Admin\AppartenanceResource;
 use App\Http\Resources\Admin\EtudiantResource;
+use App\Models\Utilisateur;
 use App\Services\EtudiantService;
 use App\Services\GroupeService;
 use Illuminate\Http\JsonResponse;
@@ -22,11 +23,6 @@ class EtudiantController extends Controller
     ) {
     }
 
-    /**
-     * Create a new student account (ADMIN only).
-     *
-     * POST /api/admin/etudiants
-     */
     public function store(StoreEtudiantRequest $request): JsonResponse
     {
         $etudiant = $this->etudiantService->createEtudiant($request->validated());
@@ -37,14 +33,9 @@ class EtudiantController extends Controller
         ], 201);
     }
 
-    /**
-     * List students with pagination, search, and status filter (ADMIN only).
-     *
-     * GET /api/admin/etudiants
-     */
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->only(['search', 'statut', 'idGroupe']);
+        $filters = $request->only(['search', 'statut', 'statutCompte', 'idGroupe']);
         $perPage = (int) $request->input('per_page', 15);
 
         $etudiants = $this->etudiantService->getEtudiants($filters, $perPage);
@@ -53,10 +44,19 @@ class EtudiantController extends Controller
     }
 
     /**
-     * View detailed student profile with group and membership history (ADMIN only).
-     *
-     * GET /api/admin/etudiants/{id}
+     * Liste des demandes d'inscription et statuts de validation.
+     * GET /api/admin/inscriptions
      */
+    public function inscriptions(Request $request): JsonResponse
+    {
+        $filters = $request->only(['search', 'statutCompte']);
+        $perPage = (int) $request->input('per_page', 15);
+
+        $inscriptions = $this->etudiantService->getInscriptions($filters, $perPage);
+
+        return EtudiantResource::collection($inscriptions)->response();
+    }
+
     public function show(int $id): JsonResponse
     {
         $etudiant = $this->etudiantService->getEtudiantDetails($id);
@@ -66,11 +66,6 @@ class EtudiantController extends Controller
         ], 200);
     }
 
-    /**
-     * Update student details (ADMIN only).
-     *
-     * PUT /api/admin/etudiants/{id}
-     */
     public function update(UpdateEtudiantRequest $request, int $id): JsonResponse
     {
         $etudiant = $this->etudiantService->updateEtudiant($id, $request->validated());
@@ -81,16 +76,12 @@ class EtudiantController extends Controller
         ], 200);
     }
 
-    /**
-     * Activate or deactivate a student account (ADMIN only).
-     *
-     * PATCH /api/admin/etudiants/{id}/statut
-     */
     public function updateStatut(UpdateStatutEtudiantRequest $request, int $id): JsonResponse
     {
         $etudiant = $this->etudiantService->updateStatut(
             $id,
-            $request->validated('statutUtilisateur')
+            $request->validated('statutUtilisateur'),
+            $request->user()
         );
 
         return response()->json([
@@ -99,11 +90,106 @@ class EtudiantController extends Controller
         ], 200);
     }
 
-    /**
-     * Change a student's assigned group (ADMIN only).
-     *
-     * POST /api/admin/etudiants/{id}/changer-groupe
-     */
+    public function valider(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'motif' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $etudiant = $this->etudiantService->changerStatutCompte(
+            $id,
+            $request->user(),
+            Utilisateur::STATUT_VALIDE,
+            $validated['motif'] ?? null
+        );
+
+        return response()->json([
+            'message' => 'Compte étudiant validé avec succès.',
+            'etudiant' => new EtudiantResource($etudiant),
+        ], 200);
+    }
+
+    public function refuser(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'motif' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'motif.required' => 'Un motif est obligatoire pour refuser une demande d\'inscription.',
+        ]);
+
+        $etudiant = $this->etudiantService->changerStatutCompte(
+            $id,
+            $request->user(),
+            Utilisateur::STATUT_REFUSE,
+            $validated['motif']
+        );
+
+        return response()->json([
+            'message' => 'Demande d\'inscription refusée.',
+            'etudiant' => new EtudiantResource($etudiant),
+        ], 200);
+    }
+
+    public function suspendre(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'motif' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'motif.required' => 'Un motif est obligatoire pour suspendre un compte.',
+        ]);
+
+        $etudiant = $this->etudiantService->changerStatutCompte(
+            $id,
+            $request->user(),
+            Utilisateur::STATUT_SUSPENDU,
+            $validated['motif']
+        );
+
+        return response()->json([
+            'message' => 'Compte étudiant suspendu avec succès.',
+            'etudiant' => new EtudiantResource($etudiant),
+        ], 200);
+    }
+
+    public function reactiver(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'motif' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $etudiant = $this->etudiantService->changerStatutCompte(
+            $id,
+            $request->user(),
+            Utilisateur::STATUT_VALIDE,
+            $validated['motif'] ?? 'Réactivation du compte'
+        );
+
+        return response()->json([
+            'message' => 'Compte étudiant réactivé avec succès.',
+            'etudiant' => new EtudiantResource($etudiant),
+        ], 200);
+    }
+
+    public function decisions(int $id): JsonResponse
+    {
+        $decisions = $this->etudiantService->getDecisionsCompte($id);
+
+        return response()->json([
+            'decisions' => $decisions->map(fn ($d) => [
+                'idDecisionCompte' => $d->idDecisionCompte,
+                'ancienStatut' => $d->ancienStatut,
+                'nouveauStatut' => $d->nouveauStatut,
+                'motif' => $d->motif,
+                'dateDecision' => $d->dateDecision?->toISOString(),
+                'admin' => $d->admin ? [
+                    'idUtilisateur' => $d->admin->idUtilisateur,
+                    'nomComplet' => trim($d->admin->prenomUtilisateur.' '.$d->admin->nomUtilisateur),
+                    'email' => $d->admin->email,
+                ] : null,
+            ]),
+        ], 200);
+    }
+
     public function changerGroupe(ChangerGroupeRequest $request, int $id): JsonResponse
     {
         $appartenance = $this->groupeService->changerGroupe(

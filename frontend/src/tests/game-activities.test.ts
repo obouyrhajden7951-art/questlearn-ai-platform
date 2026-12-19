@@ -45,3 +45,13 @@ const sansChapitre = buildRoomActivities([], [{ id: 4, idChapitre: 2 }], undefin
 assert(sansChapitre[2].available, 'Sans chapitre associé, la première simulation publiée est proposée')
 
 console.log('\n🎉 Tous les tests des activités de salle sont passés.')
+
+// 4. Un jeu lié à une salle ne s'affiche que dans cette salle ; un jeu sans salle reste lié au chapitre
+const jeux = [{ id: 5, idChapitre: 1, idSalle: 10 }, { id: 6, idChapitre: 1, idSalle: null }]
+const simulationId = (idSalle: number, list = jeux): number | undefined => {
+  const target = buildRoomActivities([], list, 1, idSalle)[2].target
+  return target?.type === 'SIMULATION' ? target.idSimulation : undefined
+}
+assert(simulationId(10) === 5, 'Salle 10 : son jeu lié (simulation 5)')
+assert(simulationId(11) === 6, 'Autre salle : repli sur le jeu du chapitre non lié (simulation 6)')
+assert(simulationId(11, [jeux[0]]) === undefined, 'Le jeu lié à la salle 10 n’apparaît pas dans la salle 11')

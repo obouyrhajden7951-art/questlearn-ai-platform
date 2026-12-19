@@ -11,6 +11,9 @@ class Lecon extends Model
 {
     use HasFactory;
 
+    public const STATUT_BROUILLON = 'BROUILLON';
+    public const STATUT_PUBLIE = 'PUBLIE';
+
     protected $table = 'lecon';
     protected $primaryKey = 'idLecon';
     public $incrementing = true;
@@ -22,12 +25,19 @@ class Lecon extends Model
         'titreLecon',
         'contenuLecon',
         'ordreLecon',
+        'statutPublication',
+        'dureeEstimeeMinutes',
+        'pagesLecon',
+        'blocsInteractifs',
     ];
 
     protected function casts(): array
     {
         return [
             'ordreLecon' => 'integer',
+            'dureeEstimeeMinutes' => 'integer',
+            'pagesLecon' => 'array',
+            'blocsInteractifs' => 'array',
         ];
     }
 

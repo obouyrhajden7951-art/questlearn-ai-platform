@@ -10,7 +10,11 @@ use App\Session\CompatibleFileSessionHandler;
 use App\Session\CompatibleNullSessionHandler;
 use App\Support\E2EDatabaseGuard;
 use App\Support\ResourceStorageDisk;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +32,26 @@ class AppServiceProvider extends ServiceProvider
         $this->verifyE2EDatabaseBeforeCommandOrRequest();
         $this->filterSessionHandlerDeprecations();
         $this->registerPhp86CompatibleSessionHandlers();
+        $this->registerRateLimiters();
+
+        ResetPassword::createUrlUsing(function ($user, string $token): string {
+            $frontendUrl = rtrim((string) config('questlearn.frontend_url'), '/');
+
+            return $frontendUrl.'/reset-password?token='.rawurlencode($token)
+                .'&email='.rawurlencode($user->getEmailForPasswordReset());
+        });
+    }
+
+    private function registerRateLimiters(): void
+    {
+        RateLimiter::for('ai-chat', fn (Request $request) => Limit::perMinute(30)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('ai-admin', fn (Request $request) => Limit::perMinute(5)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('upload', fn (Request $request) => Limit::perMinute(20)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('feedback', fn (Request $request) => Limit::perMinute(3)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 
     /** Validate targets before opening MySQL, then verify the server's actual selection. */
